@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLOKKIES MUSIC BATTLE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101020;color:white;font-family:Arial,sans-serif;text-align:center}
+header{padding:25px 10px;background:linear-gradient(135deg,#e43dff,#ff7b22)}
+h1{font-size:36px;margin:5px;text-shadow:3px 3px #222}
+h2{color:#ffcf48}
+main{max-width:650px;margin:auto;padding:18px}
+.panel{background:#202039;border:2px solid #663d91;border-radius:16px;padding:18px;margin:15px 0}
+button{background:#ffca40;color:#171321;border:0;border-radius:10px;padding:13px 20px;font-weight:bold;font-size:16px;margin:6px}
+input{padding:13px;border-radius:8px;border:0;width:90%;max-width:350px;font-size:16px}
+.player{display:inline-block;background:#37375a;padding:10px;border-radius:10px;margin:5px}
+.question{font-size:21px;font-weight:bold;margin:20px 0}
+.answer{display:block;width:100%;margin:10px 0;background:#7045a0;color:white}
+.answer:disabled{opacity:.6}
+.small{color:#bbb;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎵 BLOKKIES 🎵</h1>
+<h2>MUSIC BATTLE</h2>
+<p>THE ULTIMATE 80s QUIZ!</p>
+</header>
+<main>
+<section class="panel" id="lobby">
+<h2>🏆 WELCOME TO BLOKKIES</h2>
+<p>Join the battle! Maximum 5 players.</p>
+<input id="playerName" placeholder="Choose your player name">
+<div id="names"></div>
+<button onclick="joinGame()">JOIN GAME</button>
+<div id="players"></div>
+<p class="small">Each player needs a unique name.</p>
+<button onclick="startGame()">START BATTLE</button>
+</section>
+<section class="panel" id="game" hidden>
+<h2>🎤 MUSIC BATTLE</h2>
+<p id="progress"></p>
+<div class="question" id="question"></div>
+<div id="answers"></div>
+<p id="feedback"></p>
+<button onclick="nextQuestion()" id="next" hidden>NEXT QUESTION</button>
+</section>
+<section class="panel" id="results" hidden>
+<h2>🏆 BATTLE RESULTS</h2>
+<div id="scores"></div>
+<button onclick="location.reload()">PLAY AGAIN</button>
+</section>
+</main>
+<script>
+const presets=["Disco Donkey","Boogie Beast","DJ Blikkant","Rocking Oom","Turbo Tannie","Vinyl Vark","Jive Bok","Disco Draak","Mister Mixtape","Boogie Bliksem"];
+let players=[],q=0,answered=false;
+const questions=[
+{q:"Which band sang Take On Me?",a:["A-ha","Queen","Duran Duran","Toto"],c:0},
+{q:"Who sang Thriller?",a:["Prince","Michael Jackson","Lionel Richie","George Michael"],c:1},
+{q:"Which band released The Final Countdown?",a:["Europe","Bon Jovi","Journey","Kiss"],c:0},
+{q:"Who sang Girls Just Want to Have Fun?",a:["Madonna","Tina Turner","Cyndi Lauper","Whitney Houston"],c:2},
+{q:"Which movie featured the song Eye of the Tiger?",a:["Rocky III","Top Gun","Flashdance","Footloose"],c:0},
+{q:"Who sang Purple Rain?",a:["Prince","Phil Collins","David Bowie","Elton John"],c:0},
+{q:"Which band sang Sweet Dreams (Are Made of This)?",a:["ABBA","Eurythmics","Blondie","Heart"],c:1},
+{q:"Who sang Never Gonna Give You Up?",a:["Rick Astley","George Michael","Billy Idol","Sting"],c:0},
+{q:"Which band sang Livin' on a Prayer?",a:["Europe","Queen","Bon Jovi","Foreigner"],c:2},
+{q:"Who sang Like a Virgin?",a:["Cyndi Lauper","Madonna","Cher","Tina Turner"],c:1},
+{q:"Which movie starred Tom Cruise as Maverick?",a:["Cocktail","Top Gun","Rain Man","Risky Business"],c:1},
+{q:"Who sang Careless Whisper?",a:["George Michael","Phil Collins","Lionel Richie","Sting"],c:0},
+{q:"Which band released Africa?",a:["Toto","Journey","Chicago","Foreigner"],c:0},
+{q:"Who sang Simply the Best?",a:["Cher","Tina Turner","Whitney Houston","Madonna"],c:1},
+{q:"Which film featured the song Footloose?",a:["Dirty Dancing","Footloose","Flashdance","Grease"],c:1},
+{q:"Who sang Wake Me Up Before You Go-Go?",a:["Wham!","A-ha","Duran Duran","Culture Club"],c:0},
+{q:"Which band sang Don't Stop Believin'?",a:["Journey","Queen","Toto","REO Speedwagon"],c:0},
+{q:"Who sang Total Eclipse of the Heart?",a:["Bonnie Tyler","Pat Benatar","Kim Wilde","Belinda Carlisle"],c:0},
+{q:"Which singer was known as the Material Girl?",a:["Cyndi Lauper","Madonna","Cher","Annie Lennox"],c:1},
+{q:"Who sang Summer of '69?",a:["Bryan Adams","Bruce Springsteen","Rod Stewart","Billy Joel"],c:0}
+];
+document.getElementById("names").innerHTML="<p>Suggested names: "+presets.map(n=>"<span class='small'>"+n+"</span>").join(" • ")+"</p>";
+function joinGame(){
+let n=document.getElementById("playerName").value.trim();
+if(!n||players.length>=5||players.some(p=>p.name.toLowerCase()===n.toLowerCase())){alert("Enter a unique name. Maximum 5 players.");return;}
+players.push({name:n,score:0});
+document.getElementById("playerName").value="";
+showPlayers();
+}
+function showPlayers(){
+document.getElementById("players").innerHTML=players.map(p=>"<span class='player'>🎮 "+p.name+"</span>").join("");
+}
+function startGame(){
+if(players.length<1){alert("Join first!");return;}
+document.getElementById("lobby").hidden=true;
+document.getElementById("game").hidden=false;
+showQuestion();
+}
+function showQuestion(){
+answered=false;
+document.getElementById("next").hidden=true;
+document.getElementById("feedback").textContent="";
+document.getElementById("progress").textContent="QUESTION "+(q+1)+" / "+questions.length;
+document.getElementById("question").textContent=questions[q].q;
+document.getElementById("answers").innerHTML="";
+questions[q].a.forEach((a,i)=>{
+let b=document.createElement("button");
+b.className="answer";b.textContent=a;b.onclick=()=>answer(i);
+document.getElementById("answers").appendChild(b);
+});
+}
+function answer(i){
+if(answered)return;answered=true;
+let correct=questions[q].c;
+if(i===correct){players[0].score+=10;document.getElementById("feedback").textContent="🎉 CORRECT! +10 POINTS";}
+else{document.getElementById("feedback").textContent="❌ Not quite! Answer: "+questions[q].a[correct];}
+document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+document.getElementById("next").hidden=false;
+}
+function nextQuestion(){
+q++;
+if(q>=questions.length){finish();return;}
+showQuestion();
+}
+function finish(){
+document.getElementById("game").hidden=true;
+document.getElementById("results").hidden=false;
+document.getElementById("scores").innerHTML=players.sort((a,b)=>b.score-a.score).map(p=>"<p>"+p.name+" — "+p.score+" points</p>").join("");
+}
+</script>
+</body>
+</html>
