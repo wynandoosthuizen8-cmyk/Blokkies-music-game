@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,6 +15,7 @@ body{
 header{
  padding:24px 10px;background:linear-gradient(90deg,#17052d,#30105c,#17052d);
  border-bottom:3px solid #ff29d9;box-shadow:0 0 25px #ff29d966;
+ position:relative;z-index:1;
 }
 h1{margin:0;color:#ff39dc;font-size:36px;letter-spacing:4px;text-shadow:0 0 12px #ff29d9}
 header p{color:#48f5ff;letter-spacing:3px}
@@ -64,40 +66,97 @@ button:disabled{opacity:.35;cursor:not-allowed}
 #resultsHeading{font-size:25px;color:#ff39dc}
 .fastest{border:2px solid #48ffad!important;background:#075c50!important}
 .resultTime{color:#48f5ff;font-weight:bold}
+
+/* BIG RETRO MIX TAPE */
 .cassette{
- position:fixed;z-index:0;right:-35px;bottom:25px;width:210px;height:135px;
- border:3px solid #ff39dc;border-radius:13px;
- background:linear-gradient(145deg,#30205c,#100b29);
- box-shadow:0 0 22px #ff29d966;transform:rotate(-12deg);
- opacity:.24;pointer-events:none;
+ position:fixed;z-index:0;right:1.5vw;bottom:25px;
+ width:min(48vw,520px);height:min(31vw,330px);
+ min-width:300px;
+ border:5px solid #ff39dc;border-radius:24px;
+ background:linear-gradient(145deg,#493078,#17102f 65%,#100b29);
+ box-shadow:0 0 35px #ff29d966,inset 0 0 25px #48f5ff22;
+ transform:rotate(-9deg);
+ opacity:.30;pointer-events:none;
 }
 .cassette:before{
- content:"";position:absolute;left:12px;right:12px;top:12px;height:17px;
- border-radius:4px;background:linear-gradient(90deg,#ff29d9,#48f5ff);
+ content:"";position:absolute;left:5%;right:5%;top:8%;height:13%;
+ border-radius:7px;background:linear-gradient(90deg,#ff29d9,#48f5ff,#ffdb55);
+ box-shadow:0 0 15px #48f5ff88;
 }
 .cassetteLabel{
- position:absolute;top:35px;left:10px;right:10px;
- color:#fff;font-size:13px;font-weight:bold;letter-spacing:1px;
+ position:absolute;top:27%;left:5%;right:5%;
+ color:#fff;font-size:clamp(15px,2.2vw,27px);
+ font-weight:bold;letter-spacing:2px;
+ text-shadow:0 0 10px #ff29d9;
 }
 .cassetteWindow{
- position:absolute;left:18px;right:18px;bottom:13px;height:47px;
- border:2px solid #a442ff;border-radius:8px;
+ position:absolute;left:9%;right:9%;bottom:9%;height:36%;
+ border:4px solid #a442ff;border-radius:16px;
+ background:#09051c99;
  display:flex;align-items:center;justify-content:space-evenly;
 }
-.reel{width:29px;height:29px;border:5px dotted #48f5ff;border-radius:50%}
-footer{padding:25px;color:#9585b9;font-size:12px}
+.reel{
+ width:clamp(35px,7vw,75px);height:clamp(35px,7vw,75px);
+ border:8px dotted #48f5ff;border-radius:50%;
+ box-shadow:0 0 12px #48f5ff88;
+}
+
+/* RETRO DRINKS AND MUSIC BACKGROUND */
+.retro-decor{
+ position:fixed;inset:0;z-index:0;
+ overflow:hidden;pointer-events:none;
+}
+.retro-decor span{
+ position:absolute;opacity:.22;
+ filter:drop-shadow(0 0 9px #ff29d9);
+ user-select:none;
+}
+.decor1{top:13%;left:4%;font-size:55px;transform:rotate(-15deg)}
+.decor2{top:34%;right:5%;font-size:65px;transform:rotate(12deg)}
+.decor3{top:65%;left:3%;font-size:52px;transform:rotate(10deg)}
+.decor4{top:18%;right:17%;font-size:42px;color:#48f5ff}
+.decor5{top:48%;left:12%;font-size:45px;color:#ff39dc}
+.decor6{top:78%;right:8%;font-size:48px;color:#48f5ff}
+.decor7{top:52%;right:3%;font-size:40px}
+.decor8{top:83%;left:22%;font-size:42px}
+.decor9{top:8%;left:48%;font-size:42px}
+.decor10{top:38%;left:40%;font-size:35px}
+
+footer{padding:25px;color:#9585b9;font-size:12px;position:relative;z-index:1}
+
 @media(max-width:500px){
  h1{font-size:29px}
  main{padding:9px}
  .panel{padding:14px}
- .cassette{width:150px;height:100px;right:-45px;opacity:.13}
- .cassetteLabel{font-size:10px;top:30px}
- .cassetteWindow{height:32px}
- .reel{width:21px;height:21px}
+ .cassette{
+  width:78vw;height:190px;min-width:0;
+  right:-35px;bottom:12px;opacity:.20;
+ }
+ .cassetteLabel{font-size:15px;top:29%}
+ .cassetteWindow{height:35%}
+ .reel{width:35px;height:35px;border-width:6px}
+ .decor1{font-size:38px}
+ .decor2{font-size:45px}
+ .decor3{font-size:38px}
+ .decor4,.decor5,.decor6,.decor7,.decor8,.decor9,.decor10{font-size:30px}
 }
 </style>
 </head>
 <body>
+
+<!-- RETRO BACKGROUND DECORATIONS -->
+<div class="retro-decor">
+ <span class="decor1">🍸</span>
+ <span class="decor2">🍹</span>
+ <span class="decor3">🥂</span>
+ <span class="decor4">♫</span>
+ <span class="decor5">♪</span>
+ <span class="decor6">🎶</span>
+ <span class="decor7">🍸</span>
+ <span class="decor8">♬</span>
+ <span class="decor9">🎵</span>
+ <span class="decor10">🍹</span>
+</div>
 
 <div class="cassette">
  <div class="cassetteLabel">Wynand's Mix Tape</div>
@@ -246,7 +305,7 @@ const QUESTIONS=[
 {q:"Who sang 99 Red Balloons?",o:["Nena","Sandra","Cyndi Lauper","Kim Wilde"],a:0},
 {q:"Which group released True?",o:["Duran Duran","Spandau Ballet","Wham!","ABC"],a:1},
 {q:"Who sang Sharp Dressed Man?",o:["ZZ Top","AC/DC","Aerosmith","Dire Straits"],a:0},
-{q:"Which artist released Faith?",o:["George Michael","Prince","Michael Jackson","Billy Joel"],a:0},
+{q:"Which artist released Faith?",o:["George Michael","Prince","Michael Jackson","Billy Idol"],a:0},
 {q:"Who sang I Love Rock 'n Roll?",o:["Joan Jett","Pat Benatar","Debbie Harry","Tina Turner"],a:0},
 {q:"Which band released Sledgehammer?",o:["Genesis","Peter Gabriel","Phil Collins","The Police"],a:1},
 {q:"Who sang Never Ending Story?",o:["Limahl","Rick Astley","Howard Jones","Jason Donovan"],a:0},
@@ -459,6 +518,10 @@ function renderQuestion(){
  $("questionNumber").textContent="QUESTION "+(game.current_question+1)+" OF 20";
  $("question").textContent=q.q;
  $("answers").innerHTML="";
+
+ // Hide the visible timer during the 3-second results delay.
+ $("timer").classList.toggle("hidden",game.phase==="reveal_wait");
+
  selectedAnswer=!!myPlayer&&myPlayer.answer_question===game.current_question;
  q.o.forEach((option,index)=>{
   const b=document.createElement("button");
@@ -523,12 +586,12 @@ function updateTimer(){
  if(game.is_paused){
   $("phaseMessage").textContent="GAME PAUSED";
   if(game.phase==="results")$("nextCounter").textContent="PAUSED";
-  else $("timer").textContent=Math.ceil(left);
+  else if(game.phase==="question")$("timer").textContent=Math.ceil(left);
   return;
  }
  if(game.phase==="results"){
   $("nextCounter").textContent="NEXT QUESTION: "+Math.ceil(left);
- }else{
+ }else if(game.phase==="question"){
   $("timer").textContent=Math.ceil(left);
  }
  if(left<=0&&isHost&&!advancing){
