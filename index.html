@@ -253,7 +253,7 @@ footer{padding:25px;color:#9585b9;font-size:12px;position:relative;z-index:1}
 
  <div id="readyScreen" class="panel hidden">
   <h2 id="readyHeading">🎵 GET READY! 🎵</h2>
-  <div id="readyTimer">15</div>
+  <div id="readyTimer">8</div>
   <p class="readySubtitle">GET YOUR MUSIC KNOWLEDGE READY!</p>
   <p class="small">The next question is about to begin...</p>
  </div>
@@ -268,7 +268,7 @@ footer{padding:25px;color:#9585b9;font-size:12px;position:relative;z-index:1}
  </div>
 
  <div id="resultsScreen" class="panel hidden">
-  <div id="nextCounter">NEXT SCREEN: 10</div>
+  <div id="nextCounter">NEXT QUESTION: 8</div>
   <h2>🏁 ROUND RESULTS</h2>
   <div id="resultsHeading">THE CORRECT ANSWER</div>
   <h2 id="correctAnswer"></h2>
@@ -602,9 +602,9 @@ function renderReady(){
 
  $("readyHeading").textContent=game.current_question===0?
   "🎵 GET READY FOR QUESTION 1! 🎵":
-  "🎵 GET READY FOR QUESTION "+(game.current_question+1)+"! 🎵";
+  "🎵 GET READY FOR NEXT QUESTION! 🎵";
 
- $("readyTimer").textContent="15";
+ $("readyTimer").textContent=game.current_question===0?"8":"3";
 
  if(timerInterval)clearInterval(timerInterval);
  timerInterval=setInterval(updateTimer,100);
@@ -673,10 +673,10 @@ async function submitAnswer(index){
 
 function getDuration(){
  if(!game)return 10;
- if(game.phase==="ready")return 15;
+ if(game.phase==="ready")return game.current_question===0?8:3;
  if(game.phase==="question")return 10;
- if(game.phase==="reveal_wait")return 3;
- if(game.phase==="results")return 10;
+ if(game.phase==="reveal_wait")return 2;
+ if(game.phase==="results")return 8;
  return 10;
 }
 
@@ -705,7 +705,7 @@ function updateTimer(){
  if(game.phase==="ready"){
   $("readyTimer").textContent=Math.ceil(left);
  }else if(game.phase==="results"){
-  $("nextCounter").textContent="NEXT SCREEN: "+Math.ceil(left);
+  $("nextCounter").textContent="NEXT QUESTION: "+Math.ceil(left);
  }else if(game.phase==="question"){
   $("timer").textContent=Math.ceil(left);
  }
@@ -873,7 +873,7 @@ function renderResults(){
   </div>`;
  }).join("");
 
- $("nextCounter").textContent="NEXT SCREEN: 10";
+ $("nextCounter").textContent="NEXT QUESTION: 8";
 }
 
 async function nextQuestion(){
