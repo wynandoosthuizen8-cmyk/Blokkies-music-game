@@ -68,7 +68,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .podium .second{min-height:95px}
 .podium .third{min-height:75px}
 .teamA{border-color:#48f5ff}
-.teamB{border-color:#ff39dc}
+.teamB{border-color:#ff39d9}
 .avatar{font-size:24px;margin-right:7px}
 body.big main{max-width:1100px}
 body.big #question{font-size:36px}
@@ -88,16 +88,25 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  border:3px solid #48f5ff;
  border-radius:12px;
  box-shadow:0 0 18px #48f5ff66;
+ background:#100b29;
 }
 .picture-credit{
  font-size:12px;
  color:#c5b9e8;
  margin:5px 0 14px;
+ text-align:center;
 }
-.picture-credit a{
- color:#48f5ff;
- text-decoration:underline;
+.picture-credit details{display:inline-block;text-align:left}
+.picture-credit summary{
+ color:#48f5ff;cursor:pointer;text-decoration:underline;list-style:none
 }
+.picture-credit summary::-webkit-details-marker{display:none}
+.picture-credit .credit-details{
+ margin-top:7px;padding:9px;max-width:320px;
+ background:#100b29;border:1px solid #8d35ff;
+ border-radius:8px;line-height:1.5
+}
+.picture-credit a{color:#48f5ff}
 
 /* WELCOME BANNER */
 .welcome-banner{
@@ -185,9 +194,7 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 
 <main>
 
-<!-- MAIN HOME SCREEN -->
 <section id="home">
-
  <div class="welcome-banner">
   <h2>★ WELCOME, NEON LEGENDS! ★</h2>
   <p>LET'S TURN UP THE 80s!</p>
@@ -219,16 +226,11 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  <div class="panel">
   <h2>ARE YOU THE HOST?</h2>
   <p class="small">The host controls the music battle and game settings.</p>
-  <button class="host-shortcut" onclick="openHostScreen()">
-   🔐 HOST CONTROL ROOM
-  </button>
+  <button class="host-shortcut" onclick="openHostScreen()">🔐 HOST CONTROL ROOM</button>
  </div>
-
 </section>
 
-<!-- SEPARATE HOST SCREEN -->
 <section id="hostScreen" class="hidden">
-
  <div class="panel">
   <h2 class="host-heading">🎛️ HOST CONTROL ROOM</h2>
   <p class="small">Set up your next legendary music battle!</p>
@@ -243,19 +245,14 @@ footer{padding:20px;color:#9585b9;font-size:12px}
   </select>
 
   <div id="teamSetup" class="hidden">
-   <label>Team A</label>
-   <select id="teamA"></select>
-   <label>Team B</label>
-   <select id="teamB"></select>
+   <label>Team A</label><select id="teamA"></select>
+   <label>Team B</label><select id="teamB"></select>
   </div>
 
   <label>Music decade</label>
   <select id="decade">
-   <option>80s</option>
-   <option>70s</option>
-   <option>90s</option>
-   <option>2000s</option>
-   <option value="MIXED">MIXED DECADES</option>
+   <option>80s</option><option>70s</option><option>90s</option>
+   <option>2000s</option><option value="MIXED">MIXED DECADES</option>
   </select>
 
   <label>Your avatar</label>
@@ -264,18 +261,15 @@ footer{padding:20px;color:#9585b9;font-size:12px}
   <div id="hostTeamChoice" class="hidden">
    <label>Your team</label>
    <select id="hostTeam">
-    <option value="A">Team A</option>
-    <option value="B">Team B</option>
+    <option value="A">Team A</option><option value="B">Team B</option>
    </select>
   </div>
 
   <button id="hostButton" onclick="hostGame()">🎤 CREATE NEW GAME</button>
   <button class="back-button" onclick="closeHostScreen()">⬅ BACK TO HOME</button>
  </div>
-
 </section>
 
-<!-- LOBBY -->
 <section id="lobby" class="hidden">
  <div class="panel">
   <h2>YOUR GAME CODE</h2>
@@ -283,7 +277,6 @@ footer{padding:20px;color:#9585b9;font-size:12px}
   <p class="small">Share this code with your NEON LEGENDS!</p>
   <div id="lobbySettings"></div>
  </div>
-
  <div class="panel">
   <h2>NEON LEGENDS IN THE HOUSE</h2>
   <div id="lobbyPlayers"></div>
@@ -293,9 +286,7 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  </div>
 </section>
 
-<!-- BATTLE -->
 <section id="battle" class="hidden">
-
  <div id="readyScreen" class="panel hidden">
   <h2 id="readyHeading">GET READY!</h2>
   <div id="readyTimer">8</div>
@@ -307,10 +298,8 @@ footer{padding:20px;color:#9585b9;font-size:12px}
   <div id="timer">10</div>
   <p id="phaseMessage">ANSWER BEFORE TIME RUNS OUT!</p>
   <div id="question"></div>
-
   <img id="questionImage" class="question-picture hidden" alt="Mystery 80s artist">
-  <p id="imageCredit" class="picture-credit hidden"></p>
-
+  <div id="imageCredit" class="picture-credit hidden"></div>
   <div id="answers"></div>
   <p id="answerMessage"></p>
  </div>
@@ -318,10 +307,8 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  <div id="resultsScreen" class="panel hidden">
   <div id="nextCounter">NEXT QUESTION: 8</div>
   <h2>🏁 ROUND RESULTS</h2>
-
   <img id="resultsImage" class="question-picture hidden" alt="80s artist revealed">
-  <p id="resultsImageCredit" class="picture-credit hidden"></p>
-
+  <div id="resultsImageCredit" class="picture-credit hidden"></div>
   <h2 id="correctAnswer"></h2>
   <p id="roundWinner"></p>
   <div id="roundResults"></div>
@@ -341,7 +328,6 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  </div>
 </section>
 
-<!-- FINISHED -->
 <section id="finished" class="hidden">
  <div class="panel">
   <h2>🏆 BATTLE COMPLETE!</h2>
@@ -441,8 +427,7 @@ const QUESTIONS=[
 {q:"Who sang Ebony and Ivory with Paul McCartney?",o:["Stevie Wonder","Lionel Richie","Ray Charles","Michael Jackson"],a:0},
 {q:"Which group released Shout?",o:["Tears for Fears","Simple Minds","Duran Duran","The Cure"],a:0},
 {q:"Who sang All Night Long?",o:["Lionel Richie","Stevie Wonder","Billy Ocean","George Benson"],a:0},
-{q:"Which band released Money for Nothing?",o:["Dire Straits","The Police","Genesis","U2"],a:0},
-{q:"Who sang Suddenly?",o:["Billy Ocean","Phil Collins","Kenny Rogers","Lionel Richie"],a:0}
+{q:"Which band released Money for Nothing?",o:["Dire Straits","The Police","Genesis","U2"],a:0}
 ];
 
 let game=null,players=[],myPlayer=null,isHost=false,channel=null;
@@ -477,7 +462,6 @@ function openHostScreen(){
  show("hostScreen");
  say("Welcome to the Host Control Room!");
 }
-
 function closeHostScreen(){
  hide("hostScreen");
  show("home");
@@ -495,13 +479,11 @@ $("gameMode").onchange();
 function randomCode(){
  return Math.random().toString(36).substring(2,8).toUpperCase();
 }
-
 function esc(s){
  return String(s).replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
-
 function shuffle(a){
  a=[...a];
  for(let i=a.length-1;i>0;i--){
@@ -522,7 +504,6 @@ function questionBank(){
  }
  return QUESTIONS;
 }
-
 function currentQuestion(){
  const bank=questionBank();
  return game&&game.question_order&&bank
@@ -530,39 +511,51 @@ function currentQuestion(){
   :null;
 }
 
-/* PICTURE DISPLAY */
+/* PICTURE DISPLAY — COMPACT CREDIT AND FASTER IMAGE LOADING */
 function displayPicture(imageId,creditId,q){
  const img=$(imageId);
  const credit=$(creditId);
 
  img.onerror=()=>{
   img.classList.add("hidden");
-  credit.textContent="The picture could not be loaded.";
+  credit.textContent="Picture unavailable.";
   credit.classList.remove("hidden");
  };
 
  if(q&&q.image){
+  img.loading="eager";
+  img.decoding="async";
+  img.fetchPriority="high";
   img.src=q.image;
   img.alt="80s music artist";
   img.classList.remove("hidden");
 
-  credit.textContent=q.imageCredit||"Image credit";
+  credit.replaceChildren();
 
-  if(q.imageSource){
-   const link=document.createElement("a");
-   link.href=q.imageSource;
-   link.target="_blank";
-   link.rel="noopener noreferrer";
-   link.textContent="Image source and licence";
-   credit.appendChild(document.createElement("br"));
-   credit.appendChild(link);
-  }
+  const details=document.createElement("details");
+  const summary=document.createElement("summary");
+  const info=document.createElement("div");
+  const link=document.createElement("a");
 
+  summary.textContent="ⓘ Photo credit";
+  info.className="credit-details";
+  info.textContent=q.imageCredit||"Photo credit";
+
+  link.href=q.imageSource||"#";
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent="View photo source and licence";
+
+  info.appendChild(document.createElement("br"));
+  info.appendChild(link);
+  details.appendChild(summary);
+  details.appendChild(info);
+  credit.appendChild(details);
   credit.classList.remove("hidden");
  }else{
   img.removeAttribute("src");
   img.classList.add("hidden");
-  credit.textContent="";
+  credit.replaceChildren();
   credit.classList.add("hidden");
  }
 }
@@ -570,13 +563,11 @@ function displayPicture(imageId,creditId,q){
 function teamForChoice(choice){
  return choice==="A"?game.team_a_name:game.team_b_name;
 }
-
 function saveSession(){
  localStorage.setItem("blokkies_game_id",game.id);
  localStorage.setItem("blokkies_player_id",myPlayer.id);
  localStorage.setItem("blokkies_host",isHost?"yes":"no");
 }
-
 function busy(v){
  $("hostButton").disabled=v;
  $("joinButton").disabled=v;
@@ -590,12 +581,10 @@ async function hostGame(){
   const mode=$("gameMode").value;
   const ta=$("teamA").value;
   const tb=$("teamB").value;
-
   if(mode==="teams"&&ta===tb)
    throw Error("Choose two different team names.");
 
   let created=null,err="";
-
   for(let i=0;i<5&&!created;i++){
    const r=await db.from("games").insert({
     game_code:randomCode(),
@@ -613,16 +602,13 @@ async function hostGame(){
     team_b_name:tb,
     music_decade:$("decade").value
    }).select().single();
-
    if(r.error)err=r.error.message;
    else created=r.data;
   }
-
   if(!created)throw Error("Could not create game: "+err);
 
   game=created;
   isHost=true;
-
   const team=mode==="teams"?teamForChoice($("hostTeam").value):null;
 
   const r=await db.from("players").insert({
@@ -640,11 +626,9 @@ async function hostGame(){
    await db.from("games").delete().eq("id",game.id);
    throw Error(r.error.message);
   }
-
   myPlayer=r.data;
   saveSession();
   await enterGame();
-
  }catch(e){
   say("ERROR: "+e.message);
  }finally{
@@ -656,34 +640,24 @@ async function hostGame(){
 async function joinGame(){
  say("Looking for your game...");
  busy(true);
-
  try{
   const code=$("joinCode").value.trim().toUpperCase();
   const name=$("joinName").value;
-
   if(code.length!==6)throw Error("Enter the 6-character game code.");
 
   const f=await db.from("games").select("*").eq("game_code",code).single();
   if(f.error)throw Error(f.error.message);
-
   game=f.data;
-
-  if(game.status!=="lobby")
-   throw Error("This game has already started.");
+  if(game.status!=="lobby")throw Error("This game has already started.");
 
   const ex=await db.from("players").select("*").eq("game_id",game.id);
   if(ex.error)throw Error(ex.error.message);
-
-  if(ex.data.length>=5)
-   throw Error("This game already has 5 players.");
-
+  if(ex.data.length>=5)throw Error("This game already has 5 players.");
   if(ex.data.some(p=>p.player_name.trim().toLowerCase()===name.trim().toLowerCase()))
    throw Error("That name is already taken.");
 
   isHost=false;
-
-  const team=game.game_mode==="teams"
-   ?teamForChoice($("joinTeam").value):null;
+  const team=game.game_mode==="teams"?teamForChoice($("joinTeam").value):null;
 
   const r=await db.from("players").insert({
    game_id:game.id,
@@ -697,11 +671,9 @@ async function joinGame(){
   }).select().single();
 
   if(r.error)throw Error(r.error.message);
-
   myPlayer=r.data;
   saveSession();
   await enterGame();
-
  }catch(e){
   say("ERROR: "+e.message);
  }finally{
@@ -717,27 +689,21 @@ async function enterGame(){
  subscribe();
  render();
 }
-
 async function refreshGame(){
  if(!game)return;
-
  const g=await db.from("games").select("*").eq("id",game.id).single();
  if(g.error){say(g.error.message);return;}
  game=g.data;
 
  const p=await db.from("players").select("*")
   .eq("game_id",game.id).order("joined_at");
-
  if(p.error){say(p.error.message);return;}
-
  players=p.data;
  myPlayer=players.find(p=>p.id===myPlayer.id)||myPlayer;
  render();
 }
-
 function subscribe(){
  if(channel)db.removeChannel(channel);
-
  channel=db.channel("bakgat-"+game.id)
   .on("postgres_changes",{
    event:"*",schema:"public",table:"games",filter:"id=eq."+game.id
@@ -751,14 +717,12 @@ function subscribe(){
 /* MAIN GAME DISPLAY */
 function render(){
  if(!game)return;
-
  if(game.status==="ended"){
   returnHome("The host ended this game.");
   return;
  }
 
  $("gameCode").textContent=game.game_code;
-
  $("lobbySettings").textContent=
   (game.game_mode==="teams"
    ?"TEAM BATTLE · "+game.team_a_name+" vs "+game.team_b_name
@@ -774,10 +738,7 @@ function render(){
  $("playerCount").textContent=players.length+" / 5 NEON LEGENDS";
 
  if(game.status==="lobby"){
-  stopTimer();
-  show("lobby");
-  hide("battle");
-  hide("finished");
+  stopTimer();show("lobby");hide("battle");hide("finished");
   $("startButton").classList.toggle("hidden",!isHost);
   $("waitingText").textContent=isHost
    ?"You're the host. Start when everyone is ready."
@@ -785,10 +746,7 @@ function render(){
  }
 
  if(game.status==="playing"){
-  hide("lobby");
-  show("battle");
-  hide("finished");
-
+  hide("lobby");show("battle");hide("finished");
   ["readyScreen","questionScreen","resultsScreen"].forEach(hide);
 
   if(game.phase==="results"){
@@ -796,12 +754,10 @@ function render(){
    if(lastPhase!=="results"||
       questionRendered!==game.current_question+"-results")
     renderResults();
-
   }else if(game.phase==="ready"){
    show("readyScreen");
    if(questionRendered!==game.current_question+"-ready")
     renderReady();
-
   }else{
    show("questionScreen");
    if(questionRendered!==game.current_question+"-"+game.phase)
@@ -810,24 +766,18 @@ function render(){
 
   renderScoreboard();
   updateTimer();
-  $("pauseButton").textContent=game.is_paused
-   ?"CONTINUE GAME":"PAUSE GAME";
+  $("pauseButton").textContent=game.is_paused?"CONTINUE GAME":"PAUSE GAME";
   lastPhase=game.phase;
  }
 
  if(game.status==="finished"){
-  stopTimer();
-  hide("lobby");
-  hide("battle");
-  show("finished");
-  renderFinal();
+  stopTimer();hide("lobby");hide("battle");show("finished");renderFinal();
  }
 }
 
 /* START GAME */
 async function startGame(){
  if(!isHost||!players.length)return;
-
  const bank=questionBank();
 
  if(!Array.isArray(bank)){
@@ -846,8 +796,8 @@ async function startGame(){
    return;
   }
 
-  if(questions80s.length<15||questions80sPictures.length!==5){
-   say("The 80s game needs at least 15 normal questions and exactly 5 picture questions.");
+  if(questions80s.length<15||questions80sPictures.length<5){
+   say("The 80s game needs at least 15 normal questions and at least 5 picture questions.");
    return;
   }
 
@@ -856,69 +806,41 @@ async function startGame(){
   ).slice(0,15);
 
   const pictureStart=questions80s.length;
-  const pictureOrder=Array.from(
-   {length:5},(_,i)=>pictureStart+i
-  );
+  const pictureOrder=shuffle(
+   Array.from({length:questions80sPictures.length},(_,i)=>pictureStart+i)
+  ).slice(0,5);
 
   order=shuffle([...normalOrder,...pictureOrder]);
-
  }else{
-  if(bank.length<20){
-   say("Not enough questions available.");
-   return;
-  }
-
-  order=shuffle(
-   Array.from({length:bank.length},(_,i)=>i)
-  ).slice(0,20);
+  if(bank.length<20){say("Not enough questions available.");return;}
+  order=shuffle(Array.from({length:bank.length},(_,i)=>i)).slice(0,20);
  }
 
  const now=new Date().toISOString();
-
  const reset=await db.from("players").update({
-  score:0,
-  answer_index:-1,
-  answer_question:-1,
-  answer_submitted_at:null,
-  total_answer_time_ms:0,
-  total_answer_count:0
+  score:0,answer_index:-1,answer_question:-1,
+  answer_submitted_at:null,total_answer_time_ms:0,total_answer_count:0
  }).eq("game_id",game.id);
 
- if(reset.error){
-  say(reset.error.message);
-  return;
- }
+ if(reset.error){say(reset.error.message);return;}
 
  const r=await db.from("games").update({
-  status:"playing",
-  current_question:0,
-  question_order:order,
-  phase:"ready",
-  phase_started_at:now,
-  question_started_at:null,
-  is_paused:false,
-  paused_remaining_seconds:null
+  status:"playing",current_question:0,question_order:order,
+  phase:"ready",phase_started_at:now,question_started_at:null,
+  is_paused:false,paused_remaining_seconds:null
  }).eq("id",game.id);
 
- if(r.error){
-  say(r.error.message);
-  return;
- }
-
- questionRendered="";
- lastPhase="";
+ if(r.error){say(r.error.message);return;}
+ questionRendered="";lastPhase="";
  await refreshGame();
 }
 
 function renderReady(){
  questionRendered=game.current_question+"-ready";
-
  $("readyHeading").textContent=game.current_question===0
   ?"🎵 GET READY FOR QUESTION 1! 🎵"
   :"🎵 GET READY FOR NEXT QUESTION! 🎵";
-
  $("readyTimer").textContent=game.current_question===0?"8":"3";
-
  if(timerInterval)clearInterval(timerInterval);
  timerInterval=setInterval(updateTimer,100);
  updateTimer();
@@ -926,27 +848,18 @@ function renderReady(){
 
 function renderQuestion(){
  const q=currentQuestion();
-
- if(!q){
-  say("Question could not be loaded. Check the selected question bank.");
-  return;
- }
+ if(!q){say("Question could not be loaded. Check the selected question bank.");return;}
 
  questionRendered=game.current_question+"-"+game.phase;
-
  $("questionNumber").textContent=
   "QUESTION "+(game.current_question+1)+" OF 20 · "+game.music_decade;
-
  $("question").textContent=q.q;
 
  displayPicture("questionImage","imageCredit",q);
-
  $("answers").innerHTML="";
-
  $("timer").classList.toggle("hidden",game.phase==="reveal_wait");
 
- selectedAnswer=!!myPlayer&&
-  myPlayer.answer_question===game.current_question;
+ selectedAnswer=!!myPlayer&&myPlayer.answer_question===game.current_question;
 
  q.o.forEach((o,i)=>{
   const b=document.createElement("button");
@@ -959,11 +872,9 @@ function renderQuestion(){
 
  $("phaseMessage").textContent=game.phase==="reveal_wait"
   ?"TIME'S UP!":"ANSWER BEFORE TIME RUNS OUT!";
-
  $("answerMessage").textContent=game.phase==="reveal_wait"
   ?"Answers are being checked..."
   :selectedAnswer?"Answer submitted!":"Choose your answer!";
-
  if(game.is_paused)$("phaseMessage").textContent="GAME PAUSED";
 
  if(timerInterval)clearInterval(timerInterval);
@@ -975,36 +886,28 @@ function renderQuestion(){
 async function submitAnswer(i){
  if(selectedAnswer||!myPlayer||!game||
     game.phase!=="question"||game.is_paused||remaining()<=0)return;
-
  const q=currentQuestion();
-
  if(!q||!Number.isInteger(i)||i<0||i>=q.o.length)return;
 
  selectedAnswer=true;
-
  $("answers").querySelectorAll("button").forEach(b=>b.disabled=true);
  $("answerMessage").textContent="Submitting answer...";
 
  try{
   const r=await db.from("players").update({
-   answer_index:i,
-   answer_question:game.current_question,
+   answer_index:i,answer_question:game.current_question,
    answer_submitted_at:new Date().toISOString()
   }).eq("id",myPlayer.id).select().single();
 
   if(r.error)throw r.error;
-
   myPlayer=r.data;
   $("answerMessage").textContent="Answer submitted!";
   beep("answer");
   await refreshGame();
-
  }catch(e){
   selectedAnswer=false;
-
   $("answerMessage").textContent=
    "Could not submit answer: "+(e.message||"Please try again.");
-
   if(game&&game.phase==="question"&&!game.is_paused&&remaining()>0){
    $("answers").querySelectorAll("button").forEach(b=>b.disabled=false);
   }
@@ -1013,36 +916,24 @@ async function submitAnswer(i){
 
 /* TIMER */
 function duration(){
- return game.phase==="ready"
-  ?(game.current_question===0?8:3)
-  :game.phase==="question"?10
-  :game.phase==="reveal_wait"?2:8;
+ return game.phase==="ready"?(game.current_question===0?8:3)
+  :game.phase==="question"?10:game.phase==="reveal_wait"?2:8;
 }
-
 function remaining(){
- if(game.is_paused)
-  return Math.max(0,Number(game.paused_remaining_seconds||0));
-
+ if(game.is_paused)return Math.max(0,Number(game.paused_remaining_seconds||0));
  const s=game.phase_started_at||game.question_started_at;
  if(!s)return duration();
-
- return Math.max(
-  0,duration()-(Date.now()-new Date(s).getTime())/1000
- );
+ return Math.max(0,duration()-(Date.now()-new Date(s).getTime())/1000);
 }
-
 function updateTimer(){
  if(!game||game.status!=="playing")return;
-
  const left=remaining();
 
  if(game.is_paused){
   $("phaseMessage").textContent="GAME PAUSED";
-
   if(game.phase==="results")$("nextCounter").textContent="PAUSED";
   else if(game.phase==="ready")$("readyTimer").textContent="PAUSED";
   else $("timer").textContent="PAUSED";
-
   return;
  }
 
@@ -1052,11 +943,9 @@ function updateTimer(){
 
  if(left<=0&&isHost&&!advancing){
   advancing=true;
-
   let fn=game.phase==="ready"?beginQuestion:
    game.phase==="question"?beginRevealWait:
    game.phase==="reveal_wait"?showRoundResults:nextQuestion;
-
   fn().finally(()=>advancing=false);
  }
 }
@@ -1064,99 +953,66 @@ function updateTimer(){
 /* GAME PHASES */
 async function beginQuestion(){
  if(!isHost||game.phase!=="ready"||game.is_paused)return;
-
  const r=await db.from("players").update({
-  answer_index:-1,
-  answer_question:-1,
-  answer_submitted_at:null
+  answer_index:-1,answer_question:-1,answer_submitted_at:null
  }).eq("game_id",game.id);
-
  if(r.error){say(r.error.message);return;}
 
  const now=new Date().toISOString();
-
  const u=await db.from("games").update({
-  phase:"question",
-  phase_started_at:now,
-  question_started_at:now
+  phase:"question",phase_started_at:now,question_started_at:now
  }).eq("id",game.id).eq("phase","ready").select().maybeSingle();
 
  if(u.error)say(u.error.message);
-
  if(u.data){
   questionRendered="";
   beep("start");
   await refreshGame();
  }
 }
-
 async function beginRevealWait(){
  if(!isHost||game.phase!=="question"||game.is_paused)return;
-
  const u=await db.from("games").update({
-  phase:"reveal_wait",
-  phase_started_at:new Date().toISOString()
+  phase:"reveal_wait",phase_started_at:new Date().toISOString()
  }).eq("id",game.id).eq("phase","question").select().maybeSingle();
-
  if(u.error)say(u.error.message);
-
- if(u.data){
-  questionRendered="";
-  await refreshGame();
- }
+ if(u.data){questionRendered="";await refreshGame();}
 }
-
 function answerTime(p){
  if(!p.answer_submitted_at||!game.question_started_at)return null;
- return Math.max(
-  0,new Date(p.answer_submitted_at)-new Date(game.question_started_at)
- );
+ return Math.max(0,new Date(p.answer_submitted_at)-new Date(game.question_started_at));
 }
-
 function roundWinner(){
  const q=currentQuestion();
-
- return q
-  ?players.filter(p=>
-    p.answer_question===game.current_question&&
-    p.answer_index===q.a&&p.answer_submitted_at
-   ).sort((a,b)=>answerTime(a)-answerTime(b))[0]||null
-  :null;
+ return q?players.filter(p=>
+  p.answer_question===game.current_question&&
+  p.answer_index===q.a&&p.answer_submitted_at
+ ).sort((a,b)=>answerTime(a)-answerTime(b))[0]||null:null;
 }
-
 async function showRoundResults(){
  if(!isHost||game.phase!=="reveal_wait"||game.is_paused)return;
-
  const f=await db.from("players").select("*").eq("game_id",game.id);
  if(f.error){say(f.error.message);return;}
-
  players=f.data;
-
  const w=roundWinner();
 
  const u=await db.from("games").update({
-  phase:"results",
-  phase_started_at:new Date().toISOString()
+  phase:"results",phase_started_at:new Date().toISOString()
  }).eq("id",game.id).eq("phase","reveal_wait").select().maybeSingle();
-
  if(u.error){say(u.error.message);return;}
  if(!u.data)return;
 
  for(const p of players){
   if(p.answer_question!==game.current_question||
      p.answer_index<0||!p.answer_submitted_at)continue;
-
   const ms=answerTime(p);
-
   const r=await db.from("players").update({
    score:Number(p.score||0)+(w&&p.id===w.id?10:0),
    total_answer_time_ms:Number(p.total_answer_time_ms||0)+ms,
    total_answer_count:Number(p.total_answer_count||0)+1
   }).eq("id",p.id);
-
   if(r.error)say(r.error.message);
  }
-
  questionRendered="";
  beep(w?"correct":"wrong");
  await refreshGame();
@@ -1165,15 +1021,10 @@ async function showRoundResults(){
 function renderResults(){
  const q=currentQuestion();
  if(!q)return;
-
  questionRendered=game.current_question+"-results";
-
  displayPicture("resultsImage","resultsImageCredit",q);
-
  $("correctAnswer").textContent="CORRECT ANSWER: "+q.o[q.a];
-
  const w=roundWinner();
-
  $("roundWinner").textContent=w
   ?"⚡ FASTEST CORRECT: "+w.player_name+" — 10 POINTS!"
   :"No correct answers this round.";
@@ -1181,12 +1032,10 @@ function renderResults(){
  const sorted=[...players].sort(
   (a,b)=>(answerTime(a)??Infinity)-(answerTime(b)??Infinity)
  );
-
  $("roundResults").innerHTML=sorted.map(p=>{
   const answered=p.answer_question===game.current_question&&p.answer_index>=0;
   const ms=answered?answerTime(p):null;
   const correct=answered&&p.answer_index===q.a;
-
   return `<div class="player">
    <span>${esc(p.avatar||"🎵")} ${esc(p.player_name)}
    <br><span class="small">${
@@ -1195,77 +1044,53 @@ function renderResults(){
    <b>${ms===null?"—":(ms/1000).toFixed(3)+" sec"}</b>
   </div>`;
  }).join("");
-
  $("nextCounter").textContent="NEXT QUESTION: 8";
 }
 
 async function nextQuestion(){
  if(!isHost||game.status!=="playing"||
     game.phase!=="results"||game.is_paused)return;
-
  const n=game.current_question+1;
  let r;
-
  if(n>=20){
   r=await db.from("games").update({
-   status:"finished",
-   is_paused:false,
-   paused_remaining_seconds:null
+   status:"finished",is_paused:false,paused_remaining_seconds:null
   }).eq("id",game.id);
  }else{
   r=await db.from("games").update({
-   current_question:n,
-   phase:"ready",
-   phase_started_at:new Date().toISOString(),
-   question_started_at:null
+   current_question:n,phase:"ready",
+   phase_started_at:new Date().toISOString(),question_started_at:null
   }).eq("id",game.id).eq("phase","results");
  }
-
  if(r.error){say(r.error.message);return;}
-
- questionRendered="";
- lastPhase="";
+ questionRendered="";lastPhase="";
  await refreshGame();
 }
 
 /* PAUSE AND END */
 async function togglePause(){
  if(!isHost||!game||game.status!=="playing")return;
-
  let patch;
-
  if(!game.is_paused){
-  patch={
-   is_paused:true,
-   paused_remaining_seconds:Math.ceil(remaining())
-  };
+  patch={is_paused:true,paused_remaining_seconds:Math.ceil(remaining())};
  }else{
   const rem=Number(game.paused_remaining_seconds||0);
   const start=new Date(Date.now()-(duration()-rem)*1000).toISOString();
-
   patch={
-   is_paused:false,
-   paused_remaining_seconds:null,
+   is_paused:false,paused_remaining_seconds:null,
    phase_started_at:start,
    question_started_at:game.phase==="question"?start:game.question_started_at
   };
  }
-
  const r=await db.from("games").update(patch).eq("id",game.id);
-
  if(r.error)say(r.error.message);
  else await refreshGame();
 }
-
 async function endGame(){
  if(!isHost||!confirm("End this game for everyone?"))return;
-
  const r=await db.from("games").update({
-  status:"ended",
-  is_paused:false,
-  paused_remaining_seconds:null
+  status:"ended",is_paused:false,paused_remaining_seconds:null
  }).eq("id",game.id);
-
  if(r.error)say(r.error.message);
  else await refreshGame();
 }
@@ -1273,30 +1098,14 @@ async function endGame(){
 /* RETURN HOME */
 function returnHome(m){
  stopTimer();
-
- if(channel){
-  db.removeChannel(channel);
-  channel=null;
- }
-
+ if(channel){db.removeChannel(channel);channel=null;}
  localStorage.removeItem("blokkies_game_id");
  localStorage.removeItem("blokkies_player_id");
  localStorage.removeItem("blokkies_host");
-
- game=null;
- players=[];
- myPlayer=null;
- isHost=false;
-
- hide("lobby");
- hide("battle");
- hide("finished");
- hide("hostScreen");
- show("home");
-
- say(m);
+ game=null;players=[];myPlayer=null;isHost=false;
+ hide("lobby");hide("battle");hide("finished");hide("hostScreen");
+ show("home");say(m);
 }
-
 function stopTimer(){
  if(timerInterval)clearInterval(timerInterval);
  timerInterval=null;
@@ -1306,29 +1115,21 @@ function stopTimer(){
 function teamTotals(){
  const a=players.filter(p=>p.team_name===game.team_a_name)
   .reduce((s,p)=>s+Number(p.score||0),0);
-
  const b=players.filter(p=>p.team_name===game.team_b_name)
   .reduce((s,p)=>s+Number(p.score||0),0);
-
  return {a,b};
 }
-
 function renderScoreboard(){
  if(game.game_mode==="teams"){
   const t=teamTotals();
-
   $("teamScores").innerHTML=`
    <div class="player teamA">
-    <b>🔵 ${esc(game.team_a_name)}</b>
-    <strong>${t.a} pts</strong>
+    <b>🔵 ${esc(game.team_a_name)}</b><strong>${t.a} pts</strong>
    </div>
    <div class="player teamB">
-    <b>💗 ${esc(game.team_b_name)}</b>
-    <strong>${t.b} pts</strong>
+    <b>💗 ${esc(game.team_b_name)}</b><strong>${t.b} pts</strong>
    </div>`;
- }else{
-  $("teamScores").innerHTML="";
- }
+ }else $("teamScores").innerHTML="";
 
  $("scoreboard").innerHTML=[...players]
   .sort((a,b)=>b.score-a.score)
@@ -1346,25 +1147,21 @@ function average(p){
  const c=Number(p.total_answer_count||0);
  return c?Number(p.total_answer_time_ms||0)/c:null;
 }
-
 function renderFinal(){
  const sorted=[...players].sort(
   (a,b)=>Number(b.score||0)-Number(a.score||0)||
    (average(a)??Infinity)-(average(b)??Infinity)
  );
-
  $("winner").textContent=sorted.length?sorted[0].player_name:"No winner";
 
  $("podium").innerHTML=[1,0,2].map((rank,pos)=>{
   const p=sorted[rank];
-
   return p
    ?`<div class="${pos===1?"first":pos===0?"second":"third"}">
      <div>${["🥈","🥇","🥉"][pos]}</div>
      <b>${esc(p.avatar||"🎵")} ${esc(p.player_name)}</b>
      <br>${p.score||0} pts
-    </div>`
-   :"";
+    </div>`:"";
  }).join("");
 
  $("finalScores").innerHTML=sorted.map((p,i)=>`
@@ -1387,8 +1184,7 @@ function renderFinal(){
    player_count:players.length,
    played_at:new Date().toISOString()
   },{
-   onConflict:"game_code",
-   ignoreDuplicates:true
+   onConflict:"game_code",ignoreDuplicates:true
   }).then(r=>{
    if(r.error)say("Hall of Fame save: "+r.error.message);
   });
@@ -1398,62 +1194,42 @@ function renderFinal(){
   const t=teamTotals();
   const label=t.a===t.b?"Teams tied!":
    t.a>t.b?game.team_a_name:game.team_b_name;
-
   $("winner").textContent=
    label+" · "+sorted[0].player_name+" is top player";
  }
-
  beep("winner");
 }
 
 /* DISPLAY AND SOUND */
-function toggleBig(){
- document.body.classList.toggle("big");
-}
-
+function toggleBig(){document.body.classList.toggle("big");}
 function toggleMute(){
  muted=!muted;
  $("muteButton").textContent=muted?"🔇 SOUND OFF":"🔊 SOUND ON";
 }
-
 function beep(type){
  if(muted)return;
-
  try{
   const C=window.AudioContext||window.webkitAudioContext;
   const c=new C();
   const o=c.createOscillator();
   const g=c.createGain();
-
-  o.connect(g);
-  g.connect(c.destination);
-
+  o.connect(g);g.connect(c.destination);
   const notes=type==="winner"?[523,659,784,1046]:
    type==="correct"?[880,1100]:
    type==="wrong"?[220]:
    type==="start"?[660,880]:[440];
-
   let t=c.currentTime;
-
-  notes.forEach((n,i)=>{
-   o.frequency.setValueAtTime(n,t+i*.13);
-  });
-
+  notes.forEach((n,i)=>o.frequency.setValueAtTime(n,t+i*.13));
   g.gain.setValueAtTime(.08,t);
   g.gain.exponentialRampToValueAtTime(.001,t+notes.length*.14);
-
-  o.start(t);
-  o.stop(t+notes.length*.14);
-
+  o.start();o.stop(t+notes.length*.14);
   setTimeout(()=>c.close(),1000);
  }catch(e){}
 }
-
 window.addEventListener("beforeunload",()=>{
  if(channel)db.removeChannel(channel);
  stopTimer();
 });
 </script>
-
 </body>
 </html>
