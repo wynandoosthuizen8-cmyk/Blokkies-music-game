@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -47,7 +48,12 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 </section>
 <section id="finished" class="hidden"><div class="panel"><h2>🏆 BATTLE COMPLETE!</h2><h1>THE WINNER IS...</h1><h2 id="winner"></h2><div id="podium" class="podium"></div><p class="small">FINAL LEADERBOARD · POINTS AND AVERAGE ANSWER TIME</p><div id="finalScores"></div><button onclick="location.reload()">BACK TO HOME</button></div></section>
 <p id="message"></p></main><footer>BAKGAT VIBES · LET THE MUSIC PLAY!</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- LOAD THE NEW 1980s QUESTION BANK -->
+<script src="80s_questions.js"></script>
+
 <script>
 const SUPABASE_URL="https://cqosxadbwyrwouuzdmap.supabase.co";
 const SUPABASE_KEY="sb_publishable_6ig8DBv0FrIOezVdKv-BWw_E_L5DcLo";
@@ -55,6 +61,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const PRESET_NAMES=["Disco Donkey","Boogie Beast","DJ Blikkant","Rocking Oom","Turbo Tannie","Vinyl Vark","Jive Bok","Disco Draak","Mister Mixtape","Boogie Bliksem"];
 const AVATARS=["🎵","🎸","🎤","🪩","🎧","🥁","🎹","🎷","🕺","💿","🎺","🎼"];
 const TEAM_NAMES=["Disco Legends","Boogie Bandits","The Rock Stars","Vinyl Villains","Jukebox Junkies","Bassline Boere","The Hit Squad","Tune Titans","Karaoke Kings","Musiek Maniacs"];
+
 const QUESTIONS=[
 {q:"Which band sang Dancing Queen?",o:["ABBA","Queen","Boney M","The Bee Gees"],a:0},{q:"Who was known as the King of Pop?",o:["Prince","Michael Jackson","George Michael","Lionel Richie"],a:1},{q:"Which group released Take On Me?",o:["Duran Duran","a-ha","Tears for Fears","Wham!"],a:1},{q:"Who sang Girls Just Want to Have Fun?",o:["Madonna","Tina Turner","Cyndi Lauper","Bonnie Tyler"],a:2},{q:"Which band sang Livin' on a Prayer?",o:["Bon Jovi","Europe","Def Leppard","Journey"],a:0},{q:"Who released Like a Virgin?",o:["Whitney Houston","Madonna","Cher","Cyndi Lauper"],a:1},{q:"Which band sang Sweet Dreams?",o:["Eurythmics","Blondie","The Bangles","ABBA"],a:0},{q:"Who sang Africa?",o:["Chicago","Toto","Foreigner","REO Speedwagon"],a:1},{q:"Which artist released Purple Rain?",o:["David Bowie","Prince","Elton John","Billy Idol"],a:1},{q:"Who sang Wake Me Up Before You Go-Go?",o:["Wham!","Spandau Ballet","Culture Club","Duran Duran"],a:0},
 {q:"Which band released The Final Countdown?",o:["Journey","Europe","Asia","Queen"],a:1},{q:"Who sang Total Eclipse of the Heart?",o:["Bonnie Tyler","Pat Benatar","Tina Turner","Kim Wilde"],a:0},{q:"Which group sang Walk Like an Egyptian?",o:["The Go-Go's","The Bangles","Bananarama","Blondie"],a:1},{q:"Who sang Never Gonna Give You Up?",o:["Rick Astley","Jason Donovan","George Michael","Phil Collins"],a:0},{q:"Which band released Another One Bites the Dust?",o:["AC/DC","Queen","Kiss","The Police"],a:1},{q:"Who sang What's Love Got to Do with It?",o:["Whitney Houston","Tina Turner","Diana Ross","Anita Baker"],a:1},{q:"Which group released Relax?",o:["Pet Shop Boys","Frankie Goes to Hollywood","Duran Duran","A Flock of Seagulls"],a:1},{q:"Who sang I Wanna Dance with Somebody?",o:["Janet Jackson","Whitney Houston","Madonna","Gloria Estefan"],a:1},{q:"Which band sang Don't You Forget About Me?",o:["The Cure","Simple Minds","The Smiths","U2"],a:1},{q:"Who sang Footloose?",o:["Kenny Loggins","Bryan Adams","Huey Lewis","Phil Collins"],a:0},
@@ -63,6 +70,7 @@ const QUESTIONS=[
 {q:"Who sang Simply the Best?",o:["Tina Turner","Cher","Diana Ross","Whitney Houston"],a:0},{q:"Which band released Pour Some Sugar on Me?",o:["Poison","Def Leppard","Motley Crue","Bon Jovi"],a:1},{q:"Which group released West End Girls?",o:["Pet Shop Boys","Erasure","Depeche Mode","New Order"],a:0},{q:"Who sang The Lady in Red?",o:["Chris de Burgh","Bryan Adams","Richard Marx","Phil Collins"],a:0},{q:"Which band released We Built This City?",o:["Journey","Starship","Foreigner","REO Speedwagon"],a:1},{q:"Who sang 99 Red Balloons?",o:["Nena","Sandra","Cyndi Lauper","Kim Wilde"],a:0},{q:"Which group released True?",o:["Duran Duran","Spandau Ballet","Wham!","ABC"],a:1},{q:"Who sang Sharp Dressed Man?",o:["ZZ Top","AC/DC","Aerosmith","Dire Straits"],a:0},{q:"Which artist released Faith?",o:["George Michael","Prince","Michael Jackson","Billy Idol"],a:0},{q:"Who sang I Love Rock 'n Roll?",o:["Joan Jett","Pat Benatar","Debbie Harry","Tina Turner"],a:0},
 {q:"Which band released Sledgehammer?",o:["Genesis","Peter Gabriel","Phil Collins","The Police"],a:1},{q:"Who sang Never Ending Story?",o:["Limahl","Rick Astley","Howard Jones","Jason Donovan"],a:0},{q:"Who released The Boys of Summer as a solo hit?",o:["Don Henley","Glenn Frey","Bruce Springsteen","Billy Joel"],a:0},{q:"Who sang Ebony and Ivory with Paul McCartney?",o:["Stevie Wonder","Lionel Richie","Ray Charles","Michael Jackson"],a:0},{q:"Which group released Shout?",o:["Tears for Fears","Simple Minds","Duran Duran","The Cure"],a:0},{q:"Who sang All Night Long?",o:["Lionel Richie","Stevie Wonder","Billy Ocean","George Benson"],a:0},{q:"Which band released Money for Nothing?",o:["Dire Straits","The Police","Genesis","U2"],a:0},{q:"Who sang Suddenly?",o:["Billy Ocean","Phil Collins","Kenny Rogers","Lionel Richie"],a:0},{q:"Which artist released Jessie's Girl?",o:["Rick Springfield","Bryan Adams","John Mellencamp","Billy Joel"],a:0}
 ];
+
 let game=null,players=[],myPlayer=null,isHost=false,channel=null,timerInterval=null,advancing=false,selectedAnswer=false,questionRendered="",lastPhase="",muted=false;
 const $=id=>document.getElementById(id),show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hidden"),say=m=>$("message").textContent=m;
 function fill(sel,arr){arr.forEach(v=>$(sel).add(new Option(v,v)))}fill("joinName",PRESET_NAMES);fill("hostName",PRESET_NAMES);fill("teamA",TEAM_NAMES);fill("teamB",TEAM_NAMES);fill("hostAvatar",AVATARS);fill("joinAvatar",AVATARS);
@@ -72,10 +80,26 @@ $("gameMode").onchange();
 function randomCode(){return Math.random().toString(36).substring(2,8).toUpperCase()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function currentQuestion(){return game&&game.question_order?QUESTIONS[game.question_order[game.current_question]]:null}
+
+/* CHOOSE THE QUESTION BANK FOR THE SELECTED DECADE */
+function questionBank(){
+ if(game&&game.music_decade==="80s"){
+  return typeof questions80s!=="undefined" ? questions80s : null;
+ }
+ return QUESTIONS;
+}
+
+function currentQuestion(){
+ const bank=questionBank();
+ return game&&game.question_order&&bank
+ ? bank[game.question_order[game.current_question]]
+ : null;
+}
+
 function teamForChoice(choice){return choice==="A"?game.team_a_name:game.team_b_name}
 function saveSession(){localStorage.setItem("blokkies_game_id",game.id);localStorage.setItem("blokkies_player_id",myPlayer.id);localStorage.setItem("blokkies_host",isHost?"yes":"no")}
 function busy(v){$("hostButton").disabled=v;$("joinButton").disabled=v}
+
 async function hostGame(){
  say("Creating your game...");busy(true);
  try{
@@ -87,6 +111,7 @@ async function hostGame(){
  if(r.error){await db.from("games").delete().eq("id",game.id);throw Error(r.error.message)}myPlayer=r.data;saveSession();await enterGame();
  }catch(e){say("ERROR: "+e.message)}finally{busy(false)}
 }
+
 async function joinGame(){
  say("Looking for your game...");busy(true);
  try{
@@ -97,9 +122,11 @@ async function joinGame(){
  const r=await db.from("players").insert({game_id:game.id,player_name:name,score:0,answer_index:-1,answer_question:-1,answer_submitted_at:null,avatar:$("joinAvatar").value,team_name:team}).select().single();if(r.error)throw Error(r.error.message);myPlayer=r.data;saveSession();await enterGame();
  }catch(e){say("ERROR: "+e.message)}finally{busy(false)}
 }
+
 async function enterGame(){hide("home");say("");await refreshGame();subscribe();render()}
 async function refreshGame(){if(!game)return;const g=await db.from("games").select("*").eq("id",game.id).single();if(g.error){say(g.error.message);return}game=g.data;const p=await db.from("players").select("*").eq("game_id",game.id).order("joined_at");if(p.error){say(p.error.message);return}players=p.data;myPlayer=players.find(p=>p.id===myPlayer.id)||myPlayer;render()}
 function subscribe(){if(channel)db.removeChannel(channel);channel=db.channel("bakgat-"+game.id).on("postgres_changes",{event:"*",schema:"public",table:"games",filter:"id=eq."+game.id},refreshGame).on("postgres_changes",{event:"*",schema:"public",table:"players",filter:"game_id=eq."+game.id},refreshGame).subscribe()}
+
 function render(){
  if(!game)return;if(game.status==="ended"){returnHome("The host ended this game.");return}
  $("gameCode").textContent=game.game_code;$("lobbySettings").textContent=(game.game_mode==="teams"?"TEAM BATTLE · "+game.team_a_name+" vs "+game.team_b_name:"INDIVIDUAL BATTLE")+" · "+game.music_decade;
@@ -112,13 +139,67 @@ function render(){
  renderScoreboard();updateTimer();$("pauseButton").textContent=game.is_paused?"CONTINUE GAME":"PAUSE GAME";lastPhase=game.phase}
  if(game.status==="finished"){stopTimer();hide("lobby");hide("battle");show("finished");renderFinal()}
 }
-async function startGame(){if(!isHost||!players.length)return;const order=shuffle(Array.from({length:QUESTIONS.length},(_,i)=>i)).slice(0,20);const now=new Date().toISOString();
- const reset=await db.from("players").update({score:0,answer_index:-1,answer_question:-1,answer_submitted_at:null,total_answer_time_ms:0,total_answer_count:0}).eq("game_id",game.id);if(reset.error){say(reset.error.message);return}
- const r=await db.from("games").update({status:"playing",current_question:0,question_order:order,phase:"ready",phase_started_at:now,question_started_at:null,is_paused:false,paused_remaining_seconds:null}).eq("id",game.id);if(r.error){say(r.error.message);return}questionRendered="";lastPhase="";await refreshGame()}
+
+/* START GAME WITH 20 RANDOM QUESTIONS FROM THE SELECTED BANK */
+async function startGame(){
+ if(!isHost||!players.length)return;
+
+ const bank=questionBank();
+
+ if(!Array.isArray(bank)||bank.length<20){
+  say(game.music_decade==="80s"
+   ?"The 80s question bank could not be loaded. Check that 80s_questions.js is in the same folder as index.html."
+   :"Not enough questions available.");
+  return;
+ }
+
+ const order=shuffle(
+  Array.from({length:bank.length},(_,i)=>i)
+ ).slice(0,20);
+
+ const now=new Date().toISOString();
+
+ const reset=await db.from("players").update({
+  score:0,
+  answer_index:-1,
+  answer_question:-1,
+  answer_submitted_at:null,
+  total_answer_time_ms:0,
+  total_answer_count:0
+ }).eq("game_id",game.id);
+
+ if(reset.error){
+  say(reset.error.message);
+  return;
+ }
+
+ const r=await db.from("games").update({
+  status:"playing",
+  current_question:0,
+  question_order:order,
+  phase:"ready",
+  phase_started_at:now,
+  question_started_at:null,
+  is_paused:false,
+  paused_remaining_seconds:null
+ }).eq("id",game.id);
+
+ if(r.error){
+  say(r.error.message);
+  return;
+ }
+
+ questionRendered="";
+ lastPhase="";
+ await refreshGame();
+}
+
 function renderReady(){questionRendered=game.current_question+"-ready";$("readyHeading").textContent=game.current_question===0?"🎵 GET READY FOR QUESTION 1! 🎵":"🎵 GET READY FOR NEXT QUESTION! 🎵";$("readyTimer").textContent=game.current_question===0?"8":"3";if(timerInterval)clearInterval(timerInterval);timerInterval=setInterval(updateTimer,100);updateTimer()}
-function renderQuestion(){const q=currentQuestion();if(!q)return;questionRendered=game.current_question+"-"+game.phase;$("questionNumber").textContent="QUESTION "+(game.current_question+1)+" OF 20 · "+game.music_decade;$("question").textContent=q.q;$("answers").innerHTML="";$("timer").classList.toggle("hidden",game.phase==="reveal_wait");selectedAnswer=!!myPlayer&&myPlayer.answer_question===game.current_question;
+
+function renderQuestion(){const q=currentQuestion();if(!q){say("Question could not be loaded. Check the selected question bank.");return}questionRendered=game.current_question+"-"+game.phase;$("questionNumber").textContent="QUESTION "+(game.current_question+1)+" OF 20 · "+game.music_decade;$("question").textContent=q.q;$("answers").innerHTML="";$("timer").classList.toggle("hidden",game.phase==="reveal_wait");selectedAnswer=!!myPlayer&&myPlayer.answer_question===game.current_question;
  q.o.forEach((o,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+o;b.disabled=game.phase!=="question"||selectedAnswer||game.is_paused;b.onclick=()=>submitAnswer(i);$("answers").appendChild(b)});
  $("phaseMessage").textContent=game.phase==="reveal_wait"?"TIME'S UP!":"ANSWER BEFORE TIME RUNS OUT!";$("answerMessage").textContent=game.phase==="reveal_wait"?"Answers are being checked...":selectedAnswer?"Answer submitted!":"Choose your answer!";if(game.is_paused)$("phaseMessage").textContent="GAME PAUSED";if(timerInterval)clearInterval(timerInterval);timerInterval=setInterval(updateTimer,100);updateTimer()}
+
 async function submitAnswer(i){
  if(selectedAnswer||!myPlayer||!game||game.phase!=="question"||game.is_paused||remaining()<=0)return;
  const q=currentQuestion();
@@ -141,34 +222,52 @@ async function submitAnswer(i){
   }
  }
 }
+
 function duration(){return game.phase==="ready"?(game.current_question===0?8:3):game.phase==="question"?10:game.phase==="reveal_wait"?2:8}
 function remaining(){if(game.is_paused)return Math.max(0,Number(game.paused_remaining_seconds||0));const s=game.phase_started_at||game.question_started_at;if(!s)return duration();return Math.max(0,duration()-(Date.now()-new Date(s).getTime())/1000)}
+
 function updateTimer(){if(!game||game.status!=="playing")return;const left=remaining();if(game.is_paused){$("phaseMessage").textContent="GAME PAUSED";if(game.phase==="results")$("nextCounter").textContent="PAUSED";else if(game.phase==="ready")$("readyTimer").textContent="PAUSED";else $("timer").textContent="PAUSED";return}
  if(game.phase==="ready")$("readyTimer").textContent=Math.ceil(left);if(game.phase==="results")$("nextCounter").textContent="NEXT QUESTION: "+Math.ceil(left);if(game.phase==="question")$("timer").textContent=Math.ceil(left);
  if(left<=0&&isHost&&!advancing){advancing=true;let fn=game.phase==="ready"?beginQuestion:game.phase==="question"?beginRevealWait:game.phase==="reveal_wait"?showRoundResults:nextQuestion;fn().finally(()=>advancing=false)}}
+
 async function beginQuestion(){if(!isHost||game.phase!=="ready"||game.is_paused)return;const r=await db.from("players").update({answer_index:-1,answer_question:-1,answer_submitted_at:null}).eq("game_id",game.id);if(r.error){say(r.error.message);return}const now=new Date().toISOString();const u=await db.from("games").update({phase:"question",phase_started_at:now,question_started_at:now}).eq("id",game.id).eq("phase","ready").select().maybeSingle();if(u.error)say(u.error.message);if(u.data){questionRendered="";beep("start");await refreshGame()}}
+
 async function beginRevealWait(){if(!isHost||game.phase!=="question"||game.is_paused)return;const u=await db.from("games").update({phase:"reveal_wait",phase_started_at:new Date().toISOString()}).eq("id",game.id).eq("phase","question").select().maybeSingle();if(u.error)say(u.error.message);if(u.data){questionRendered="";await refreshGame()}}
+
 function answerTime(p){if(!p.answer_submitted_at||!game.question_started_at)return null;return Math.max(0,new Date(p.answer_submitted_at)-new Date(game.question_started_at))}
 function roundWinner(){const q=currentQuestion();return q?players.filter(p=>p.answer_question===game.current_question&&p.answer_index===q.a&&p.answer_submitted_at).sort((a,b)=>answerTime(a)-answerTime(b))[0]||null:null}
+
 async function showRoundResults(){if(!isHost||game.phase!=="reveal_wait"||game.is_paused)return;const f=await db.from("players").select("*").eq("game_id",game.id);if(f.error){say(f.error.message);return}players=f.data;const w=roundWinner();const u=await db.from("games").update({phase:"results",phase_started_at:new Date().toISOString()}).eq("id",game.id).eq("phase","reveal_wait").select().maybeSingle();if(u.error){say(u.error.message);return}if(!u.data)return;
  for(const p of players){if(p.answer_question!==game.current_question||p.answer_index<0||!p.answer_submitted_at)continue;const ms=answerTime(p);const r=await db.from("players").update({score:Number(p.score||0)+(w&&p.id===w.id?10:0),total_answer_time_ms:Number(p.total_answer_time_ms||0)+ms,total_answer_count:Number(p.total_answer_count||0)+1}).eq("id",p.id);if(r.error)say(r.error.message)}
  questionRendered="";beep(w?"correct":"wrong");await refreshGame()}
+
 function renderResults(){const q=currentQuestion();if(!q)return;questionRendered=game.current_question+"-results";$("correctAnswer").textContent="CORRECT ANSWER: "+q.o[q.a];const w=roundWinner();$("roundWinner").textContent=w?"⚡ FASTEST CORRECT: "+w.player_name+" — 10 POINTS!":"No correct answers this round.";const sorted=[...players].sort((a,b)=>(answerTime(a)??Infinity)-(answerTime(b)??Infinity));$("roundResults").innerHTML=sorted.map(p=>{const answered=p.answer_question===game.current_question&&p.answer_index>=0,ms=answered?answerTime(p):null,correct=answered&&p.answer_index===q.a;return `<div class="player"><span>${esc(p.avatar||"🎵")} ${esc(p.player_name)}<br><span class="small">${answered?esc(q.o[p.answer_index])+(correct?" ✓":" ✗"):"No answer"}</span></span><b>${ms===null?"—":(ms/1000).toFixed(3)+" sec"}</b></div>`}).join("");$("nextCounter").textContent="NEXT QUESTION: 8"}
+
 async function nextQuestion(){if(!isHost||game.status!=="playing"||game.phase!=="results"||game.is_paused)return;const n=game.current_question+1;let r;if(n>=20)r=await db.from("games").update({status:"finished",is_paused:false,paused_remaining_seconds:null}).eq("id",game.id);else r=await db.from("games").update({current_question:n,phase:"ready",phase_started_at:new Date().toISOString(),question_started_at:null}).eq("id",game.id).eq("phase","results");if(r.error){say(r.error.message);return}questionRendered="";lastPhase="";await refreshGame()}
+
 async function togglePause(){if(!isHost||!game||game.status!=="playing")return;let patch;if(!game.is_paused)patch={is_paused:true,paused_remaining_seconds:Math.ceil(remaining())};else{const rem=Number(game.paused_remaining_seconds||0),start=new Date(Date.now()-(duration()-rem)*1000).toISOString();patch={is_paused:false,paused_remaining_seconds:null,phase_started_at:start,question_started_at:game.phase==="question"?start:game.question_started_at}}const r=await db.from("games").update(patch).eq("id",game.id);if(r.error)say(r.error.message);else await refreshGame()}
+
 async function endGame(){if(!isHost||!confirm("End this game for everyone?"))return;const r=await db.from("games").update({status:"ended",is_paused:false,paused_remaining_seconds:null}).eq("id",game.id);if(r.error)say(r.error.message);else await refreshGame()}
+
 function returnHome(m){stopTimer();if(channel){db.removeChannel(channel);channel=null}localStorage.removeItem("blokkies_game_id");localStorage.removeItem("blokkies_player_id");localStorage.removeItem("blokkies_host");game=null;players=[];myPlayer=null;isHost=false;hide("lobby");hide("battle");hide("finished");show("home");say(m)}
 function stopTimer(){if(timerInterval)clearInterval(timerInterval);timerInterval=null}
 function teamTotals(){const a=players.filter(p=>p.team_name===game.team_a_name).reduce((s,p)=>s+Number(p.score||0),0),b=players.filter(p=>p.team_name===game.team_b_name).reduce((s,p)=>s+Number(p.score||0),0);return {a,b}}
+
 function renderScoreboard(){if(game.game_mode==="teams"){const t=teamTotals();$("teamScores").innerHTML=`<div class="player teamA"><b>🔵 ${esc(game.team_a_name)}</b><strong>${t.a} pts</strong></div><div class="player teamB"><b>💗 ${esc(game.team_b_name)}</b><strong>${t.b} pts</strong></div>`}else $("teamScores").innerHTML="";$("scoreboard").innerHTML=[...players].sort((a,b)=>b.score-a.score).map((p,i)=>`<div class="player"><span>${i+1}. ${esc(p.avatar||"🎵")} ${esc(p.player_name)} <span class="small">${esc(p.team_name||"")}</span></span><b>${p.score||0} pts</b></div>`).join("")}
+
 function average(p){const c=Number(p.total_answer_count||0);return c?Number(p.total_answer_time_ms||0)/c:null}
+
 function renderFinal(){const sorted=[...players].sort((a,b)=>Number(b.score||0)-Number(a.score||0)||(average(a)??Infinity)-(average(b)??Infinity));$("winner").textContent=sorted.length?sorted[0].player_name:"No winner";$("podium").innerHTML=[1,0,2].map((rank,pos)=>{const p=sorted[rank];return p?`<div class="${pos===1?"first":pos===0?"second":"third"}"><div>${["🥈","🥇","🥉"][pos]}</div><b>${esc(p.avatar||"🎵")} ${esc(p.player_name)}</b><br>${p.score||0} pts</div>`:""}).join("");
  $("finalScores").innerHTML=sorted.map((p,i)=>`<div class="finalPlayer"><b>${["🥇","🥈","🥉"][i]||((i+1)+".")} ${esc(p.avatar||"🎵")} ${esc(p.player_name)}</b><span>${p.score||0} points<br><small>${average(p)===null?"No answers":(average(p)/1000).toFixed(3)+" sec average"}</small></span></div>`).join("");
  if(isHost&&sorted.length){db.from("hall_of_fame").upsert({game_code:game.game_code,winner_name:sorted[0].player_name,winning_score:Number(sorted[0].score||0),decade:game.music_decade||"80s",player_count:players.length,played_at:new Date().toISOString()},{onConflict:"game_code",ignoreDuplicates:true}).then(r=>{if(r.error)say("Hall of Fame save: "+r.error.message)})}
  if(game.game_mode==="teams"){const t=teamTotals(),label=t.a===t.b?"Teams tied!":t.a>t.b?game.team_a_name:game.team_b_name;$("winner").textContent=label+" · "+sorted[0].player_name+" is top player"}
  beep("winner")}
+
 function toggleBig(){document.body.classList.toggle("big")}
 function toggleMute(){muted=!muted;$("muteButton").textContent=muted?"🔇 SOUND OFF":"🔊 SOUND ON"}
 function beep(type){if(muted)return;try{const C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);const notes=type==="winner"?[523,659,784,1046]:type==="correct"?[880,1100]:type==="wrong"?[220]:type==="start"?[660,880]:[440];let t=c.currentTime;notes.forEach((n,i)=>{o.frequency.setValueAtTime(n,t+i*.13)});g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+notes.length*.14);o.start(t);o.stop(t+notes.length*.14);setTimeout(()=>c.close(),1000)}catch(e){}}
+
 window.addEventListener("beforeunload",()=>{if(channel)db.removeChannel(channel);stopTimer()});
-</script></body></html>
+</script>
+</body>
+</html>
