@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,17 +10,17 @@
 body{margin:0;background:#101020;color:white;font-family:Arial,sans-serif;text-align:center}
 header{padding:22px 10px;background:#191933;border-bottom:3px solid #ffb800}
 h1{margin:0;color:#ffca28;font-size:34px;letter-spacing:2px}
-header p{margin:8px 0 0;color:#ddd}
+header p{color:#ddd}
 main{max-width:650px;margin:auto;padding:18px}
-.panel{background:#20203b;padding:20px;border-radius:16px;margin:15px 0;box-shadow:0 4px 15px #0005}
+.panel{background:#20203b;padding:20px;border-radius:16px;margin:15px 0}
 h2{color:#ffca28}
 input,select{width:100%;padding:14px;margin:8px 0;border:0;border-radius:9px;font-size:17px}
 button{background:#ffbd24;color:#171717;border:0;border-radius:10px;padding:14px 20px;margin:7px;font-size:17px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}
+button:disabled{opacity:.45}
 .answer{display:block;width:100%;margin:10px 0;background:#44446a;color:white;text-align:left}
 .hidden{display:none!important}
 .small{font-size:14px;color:#bbb}
-#message{color:#ffca28;min-height:24px}
+#message{color:#ffca28;min-height:24px;overflow-wrap:anywhere}
 #timer{font-size:42px;color:#ffca28;font-weight:bold}
 #question{font-size:23px;line-height:1.4}
 .player{background:#303052;padding:12px;border-radius:9px;margin:7px 0}
@@ -29,26 +28,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
-
 <header>
 <h1>🎵 BLOKKIES 🎵</h1>
 <p>THE ULTIMATE MUSIC BATTLE</p>
 </header>
-
 <main>
-
 <div id="home">
  <div class="panel">
   <h2>HOST A GAME</h2>
   <select id="hostName"></select>
-  <button onclick="hostGame()">HOST GAME</button>
+  <button id="hostButton" onclick="hostGame()">HOST GAME</button>
  </div>
-
  <div class="panel">
   <h2>JOIN A GAME</h2>
   <input id="joinCode" placeholder="Enter 6-character game code" maxlength="6">
   <select id="joinName"></select>
-  <button onclick="joinGame()">JOIN GAME</button>
+  <button id="joinButton" onclick="joinGame()">JOIN GAME</button>
  </div>
 </div>
 
@@ -91,10 +86,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <button onclick="location.reload()">BACK TO HOME</button>
  </div>
 </div>
-
 <p id="message"></p>
 </main>
-
 <footer style="padding:25px;color:#888;font-size:12px">
 BLOKKIES MUSIC BATTLE · LET THE MUSIC PLAY!
 </footer>
@@ -134,14 +127,9 @@ const QUESTIONS=[
 {q:"Who sang Footloose?",o:["Kenny Loggins","Bryan Adams","Huey Lewis","Phil Collins"],a:0}
 ];
 
-let game=null;
-let players=[];
-let myPlayer=null;
-let isHost=false;
-let channel=null;
-let timerInterval=null;
-let advancing=false;
-let selectedAnswer=false;
+let game=null,players=[],myPlayer=null,isHost=false;
+let channel=null,timerInterval=null,advancing=false,selectedAnswer=false;
+let questionRendered=-1;
 
 const $=id=>document.getElementById(id);
 const show=id=>$(id).classList.remove("hidden");
@@ -156,42 +144,44 @@ PRESET_NAMES.forEach(name=>{
 function randomCode(){
  return Math.random().toString(36).substring(2,8).toUpperCase();
 }
-
 function escapeHTML(s){
  return String(s).replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
-
 function saveSession(){
  localStorage.setItem("blokkies_game_id",game.id);
  localStorage.setItem("blokkies_player_id",myPlayer.id);
  localStorage.setItem("blokkies_host",isHost?"yes":"no");
 }
+function setBusy(busy){
+ $("hostButton").disabled=busy;
+ $("joinButton").disabled=busy;
+}
 
 async function hostGame(){
  say("Creating your game...");
+ setBusy(true);
  const name=$("hostName").value;
- if(!name){say("Please choose a name.");return;}
+ let lastError="No database response";
 
  try{
   let created=null;
-
   for(let attempt=0;attempt<5;attempt++){
    const code=randomCode();
    const result=await db.from("games").insert({
     game_code:code,
     host_name:name,
     status:"lobby",
-    created_at:new Date().toISOString(),
     current_question:0,
     question_started_at:null
    }).select().single();
 
    if(!result.error){created=result.data;break;}
+   lastError=result.error.message+" (code "+result.error.code+")";
   }
 
-  if(!created)throw new Error("Could not create game. Please try again.");
+  if(!created)throw new Error("Could not create game: "+lastError);
 
   game=created;
   isHost=true;
@@ -200,57 +190,67 @@ async function hostGame(){
    game_id:game.id,
    player_name:name,
    score:0,
-   joined_at:new Date().toISOString(),
    answer_index:-1,
    answer_question:-1
   }).select().single();
 
-  if(result.error)throw result.error;
+  if(result.error){
+   await db.from("games").delete().eq("id",game.id);
+   throw new Error("Game created, but host player could not join: "+
+    result.error.message+" (code "+result.error.code+")");
+  }
 
   myPlayer=result.data;
   saveSession();
   await enterGame();
 
- }catch(e){say("Error: "+e.message);}
+ }catch(e){
+  say("ERROR: "+e.message);
+ }finally{
+  setBusy(false);
+ }
 }
 
 async function joinGame(){
  say("Looking for your game...");
+ setBusy(true);
  const code=$("joinCode").value.trim().toUpperCase();
  const name=$("joinName").value;
 
- if(code.length!==6){say("Enter the 6-character game code.");return;}
-
  try{
-  const found=await db.from("games").select("*").eq("game_code",code).single();
-  if(found.error||!found.data)throw new Error("Game not found. Check the code.");
-  if(found.data.status!=="lobby")throw new Error("This game has already started.");
+  if(code.length!==6)throw new Error("Enter the 6-character game code.");
 
+  const found=await db.from("games").select("*").eq("game_code",code).single();
+  if(found.error)throw new Error("Game lookup: "+found.error.message);
   game=found.data;
 
+  if(game.status!=="lobby")throw new Error("This game has already started.");
+
   const existing=await db.from("players").select("*").eq("game_id",game.id);
-  if(existing.error)throw existing.error;
+  if(existing.error)throw new Error("Player lookup: "+existing.error.message);
   if(existing.data.length>=5)throw new Error("This game already has 5 players.");
   if(existing.data.some(p=>p.player_name===name))throw new Error("That name is already taken.");
 
   isHost=false;
-
   const result=await db.from("players").insert({
    game_id:game.id,
    player_name:name,
    score:0,
-   joined_at:new Date().toISOString(),
    answer_index:-1,
    answer_question:-1
   }).select().single();
 
-  if(result.error)throw result.error;
+  if(result.error)throw new Error("Could not join: "+result.error.message);
 
   myPlayer=result.data;
   saveSession();
   await enterGame();
 
- }catch(e){say("Error: "+e.message);}
+ }catch(e){
+  say("ERROR: "+e.message);
+ }finally{
+  setBusy(false);
+ }
 }
 
 async function enterGame(){
@@ -265,14 +265,15 @@ async function refreshGame(){
  if(!game)return;
 
  const g=await db.from("games").select("*").eq("id",game.id).single();
- if(g.data)game=g.data;
+ if(g.error){say("Game refresh: "+g.error.message);return;}
+ game=g.data;
 
  const p=await db.from("players").select("*")
   .eq("game_id",game.id).order("joined_at");
 
- if(p.data)players=p.data;
- if(myPlayer)myPlayer=players.find(p=>p.id===myPlayer.id)||myPlayer;
-
+ if(p.error){say("Player refresh: "+p.error.message);return;}
+ players=p.data;
+ myPlayer=players.find(p=>p.id===myPlayer.id)||myPlayer;
  render();
 }
 
@@ -282,27 +283,27 @@ function subscribeToGame(){
  channel=db.channel("blokkies-"+game.id)
  .on("postgres_changes",{
   event:"*",schema:"public",table:"games",filter:"id=eq."+game.id
- },async()=>{await refreshGame();})
+ },refreshGame)
  .on("postgres_changes",{
   event:"*",schema:"public",table:"players",filter:"game_id=eq."+game.id
- },async()=>{await refreshGame();})
- .subscribe();
+ },refreshGame)
+ .subscribe((status)=>{
+  if(status==="CHANNEL_ERROR")say("Live connection error. Check Supabase Realtime.");
+ });
 }
 
 function render(){
  if(!game)return;
 
  $("gameCode").textContent=game.game_code;
-
  $("lobbyPlayers").innerHTML=players.map(p=>
   `<div class="player">🎵 ${escapeHTML(p.player_name)}</div>`
  ).join("");
-
  $("playerCount").textContent=players.length+" / 5 players";
 
  if(game.status==="lobby"){
+  stopTimer();
   show("lobby");hide("battle");hide("finished");
-
   if(isHost){
    show("startButton");
    $("waitingText").textContent="You're the host. Start when everyone is ready.";
@@ -310,12 +311,12 @@ function render(){
    hide("startButton");
    $("waitingText").textContent="Waiting for the host to start...";
   }
-
  }else if(game.status==="playing"){
   hide("lobby");show("battle");hide("finished");
-  renderQuestion();
-
+  if(questionRendered!==game.current_question)renderQuestion();
+  renderScoreboard();
  }else if(game.status==="finished"){
+  stopTimer();
   hide("lobby");hide("battle");show("finished");
   renderFinal();
  }
@@ -323,31 +324,25 @@ function render(){
 
 async function startGame(){
  if(!isHost||players.length<1)return;
-
  const result=await db.from("games").update({
-  status:"playing",
-  current_question:0,
+  status:"playing",current_question:0,
   question_started_at:new Date().toISOString()
  }).eq("id",game.id);
-
- if(result.error){say("Could not start: "+result.error.message);return;}
+ if(result.error){say("Start error: "+result.error.message);return;}
  await refreshGame();
 }
 
 function renderQuestion(){
  const n=game.current_question;
  if(n<0||n>=QUESTIONS.length)return;
-
+ questionRendered=n;
  const q=QUESTIONS[n];
 
  $("questionNumber").textContent="QUESTION "+(n+1)+" OF "+QUESTIONS.length;
  $("question").textContent=q.q;
  $("answers").innerHTML="";
-
  selectedAnswer=!!myPlayer&&myPlayer.answer_question===n;
-
- $("answerMessage").textContent=selectedAnswer?
-  "Answer submitted!":"Choose your answer:";
+ $("answerMessage").textContent=selectedAnswer?"Answer submitted!":"Choose your answer:";
 
  q.o.forEach((option,index)=>{
   const b=document.createElement("button");
@@ -359,20 +354,20 @@ function renderQuestion(){
  });
 
  $("nextButton").classList.toggle("hidden",!isHost);
-
  updateTimer();
-
  if(timerInterval)clearInterval(timerInterval);
  timerInterval=setInterval(updateTimer,500);
 }
 
 async function submitAnswer(index){
  if(selectedAnswer||!myPlayer||game.status!=="playing")return;
-
  selectedAnswer=true;
+
  const n=game.current_question;
  const correct=QUESTIONS[n].a===index;
  const newScore=(myPlayer.score||0)+(correct?10:0);
+
+ $("answers").querySelectorAll("button").forEach(b=>b.disabled=true);
 
  const result=await db.from("players").update({
   answer_index:index,
@@ -382,23 +377,20 @@ async function submitAnswer(index){
 
  if(result.error){
   selectedAnswer=false;
-  say("Answer error: "+result.error.message);
+  $("answerMessage").textContent="Answer error: "+result.error.message;
   return;
  }
 
  $("answerMessage").textContent=correct?
   "CORRECT! +10 POINTS 🎉":"Not quite! Better luck next time.";
-
  await refreshGame();
 }
 
 function updateTimer(){
  if(!game||game.status!=="playing")return;
-
  const started=new Date(game.question_started_at).getTime();
  const elapsed=Math.floor((Date.now()-started)/1000);
  const left=Math.max(0,15-elapsed);
-
  $("timer").textContent=left;
 
  if(left===0&&isHost&&!advancing){
@@ -407,40 +399,40 @@ function updateTimer(){
  }
 }
 
+function stopTimer(){
+ if(timerInterval)clearInterval(timerInterval);
+ timerInterval=null;
+}
+
 async function nextQuestion(){
  if(!isHost||!game||game.status!=="playing")return;
 
  const next=game.current_question+1;
 
  if(next>=QUESTIONS.length){
-  await db.from("games").update({
-   status:"finished"
-  }).eq("id",game.id);
-
+  const end=await db.from("games").update({status:"finished"}).eq("id",game.id);
+  if(end.error){say("Finish error: "+end.error.message);return;}
  }else{
-  // Reset every player's answer for the next question.
   const reset=await db.from("players").update({
-   answer_index:-1,
-   answer_question:-1
+   answer_index:-1,answer_question:-1
   }).eq("game_id",game.id);
 
-  if(reset.error){
-   say("Could not reset answers: "+reset.error.message);
-   return;
-  }
+  if(reset.error){say("Answer reset error: "+reset.error.message);return;}
 
-  await db.from("games").update({
+  const update=await db.from("games").update({
    current_question:next,
    question_started_at:new Date().toISOString()
   }).eq("id",game.id);
+
+  if(update.error){say("Next question error: "+update.error.message);return;}
  }
 
+ questionRendered=-1;
  await refreshGame();
 }
 
 function renderScoreboard(){
- $("scoreboard").innerHTML=[...players]
- .sort((a,b)=>b.score-a.score)
+ $("scoreboard").innerHTML=[...players].sort((a,b)=>b.score-a.score)
  .map((p,i)=>
   `<div class="player"><span>${i+1}. ${escapeHTML(p.player_name)}</span><strong>${p.score} pts</strong></div>`
  ).join("");
@@ -448,25 +440,15 @@ function renderScoreboard(){
 
 function renderFinal(){
  const sorted=[...players].sort((a,b)=>b.score-a.score);
-
  $("winner").textContent=sorted.length?sorted[0].player_name:"No winner";
-
  $("finalScores").innerHTML=sorted.map((p,i)=>
   `<div class="player">${i+1}. ${escapeHTML(p.player_name)} — ${p.score} points</div>`
  ).join("");
-
- if(timerInterval)clearInterval(timerInterval);
 }
-
-const originalRender=render;
-render=function(){
- originalRender();
- if(game&&game.status==="playing")renderScoreboard();
-};
 
 window.addEventListener("beforeunload",()=>{
  if(channel)db.removeChannel(channel);
- if(timerInterval)clearInterval(timerInterval);
+ stopTimer();
 });
 </script>
 </body>
