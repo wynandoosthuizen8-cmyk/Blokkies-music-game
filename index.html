@@ -447,6 +447,8 @@ let game=null,players=[],myPlayer=null,isHost=false,channel=null;
 let timerInterval=null,advancing=false,selectedAnswer=false;
 let questionRendered="",lastPhase="",muted=false;
 let fastForward=false;
+let picturePreloadKey="";
+const picturePreloadImages=new Map();
 
 const $=id=>document.getElementById(id);
 const show=id=>$(id).classList.remove("hidden");
@@ -523,6 +525,31 @@ function currentQuestion(){
  return game&&game.question_order&&bank
   ?bank[game.question_order[game.current_question]]
   :null;
+}
+
+/* PRELOAD ALL SELECTED PICTURE QUESTIONS DURING THE FIRST READY COUNTDOWN */
+function preloadPictureQuestions(){
+ if(!game||game.music_decade!=="80s"||
+    !Array.isArray(game.question_order))return;
+
+ const bank=questionBank();
+ if(!Array.isArray(bank))return;
+
+ const key=game.id+":"+game.question_order.join(",");
+ if(picturePreloadKey===key)return;
+ picturePreloadKey=key;
+
+ game.question_order.forEach(index=>{
+  const q=bank[index];
+  if(!q||!q.image||picturePreloadImages.has(q.image))return;
+
+  const preload=new Image();
+  preload.decoding="async";
+  preload.loading="eager";
+  preload.fetchPriority="high";
+  picturePreloadImages.set(q.image,preload);
+  preload.src=q.image;
+ });
 }
 
 /* PICTURE DISPLAY */
@@ -763,6 +790,10 @@ function render(){
 
  if(game.status==="playing"){
   hide("lobby");show("battle");hide("finished");
+
+  /* Start downloading the five selected picture questions immediately.
+     They should be cached before their individual question timers begin. */
+  preloadPictureQuestions();
 
   /* Only the host sees game-management controls */
   $("hostControls").classList.toggle("hidden",!isHost);
