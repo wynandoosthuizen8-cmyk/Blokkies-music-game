@@ -125,7 +125,19 @@ function finish(){
 document.getElementById("game").hidden=true;
 document.getElementById("results").hidden=false;
 document.getElementById("scores").innerHTML=players.sort((a,b)=>b.score-a.score).map(p=>"<p>"+p.name+" — "+p.score+" points</p>").join("");
-}
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://cqosxadbwyrwouuzdmap.supabase.co";
+const SUPABASE_KEY = "sb_publishable_6ig8DBv0FrIOezVdKv-BWw_E_L5DcLo
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("BLOKKIES connected to Supabase!");
+</script>
 </script>
 </body>
 </html>
