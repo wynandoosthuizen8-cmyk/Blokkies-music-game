@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,136 +9,465 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101020;color:white;font-family:Arial,sans-serif;text-align:center}
-header{padding:25px 10px;background:linear-gradient(135deg,#e43dff,#ff7b22)}
-h1{font-size:36px;margin:5px;text-shadow:3px 3px #222}
-h2{color:#ffcf48}
+header{padding:22px 10px;background:#191933;border-bottom:3px solid #ffb800}
+h1{margin:0;color:#ffca28;font-size:34px;letter-spacing:2px}
+header p{margin:8px 0 0;color:#ddd}
 main{max-width:650px;margin:auto;padding:18px}
-.panel{background:#202039;border:2px solid #663d91;border-radius:16px;padding:18px;margin:15px 0}
-button{background:#ffca40;color:#171321;border:0;border-radius:10px;padding:13px 20px;font-weight:bold;font-size:16px;margin:6px}
-input{padding:13px;border-radius:8px;border:0;width:90%;max-width:350px;font-size:16px}
-.player{display:inline-block;background:#37375a;padding:10px;border-radius:10px;margin:5px}
-.question{font-size:21px;font-weight:bold;margin:20px 0}
-.answer{display:block;width:100%;margin:10px 0;background:#7045a0;color:white}
-.answer:disabled{opacity:.6}
-.small{color:#bbb;font-size:13px}
+.panel{background:#20203b;padding:20px;border-radius:16px;margin:15px 0;box-shadow:0 4px 15px #0005}
+h2{color:#ffca28}
+input,select{width:100%;padding:14px;margin:8px 0;border:0;border-radius:9px;font-size:17px}
+button{background:#ffbd24;color:#171717;border:0;border-radius:10px;padding:14px 20px;margin:7px;font-size:17px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.answer{display:block;width:100%;margin:10px 0;background:#44446a;color:white;text-align:left}
+.hidden{display:none!important}
+.small{font-size:14px;color:#bbb}
+#message{color:#ffca28;min-height:24px}
+#timer{font-size:42px;color:#ffca28;font-weight:bold}
+#question{font-size:23px;line-height:1.4}
+.player{background:#303052;padding:12px;border-radius:9px;margin:7px 0}
+#gameCode{font-size:34px;letter-spacing:5px;color:#ffca28;font-weight:bold}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🎵 BLOKKIES 🎵</h1>
-<h2>MUSIC BATTLE</h2>
-<p>THE ULTIMATE 80s QUIZ!</p>
+<p>THE ULTIMATE MUSIC BATTLE</p>
 </header>
+
 <main>
-<section class="panel" id="lobby">
-<h2>🏆 WELCOME TO BLOKKIES</h2>
-<p>Join the battle! Maximum 5 players.</p>
-<input id="playerName" placeholder="Choose your player name">
-<div id="names"></div>
-<button onclick="joinGame()">JOIN GAME</button>
-<div id="players"></div>
-<p class="small">Each player needs a unique name.</p>
-<button onclick="startGame()">START BATTLE</button>
-</section>
-<section class="panel" id="game" hidden>
-<h2>🎤 MUSIC BATTLE</h2>
-<p id="progress"></p>
-<div class="question" id="question"></div>
-<div id="answers"></div>
-<p id="feedback"></p>
-<button onclick="nextQuestion()" id="next" hidden>NEXT QUESTION</button>
-</section>
-<section class="panel" id="results" hidden>
-<h2>🏆 BATTLE RESULTS</h2>
-<div id="scores"></div>
-<button onclick="location.reload()">PLAY AGAIN</button>
-</section>
+
+<div id="home">
+ <div class="panel">
+  <h2>HOST A GAME</h2>
+  <select id="hostName"></select>
+  <button onclick="hostGame()">HOST GAME</button>
+ </div>
+
+ <div class="panel">
+  <h2>JOIN A GAME</h2>
+  <input id="joinCode" placeholder="Enter 6-character game code" maxlength="6">
+  <select id="joinName"></select>
+  <button onclick="joinGame()">JOIN GAME</button>
+ </div>
+</div>
+
+<div id="lobby" class="hidden">
+ <div class="panel">
+  <h2>YOUR GAME CODE</h2>
+  <div id="gameCode"></div>
+  <p class="small">Share this code with your friends.</p>
+ </div>
+ <div class="panel">
+  <h2>PLAYERS IN THE LOBBY</h2>
+  <div id="lobbyPlayers"></div>
+  <p id="playerCount"></p>
+  <button id="startButton" onclick="startGame()" class="hidden">START BATTLE!</button>
+  <p id="waitingText" class="small"></p>
+ </div>
+</div>
+
+<div id="battle" class="hidden">
+ <div class="panel">
+  <p id="questionNumber"></p>
+  <div id="timer">15</div>
+  <div id="question"></div>
+  <div id="answers"></div>
+  <p id="answerMessage"></p>
+ </div>
+ <div class="panel">
+  <h2>🏆 LIVE SCOREBOARD</h2>
+  <div id="scoreboard"></div>
+ </div>
+ <button id="nextButton" class="hidden" onclick="nextQuestion()">NEXT QUESTION</button>
+</div>
+
+<div id="finished" class="hidden">
+ <div class="panel">
+  <h2>🏆 BATTLE COMPLETE!</h2>
+  <h1>THE WINNER IS...</h1>
+  <h2 id="winner"></h2>
+  <div id="finalScores"></div>
+  <button onclick="location.reload()">BACK TO HOME</button>
+ </div>
+</div>
+
+<p id="message"></p>
 </main>
-<script>
-const presets=["Disco Donkey","Boogie Beast","DJ Blikkant","Rocking Oom","Turbo Tannie","Vinyl Vark","Jive Bok","Disco Draak","Mister Mixtape","Boogie Bliksem"];
-let players=[],q=0,answered=false;
-const questions=[
-{q:"Which band sang Take On Me?",a:["A-ha","Queen","Duran Duran","Toto"],c:0},
-{q:"Who sang Thriller?",a:["Prince","Michael Jackson","Lionel Richie","George Michael"],c:1},
-{q:"Which band released The Final Countdown?",a:["Europe","Bon Jovi","Journey","Kiss"],c:0},
-{q:"Who sang Girls Just Want to Have Fun?",a:["Madonna","Tina Turner","Cyndi Lauper","Whitney Houston"],c:2},
-{q:"Which movie featured the song Eye of the Tiger?",a:["Rocky III","Top Gun","Flashdance","Footloose"],c:0},
-{q:"Who sang Purple Rain?",a:["Prince","Phil Collins","David Bowie","Elton John"],c:0},
-{q:"Which band sang Sweet Dreams (Are Made of This)?",a:["ABBA","Eurythmics","Blondie","Heart"],c:1},
-{q:"Who sang Never Gonna Give You Up?",a:["Rick Astley","George Michael","Billy Idol","Sting"],c:0},
-{q:"Which band sang Livin' on a Prayer?",a:["Europe","Queen","Bon Jovi","Foreigner"],c:2},
-{q:"Who sang Like a Virgin?",a:["Cyndi Lauper","Madonna","Cher","Tina Turner"],c:1},
-{q:"Which movie starred Tom Cruise as Maverick?",a:["Cocktail","Top Gun","Rain Man","Risky Business"],c:1},
-{q:"Who sang Careless Whisper?",a:["George Michael","Phil Collins","Lionel Richie","Sting"],c:0},
-{q:"Which band released Africa?",a:["Toto","Journey","Chicago","Foreigner"],c:0},
-{q:"Who sang Simply the Best?",a:["Cher","Tina Turner","Whitney Houston","Madonna"],c:1},
-{q:"Which film featured the song Footloose?",a:["Dirty Dancing","Footloose","Flashdance","Grease"],c:1},
-{q:"Who sang Wake Me Up Before You Go-Go?",a:["Wham!","A-ha","Duran Duran","Culture Club"],c:0},
-{q:"Which band sang Don't Stop Believin'?",a:["Journey","Queen","Toto","REO Speedwagon"],c:0},
-{q:"Who sang Total Eclipse of the Heart?",a:["Bonnie Tyler","Pat Benatar","Kim Wilde","Belinda Carlisle"],c:0},
-{q:"Which singer was known as the Material Girl?",a:["Cyndi Lauper","Madonna","Cher","Annie Lennox"],c:1},
-{q:"Who sang Summer of '69?",a:["Bryan Adams","Bruce Springsteen","Rod Stewart","Billy Joel"],c:0}
-];
-document.getElementById("names").innerHTML="<p>Suggested names: "+presets.map(n=>"<span class='small'>"+n+"</span>").join(" • ")+"</p>";
-function joinGame(){
-let n=document.getElementById("playerName").value.trim();
-if(!n||players.length>=5||players.some(p=>p.name.toLowerCase()===n.toLowerCase())){alert("Enter a unique name. Maximum 5 players.");return;}
-players.push({name:n,score:0});
-document.getElementById("playerName").value="";
-showPlayers();
-}
-function showPlayers(){
-document.getElementById("players").innerHTML=players.map(p=>"<span class='player'>🎮 "+p.name+"</span>").join("");
-}
-function startGame(){
-if(players.length<1){alert("Join first!");return;}
-document.getElementById("lobby").hidden=true;
-document.getElementById("game").hidden=false;
-showQuestion();
-}
-function showQuestion(){
-answered=false;
-document.getElementById("next").hidden=true;
-document.getElementById("feedback").textContent="";
-document.getElementById("progress").textContent="QUESTION "+(q+1)+" / "+questions.length;
-document.getElementById("question").textContent=questions[q].q;
-document.getElementById("answers").innerHTML="";
-questions[q].a.forEach((a,i)=>{
-let b=document.createElement("button");
-b.className="answer";b.textContent=a;b.onclick=()=>answer(i);
-document.getElementById("answers").appendChild(b);
-});
-}
-function answer(i){
-if(answered)return;answered=true;
-let correct=questions[q].c;
-if(i===correct){players[0].score+=10;document.getElementById("feedback").textContent="🎉 CORRECT! +10 POINTS";}
-else{document.getElementById("feedback").textContent="❌ Not quite! Answer: "+questions[q].a[correct];}
-document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
-document.getElementById("next").hidden=false;
-}
-function nextQuestion(){
-q++;
-if(q>=questions.length){finish();return;}
-showQuestion();
-}
-function finish(){
-document.getElementById("game").hidden=true;
-document.getElementById("results").hidden=false;
-document.getElementById("scores").innerHTML=players.sort((a,b)=>b.score-a.score).map(p=>"<p>"+p.name+" — "+p.score+" points</p>").join("");
+
+<footer style="padding:25px;color:#888;font-size:12px">
+BLOKKIES MUSIC BATTLE · LET THE MUSIC PLAY!
+</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL = "https://cqosxadbwyrwouuzdmap.supabase.co";
-const SUPABASE_KEY = "sb_publishable_6ig8DBv0FrIOezVdKv-BWw_E_L5DcLo
+const SUPABASE_URL="https://cqosxadbwyrwouuzdmap.supabase.co";
+const SUPABASE_KEY="sb_publishable_6ig8DBv0FrIOezVdKv-BWw_E_L5DcLo";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const PRESET_NAMES=[
+"Disco Donkey","Boogie Beast","DJ Blikkant","Rocking Oom",
+"Turbo Tannie","Vinyl Vark","Jive Bok","Disco Draak",
+"Mister Mixtape","Boogie Bliksem"
+];
 
-console.log("BLOKKIES connected to Supabase!");
-</script>
+const QUESTIONS=[
+{q:"Which band sang Dancing Queen?",o:["ABBA","Queen","Boney M","The Bee Gees"],a:0},
+{q:"Who was known as the King of Pop?",o:["Prince","Michael Jackson","George Michael","Lionel Richie"],a:1},
+{q:"Which group released Take On Me?",o:["Duran Duran","a-ha","Tears for Fears","Wham!"],a:1},
+{q:"Who sang Girls Just Want to Have Fun?",o:["Madonna","Tina Turner","Cyndi Lauper","Bonnie Tyler"],a:2},
+{q:"Which band sang Livin' on a Prayer?",o:["Bon Jovi","Europe","Def Leppard","Journey"],a:0},
+{q:"Who released Like a Virgin?",o:["Whitney Houston","Madonna","Cher","Cyndi Lauper"],a:1},
+{q:"Which band sang Sweet Dreams?",o:["Eurythmics","Blondie","The Bangles","ABBA"],a:0},
+{q:"Who sang Africa?",o:["Chicago","Toto","Foreigner","REO Speedwagon"],a:1},
+{q:"Which artist released Purple Rain?",o:["David Bowie","Prince","Elton John","Billy Idol"],a:1},
+{q:"Who sang Wake Me Up Before You Go-Go?",o:["Wham!","Spandau Ballet","Culture Club","Duran Duran"],a:0},
+{q:"Which band released The Final Countdown?",o:["Journey","Europe","Asia","Queen"],a:1},
+{q:"Who sang Total Eclipse of the Heart?",o:["Bonnie Tyler","Pat Benatar","Tina Turner","Kim Wilde"],a:0},
+{q:"Which group sang Walk Like an Egyptian?",o:["The Go-Go's","The Bangles","Bananarama","Blondie"],a:1},
+{q:"Who sang Never Gonna Give You Up?",o:["Rick Astley","Jason Donovan","George Michael","Phil Collins"],a:0},
+{q:"Which band released Another One Bites the Dust?",o:["AC/DC","Queen","Kiss","The Police"],a:1},
+{q:"Who sang What's Love Got to Do with It?",o:["Whitney Houston","Tina Turner","Diana Ross","Anita Baker"],a:1},
+{q:"Which group released Relax?",o:["Pet Shop Boys","Frankie Goes to Hollywood","Duran Duran","A Flock of Seagulls"],a:1},
+{q:"Who sang I Wanna Dance with Somebody?",o:["Janet Jackson","Whitney Houston","Madonna","Gloria Estefan"],a:1},
+{q:"Which band sang Don't You Forget About Me?",o:["The Cure","Simple Minds","The Smiths","U2"],a:1},
+{q:"Who sang Footloose?",o:["Kenny Loggins","Bryan Adams","Huey Lewis","Phil Collins"],a:0}
+];
+
+let game=null;
+let players=[];
+let myPlayer=null;
+let isHost=false;
+let channel=null;
+let timerInterval=null;
+let advancing=false;
+let selectedAnswer=false;
+
+const $=id=>document.getElementById(id);
+const show=id=>$(id).classList.remove("hidden");
+const hide=id=>$(id).classList.add("hidden");
+const say=msg=>$("message").textContent=msg;
+
+PRESET_NAMES.forEach(name=>{
+ $("joinName").add(new Option(name,name));
+ $("hostName").add(new Option(name,name));
+});
+
+function randomCode(){
+ return Math.random().toString(36).substring(2,8).toUpperCase();
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function saveSession(){
+ localStorage.setItem("blokkies_game_id",game.id);
+ localStorage.setItem("blokkies_player_id",myPlayer.id);
+ localStorage.setItem("blokkies_host",isHost?"yes":"no");
+}
+
+async function hostGame(){
+ say("Creating your game...");
+ const name=$("hostName").value;
+ if(!name){say("Please choose a name.");return;}
+
+ try{
+  let created=null;
+
+  for(let attempt=0;attempt<5;attempt++){
+   const code=randomCode();
+   const result=await db.from("games").insert({
+    game_code:code,
+    host_name:name,
+    status:"lobby",
+    created_at:new Date().toISOString(),
+    current_question:0,
+    question_started_at:null
+   }).select().single();
+
+   if(!result.error){created=result.data;break;}
+  }
+
+  if(!created)throw new Error("Could not create game. Please try again.");
+
+  game=created;
+  isHost=true;
+
+  const result=await db.from("players").insert({
+   game_id:game.id,
+   player_name:name,
+   score:0,
+   joined_at:new Date().toISOString(),
+   answer_index:-1,
+   answer_question:-1
+  }).select().single();
+
+  if(result.error)throw result.error;
+
+  myPlayer=result.data;
+  saveSession();
+  await enterGame();
+
+ }catch(e){say("Error: "+e.message);}
+}
+
+async function joinGame(){
+ say("Looking for your game...");
+ const code=$("joinCode").value.trim().toUpperCase();
+ const name=$("joinName").value;
+
+ if(code.length!==6){say("Enter the 6-character game code.");return;}
+
+ try{
+  const found=await db.from("games").select("*").eq("game_code",code).single();
+  if(found.error||!found.data)throw new Error("Game not found. Check the code.");
+  if(found.data.status!=="lobby")throw new Error("This game has already started.");
+
+  game=found.data;
+
+  const existing=await db.from("players").select("*").eq("game_id",game.id);
+  if(existing.error)throw existing.error;
+  if(existing.data.length>=5)throw new Error("This game already has 5 players.");
+  if(existing.data.some(p=>p.player_name===name))throw new Error("That name is already taken.");
+
+  isHost=false;
+
+  const result=await db.from("players").insert({
+   game_id:game.id,
+   player_name:name,
+   score:0,
+   joined_at:new Date().toISOString(),
+   answer_index:-1,
+   answer_question:-1
+  }).select().single();
+
+  if(result.error)throw result.error;
+
+  myPlayer=result.data;
+  saveSession();
+  await enterGame();
+
+ }catch(e){say("Error: "+e.message);}
+}
+
+async function enterGame(){
+ hide("home");
+ say("");
+ await refreshGame();
+ subscribeToGame();
+ render();
+}
+
+async function refreshGame(){
+ if(!game)return;
+
+ const g=await db.from("games").select("*").eq("id",game.id).single();
+ if(g.data)game=g.data;
+
+ const p=await db.from("players").select("*")
+  .eq("game_id",game.id).order("joined_at");
+
+ if(p.data)players=p.data;
+ if(myPlayer)myPlayer=players.find(p=>p.id===myPlayer.id)||myPlayer;
+
+ render();
+}
+
+function subscribeToGame(){
+ if(channel)db.removeChannel(channel);
+
+ channel=db.channel("blokkies-"+game.id)
+ .on("postgres_changes",{
+  event:"*",schema:"public",table:"games",filter:"id=eq."+game.id
+ },async()=>{await refreshGame();})
+ .on("postgres_changes",{
+  event:"*",schema:"public",table:"players",filter:"game_id=eq."+game.id
+ },async()=>{await refreshGame();})
+ .subscribe();
+}
+
+function render(){
+ if(!game)return;
+
+ $("gameCode").textContent=game.game_code;
+
+ $("lobbyPlayers").innerHTML=players.map(p=>
+  `<div class="player">🎵 ${escapeHTML(p.player_name)}</div>`
+ ).join("");
+
+ $("playerCount").textContent=players.length+" / 5 players";
+
+ if(game.status==="lobby"){
+  show("lobby");hide("battle");hide("finished");
+
+  if(isHost){
+   show("startButton");
+   $("waitingText").textContent="You're the host. Start when everyone is ready.";
+  }else{
+   hide("startButton");
+   $("waitingText").textContent="Waiting for the host to start...";
+  }
+
+ }else if(game.status==="playing"){
+  hide("lobby");show("battle");hide("finished");
+  renderQuestion();
+
+ }else if(game.status==="finished"){
+  hide("lobby");hide("battle");show("finished");
+  renderFinal();
+ }
+}
+
+async function startGame(){
+ if(!isHost||players.length<1)return;
+
+ const result=await db.from("games").update({
+  status:"playing",
+  current_question:0,
+  question_started_at:new Date().toISOString()
+ }).eq("id",game.id);
+
+ if(result.error){say("Could not start: "+result.error.message);return;}
+ await refreshGame();
+}
+
+function renderQuestion(){
+ const n=game.current_question;
+ if(n<0||n>=QUESTIONS.length)return;
+
+ const q=QUESTIONS[n];
+
+ $("questionNumber").textContent="QUESTION "+(n+1)+" OF "+QUESTIONS.length;
+ $("question").textContent=q.q;
+ $("answers").innerHTML="";
+
+ selectedAnswer=!!myPlayer&&myPlayer.answer_question===n;
+
+ $("answerMessage").textContent=selectedAnswer?
+  "Answer submitted!":"Choose your answer:";
+
+ q.o.forEach((option,index)=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=String.fromCharCode(65+index)+". "+option;
+  b.disabled=selectedAnswer;
+  b.onclick=()=>submitAnswer(index);
+  $("answers").appendChild(b);
+ });
+
+ $("nextButton").classList.toggle("hidden",!isHost);
+
+ updateTimer();
+
+ if(timerInterval)clearInterval(timerInterval);
+ timerInterval=setInterval(updateTimer,500);
+}
+
+async function submitAnswer(index){
+ if(selectedAnswer||!myPlayer||game.status!=="playing")return;
+
+ selectedAnswer=true;
+ const n=game.current_question;
+ const correct=QUESTIONS[n].a===index;
+ const newScore=(myPlayer.score||0)+(correct?10:0);
+
+ const result=await db.from("players").update({
+  answer_index:index,
+  answer_question:n,
+  score:newScore
+ }).eq("id",myPlayer.id).eq("answer_question",-1);
+
+ if(result.error){
+  selectedAnswer=false;
+  say("Answer error: "+result.error.message);
+  return;
+ }
+
+ $("answerMessage").textContent=correct?
+  "CORRECT! +10 POINTS 🎉":"Not quite! Better luck next time.";
+
+ await refreshGame();
+}
+
+function updateTimer(){
+ if(!game||game.status!=="playing")return;
+
+ const started=new Date(game.question_started_at).getTime();
+ const elapsed=Math.floor((Date.now()-started)/1000);
+ const left=Math.max(0,15-elapsed);
+
+ $("timer").textContent=left;
+
+ if(left===0&&isHost&&!advancing){
+  advancing=true;
+  nextQuestion().finally(()=>{advancing=false;});
+ }
+}
+
+async function nextQuestion(){
+ if(!isHost||!game||game.status!=="playing")return;
+
+ const next=game.current_question+1;
+
+ if(next>=QUESTIONS.length){
+  await db.from("games").update({
+   status:"finished"
+  }).eq("id",game.id);
+
+ }else{
+  // Reset every player's answer for the next question.
+  const reset=await db.from("players").update({
+   answer_index:-1,
+   answer_question:-1
+  }).eq("game_id",game.id);
+
+  if(reset.error){
+   say("Could not reset answers: "+reset.error.message);
+   return;
+  }
+
+  await db.from("games").update({
+   current_question:next,
+   question_started_at:new Date().toISOString()
+  }).eq("id",game.id);
+ }
+
+ await refreshGame();
+}
+
+function renderScoreboard(){
+ $("scoreboard").innerHTML=[...players]
+ .sort((a,b)=>b.score-a.score)
+ .map((p,i)=>
+  `<div class="player"><span>${i+1}. ${escapeHTML(p.player_name)}</span><strong>${p.score} pts</strong></div>`
+ ).join("");
+}
+
+function renderFinal(){
+ const sorted=[...players].sort((a,b)=>b.score-a.score);
+
+ $("winner").textContent=sorted.length?sorted[0].player_name:"No winner";
+
+ $("finalScores").innerHTML=sorted.map((p,i)=>
+  `<div class="player">${i+1}. ${escapeHTML(p.player_name)} — ${p.score} points</div>`
+ ).join("");
+
+ if(timerInterval)clearInterval(timerInterval);
+}
+
+const originalRender=render;
+render=function(){
+ originalRender();
+ if(game&&game.status==="playing")renderScoreboard();
+};
+
+window.addEventListener("beforeunload",()=>{
+ if(channel)db.removeChannel(channel);
+ if(timerInterval)clearInterval(timerInterval);
+});
 </script>
 </body>
 </html>
