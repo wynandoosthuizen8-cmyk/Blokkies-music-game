@@ -77,6 +77,28 @@ body.big .answer{font-size:23px;padding:20px}
 body.big h1{font-size:48px}
 footer{padding:20px;color:#9585b9;font-size:12px}
 
+/* PICTURE QUESTIONS */
+.question-picture{
+ display:block;
+ max-width:100%;
+ width:auto;
+ max-height:340px;
+ object-fit:contain;
+ margin:16px auto;
+ border:3px solid #48f5ff;
+ border-radius:12px;
+ box-shadow:0 0 18px #48f5ff66;
+}
+.picture-credit{
+ font-size:12px;
+ color:#c5b9e8;
+ margin:5px 0 14px;
+}
+.picture-credit a{
+ color:#48f5ff;
+ text-decoration:underline;
+}
+
 /* WELCOME BANNER */
 .welcome-banner{
  margin:15px 0 22px;padding:24px 12px;
@@ -141,6 +163,7 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  .tape-label{height:40px;font-size:8px}
  .tape-window{height:13px;bottom:5px}
  .tape-reel{width:7px;height:7px}
+ .question-picture{max-height:260px}
 }
 </style>
 </head>
@@ -284,6 +307,10 @@ footer{padding:20px;color:#9585b9;font-size:12px}
   <div id="timer">10</div>
   <p id="phaseMessage">ANSWER BEFORE TIME RUNS OUT!</p>
   <div id="question"></div>
+
+  <img id="questionImage" class="question-picture hidden" alt="Mystery 80s artist">
+  <p id="imageCredit" class="picture-credit hidden"></p>
+
   <div id="answers"></div>
   <p id="answerMessage"></p>
  </div>
@@ -291,6 +318,10 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  <div id="resultsScreen" class="panel hidden">
   <div id="nextCounter">NEXT QUESTION: 8</div>
   <h2>🏁 ROUND RESULTS</h2>
+
+  <img id="resultsImage" class="question-picture hidden" alt="80s artist revealed">
+  <p id="resultsImageCredit" class="picture-credit hidden"></p>
+
   <h2 id="correctAnswer"></h2>
   <p id="roundWinner"></p>
   <div id="roundResults"></div>
@@ -330,6 +361,7 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="80s_questions.js"></script>
+<script src="80s_picture_questions.js"></script>
 
 <script>
 const SUPABASE_URL="https://cqosxadbwyrwouuzdmap.supabase.co";
@@ -410,8 +442,7 @@ const QUESTIONS=[
 {q:"Which group released Shout?",o:["Tears for Fears","Simple Minds","Duran Duran","The Cure"],a:0},
 {q:"Who sang All Night Long?",o:["Lionel Richie","Stevie Wonder","Billy Ocean","George Benson"],a:0},
 {q:"Which band released Money for Nothing?",o:["Dire Straits","The Police","Genesis","U2"],a:0},
-{q:"Who sang Suddenly?",o:["Billy Ocean","Phil Collins","Kenny Rogers","Lionel Richie"],a:0},
-{q:"Which artist released Jessie's Girl?",o:["Rick Springfield","Bryan Adams","John Mellencamp","Billy Joel"],a:0}
+{q:"Who sang Suddenly?",o:["Billy Ocean","Phil Collins","Kenny Rogers","Lionel Richie"],a:0}
 ];
 
 let game=null,players=[],myPlayer=null,isHost=false,channel=null;
@@ -480,9 +511,14 @@ function shuffle(a){
  return a;
 }
 
+/* QUESTION BANK */
 function questionBank(){
  if(game&&game.music_decade==="80s"){
-  return typeof questions80s!=="undefined"?questions80s:null;
+  if(typeof questions80s!=="undefined"&&
+     typeof questions80sPictures!=="undefined"){
+   return [...questions80s,...questions80sPictures];
+  }
+  return null;
  }
  return QUESTIONS;
 }
@@ -492,6 +528,43 @@ function currentQuestion(){
  return game&&game.question_order&&bank
   ?bank[game.question_order[game.current_question]]
   :null;
+}
+
+/* PICTURE DISPLAY */
+function displayPicture(imageId,creditId,q){
+ const img=$(imageId);
+ const credit=$(creditId);
+
+ img.onerror=()=>{
+  img.classList.add("hidden");
+  credit.textContent="The picture could not be loaded.";
+  credit.classList.remove("hidden");
+ };
+
+ if(q&&q.image){
+  img.src=q.image;
+  img.alt="80s music artist";
+  img.classList.remove("hidden");
+
+  credit.textContent=q.imageCredit||"Image credit";
+
+  if(q.imageSource){
+   const link=document.createElement("a");
+   link.href=q.imageSource;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="Image source and licence";
+   credit.appendChild(document.createElement("br"));
+   credit.appendChild(link);
+  }
+
+  credit.classList.remove("hidden");
+ }else{
+  img.removeAttribute("src");
+  img.classList.add("hidden");
+  credit.textContent="";
+  credit.classList.add("hidden");
+ }
 }
 
 function teamForChoice(choice){
@@ -757,16 +830,48 @@ async function startGame(){
 
  const bank=questionBank();
 
- if(!Array.isArray(bank)||bank.length<20){
-  say(game.music_decade==="80s"
-   ?"The 80s question bank could not be loaded. Check that 80s_questions.js is in the same folder as index.html."
-   :"Not enough questions available.");
+ if(!Array.isArray(bank)){
+  say("The 80s question files could not be loaded. Check that both 80s_questions.js and 80s_picture_questions.js are in the same folder as index.html.");
   return;
  }
 
- const order=shuffle(
-  Array.from({length:bank.length},(_,i)=>i)
- ).slice(0,20);
+ let order=[];
+
+ if(game.music_decade==="80s"){
+  if(typeof questions80s==="undefined"||
+     typeof questions80sPictures==="undefined"||
+     !Array.isArray(questions80s)||
+     !Array.isArray(questions80sPictures)){
+   say("The 80s question files could not be loaded. Check both JavaScript files in GitHub.");
+   return;
+  }
+
+  if(questions80s.length<15||questions80sPictures.length!==5){
+   say("The 80s game needs at least 15 normal questions and exactly 5 picture questions.");
+   return;
+  }
+
+  const normalOrder=shuffle(
+   Array.from({length:questions80s.length},(_,i)=>i)
+  ).slice(0,15);
+
+  const pictureStart=questions80s.length;
+  const pictureOrder=Array.from(
+   {length:5},(_,i)=>pictureStart+i
+  );
+
+  order=shuffle([...normalOrder,...pictureOrder]);
+
+ }else{
+  if(bank.length<20){
+   say("Not enough questions available.");
+   return;
+  }
+
+  order=shuffle(
+   Array.from({length:bank.length},(_,i)=>i)
+  ).slice(0,20);
+ }
 
  const now=new Date().toISOString();
 
@@ -833,6 +938,9 @@ function renderQuestion(){
   "QUESTION "+(game.current_question+1)+" OF 20 · "+game.music_decade;
 
  $("question").textContent=q.q;
+
+ displayPicture("questionImage","imageCredit",q);
+
  $("answers").innerHTML="";
 
  $("timer").classList.toggle("hidden",game.phase==="reveal_wait");
@@ -1059,6 +1167,9 @@ function renderResults(){
  if(!q)return;
 
  questionRendered=game.current_question+"-results";
+
+ displayPicture("resultsImage","resultsImageCredit",q);
+
  $("correctAnswer").textContent="CORRECT ANSWER: "+q.o[q.a];
 
  const w=roundWinner();
