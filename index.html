@@ -165,9 +165,6 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  background:linear-gradient(90deg,#087b64,#48ffad);
  color:#fff;
 }
-.player-display-controls button{
- padding:11px 15px;
-}
 
 /* SMALLER SCREENS */
 @media(max-width:520px){
@@ -331,19 +328,15 @@ footer{padding:20px;color:#9585b9;font-size:12px}
   <div id="scoreboard"></div>
  </div>
 
- <!-- DISPLAY SETTINGS: AVAILABLE TO EVERY PLAYER -->
- <div class="panel player-display-controls">
-  <button onclick="toggleBig()">📺 BIG SCREEN</button>
-  <button id="muteButton" onclick="toggleMute()">🔊 SOUND ON</button>
- </div>
-
- <!-- HOST-ONLY CONTROLS -->
+ <!-- HOST-ONLY CONTROLS: ONLY THE HOST CAN SEE THESE -->
  <div id="hostControls" class="panel host-controls hidden">
   <h2>🎛️ HOST CONTROLS</h2>
   <button id="pauseButton" onclick="togglePause()">⏸ PAUSE GAME</button>
   <button id="endButton" onclick="endGame()">⛔ END GAME</button>
   <button id="fastForwardButton" class="fast-button"
    onclick="toggleFastForward()">⚡ FAST-FORWARD: OFF</button>
+  <button onclick="toggleBig()">📺 BIG SCREEN</button>
+  <button id="muteButton" onclick="toggleMute()">🔊 SOUND ON</button>
   <p class="small">Fast-forward is for testing. Normal timings return when switched off.</p>
  </div>
 </section>
