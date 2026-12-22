@@ -45,7 +45,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .small{font-size:13px;color:#c5b9e8}
 #message{color:#48f5ff;min-height:24px;overflow-wrap:anywhere}
 #timer{font-size:58px;color:#ff39dc;font-weight:bold}
-#question{font-size:23px;line-height:1.4}
+#question{font-size:24.15px;line-height:1.4}
 #gameCode{font-size:38px;letter-spacing:7px;color:#48f5ff;font-weight:bold}
 .player,.finalPlayer{
  background:#25164d;padding:12px;border-radius:9px;margin:7px;
@@ -53,7 +53,11 @@ button:disabled{opacity:.35;cursor:not-allowed}
  gap:10px;align-items:center
 }
 #readyScreen{border:2px solid #ff39dc;padding:30px}
-#readyTimer{font-size:90px;color:#48f5ff;font-weight:bold}
+#readyTimer{font-size:90px;color:#48f5ff;font-weight:bold;transition:transform .18s,text-shadow .18s}
+#readyTimer.countdown-final{color:#ffdb55;text-shadow:0 0 12px #ff29d9,0 0 30px #48f5ff;animation:countdownPulse .55s ease-in-out infinite alternate}
+#readyScreen.countdown-stage{border-color:#ffdb55;box-shadow:0 0 28px #ff29d9aa,inset 0 0 24px #48f5ff22;animation:stagePulse .8s ease-in-out infinite alternate}
+@keyframes countdownPulse{from{transform:scale(1)}to{transform:scale(1.16)}}
+@keyframes stagePulse{from{box-shadow:0 0 14px #ff29d966}to{box-shadow:0 0 32px #ff29d9,0 0 48px #48f5ff55}}
 #resultsScreen{border:2px solid #48ffad}
 #nextCounter{float:right;color:#48f5ff;font-weight:bold}
 #winner{color:#ffdb55;font-size:30px}
@@ -71,7 +75,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .teamB{border-color:#ff39d9}
 .avatar{font-size:24px;margin-right:7px}
 body.big main{max-width:1100px}
-body.big #question{font-size:36px}
+body.big #question{font-size:37.8px}
 body.big #timer{font-size:90px}
 body.big .answer{font-size:23px;padding:20px}
 body.big h1{font-size:48px}
@@ -190,6 +194,9 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 #answerMessage{font-weight:bold;color:#48f5ff;min-height:22px}
 #answerMessage.feedback-correct{color:#48ffad;text-shadow:0 0 10px #48ffad}
 #answerMessage.feedback-wrong{color:#ff8aab}
+.score-value{display:inline-block;white-space:nowrap}
+.score-value.score-up{color:#ffdb55;text-shadow:0 0 12px #ffdb55;animation:scorePop .75s ease-out}
+@keyframes scorePop{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-3deg)}65%{transform:scale(1.12) rotate(2deg)}100%{transform:scale(1)}}
 #roundWinner{font-weight:bold;color:#ffdb55}
 #celebrationLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:100}
 .confetti-piece{position:absolute;top:-18px;width:9px;height:15px;opacity:.95;animation:confettiFall var(--fall,3s) linear forwards;transform:rotate(var(--turn,0deg))}
@@ -494,6 +501,8 @@ let timerInterval=null,advancing=false,selectedAnswer=false;
 let questionRendered="",lastPhase="",muted=false;
 let fastForward=false;
 let picturePreloadKey="";
+let lastCountdownTick=-1;
+let lastDisplayedScores={};
 const picturePreloadImages=new Map();
 
 const $=id=>document.getElementById(id);
@@ -956,6 +965,9 @@ async function startGame(){
 /* READY SCREEN */
 function renderReady(){
  questionRendered=game.current_question+"-ready";
+ lastCountdownTick=-1;
+ $("readyScreen").classList.remove("countdown-stage");
+ $("readyTimer").classList.remove("countdown-final");
  $("readyHeading").textContent=game.current_question===0
   ?"🎵 GET READY FOR QUESTION 1! 🎵"
   :"🎵 GET READY FOR NEXT QUESTION! 🎵";
@@ -1021,10 +1033,13 @@ async function submitAnswer(i){
 
   if(r.error)throw r.error;
   myPlayer=r.data;
-  $("answerMessage").textContent="✓ YOUR ANSWER IS LOCKED IN! GOOD LUCK!";
-  $("answerMessage").classList.remove("feedback-wrong");
-  $("answerMessage").classList.add("feedback-correct");
-  beep("answer");
+  const isCorrect=i===q.a;
+  $("answerMessage").textContent=isCorrect
+   ?"✓ CORRECT! GREAT JOB, NEON LEGEND!"
+   :"✓ ANSWER LOCKED IN! WAIT FOR THE REVEAL!";
+  $("answerMessage").classList.remove("feedback-wrong","feedback-correct");
+  $("answerMessage").classList.add(isCorrect?"feedback-correct":"feedback-wrong");
+  beep(isCorrect?"correct":"wrong");
   await refreshGame();
  }catch(e){
   selectedAnswer=false;
@@ -1111,7 +1126,17 @@ function updateTimer(){
   return;
  }
 
- if(game.phase==="ready")$("readyTimer").textContent=Math.ceil(left);
+ if(game.phase==="ready"){
+  const count=Math.ceil(left);
+  $("readyTimer").textContent=count;
+  const dramatic=count<=3;
+  $("readyTimer").classList.toggle("countdown-final",dramatic);
+  $("readyScreen").classList.toggle("countdown-stage",dramatic);
+  if(dramatic&&count>0&&count!==lastCountdownTick){
+   lastCountdownTick=count;
+   beep("tick");
+  }
+ }
  if(game.phase==="results")$("nextCounter").textContent="NEXT QUESTION: "+Math.ceil(left);
  if(game.phase==="question")$("timer").textContent=Math.ceil(left);
 
@@ -1310,10 +1335,14 @@ function renderScoreboard(){
   .map((p,i)=>{
    const mine=!!myPlayer&&p.id===myPlayer.id;
    const answered=p.answer_question===game.current_question&&p.answer_index>=0;
+   const score=Number(p.score||0);
+   const previous=lastDisplayedScores[p.id];
+   const scoreIncreased=previous!==undefined&&score>previous;
+   lastDisplayedScores[p.id]=score;
    return `<div class="player ${mine?"me":""} ${answered?"answered":"waiting"}">
     <span>${i+1}. ${esc(p.avatar||"🎵")} ${esc(p.player_name)}
     <span class="small">${esc(p.team_name||"")} · ${answered?"ANSWERED":"THINKING"}</span></span>
-    <b>${p.score||0} pts</b>
+    <b class="score-value ${scoreIncreased?"score-up":""}">${score} pts${scoreIncreased?" ⚡":""}</b>
    </div>`;
   })
   .join("");
@@ -1419,9 +1448,10 @@ function beep(type){
   const g=c.createGain();
   o.connect(g);g.connect(c.destination);
   const notes=type==="winner"?[523,659,784,1046]:
-   type==="correct"?[880,1100]:
+   type==="correct"?[880,1100,1320]:
    type==="wrong"?[220]:
-   type==="start"?[660,880]:[440];
+   type==="start"?[660,880]:
+   type==="tick"?[1046]:[440];
   let t=c.currentTime;
   notes.forEach((n,i)=>o.frequency.setValueAtTime(n,t+i*.13));
   g.gain.setValueAtTime(.08,t);
