@@ -79,22 +79,12 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 
 /* PICTURE QUESTIONS */
 .question-picture{
- display:block;
- max-width:100%;
- width:auto;
- max-height:340px;
- object-fit:contain;
- margin:16px auto;
- border:3px solid #48f5ff;
- border-radius:12px;
- box-shadow:0 0 18px #48f5ff66;
- background:#100b29;
+ display:block;max-width:100%;width:auto;max-height:340px;
+ object-fit:contain;margin:16px auto;border:3px solid #48f5ff;
+ border-radius:12px;box-shadow:0 0 18px #48f5ff66;background:#100b29;
 }
 .picture-credit{
- font-size:12px;
- color:#c5b9e8;
- margin:5px 0 14px;
- text-align:center;
+ font-size:12px;color:#c5b9e8;margin:5px 0 14px;text-align:center;
 }
 .picture-credit details{display:inline-block;text-align:left}
 .picture-credit summary{
@@ -102,17 +92,15 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 }
 .picture-credit summary::-webkit-details-marker{display:none}
 .picture-credit .credit-details{
- margin-top:7px;padding:9px;max-width:320px;
- background:#100b29;border:1px solid #8d35ff;
- border-radius:8px;line-height:1.5
+ margin-top:7px;padding:9px;max-width:320px;background:#100b29;
+ border:1px solid #8d35ff;border-radius:8px;line-height:1.5
 }
 .picture-credit a{color:#48f5ff}
 
 /* WELCOME BANNER */
 .welcome-banner{
- margin:15px 0 22px;padding:24px 12px;
- border:2px solid #ff39dc;border-radius:16px;
- background:linear-gradient(120deg,#18052e,#391064,#18052e);
+ margin:15px 0 22px;padding:24px 12px;border:2px solid #ff39dc;
+ border-radius:16px;background:linear-gradient(120deg,#18052e,#391064,#18052e);
  box-shadow:0 0 20px #ff29d988,inset 0 0 20px #48f5ff22;
 }
 .welcome-banner h2{
@@ -125,20 +113,17 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 /* FLOATING RETRO MIX TAPE */
 .floating-tape{
  position:fixed;z-index:20;right:18px;bottom:18px;
- width:145px;height:92px;border-radius:12px;
- border:3px solid #48f5ff;
+ width:145px;height:92px;border-radius:12px;border:3px solid #48f5ff;
  background:linear-gradient(145deg,#242438,#080812);
  box-shadow:0 0 12px #48f5ff,0 0 25px #ff29d9;
- transform:rotate(-8deg);
- animation:tapeFloat 5s ease-in-out infinite;
+ transform:rotate(-8deg);animation:tapeFloat 5s ease-in-out infinite;
  pointer-events:none;
 }
 .tape-label{
  position:absolute;left:9px;right:9px;top:8px;height:52px;
  border-radius:5px;background:linear-gradient(100deg,#ff29d9,#7b36ff,#48f5ff);
  color:#fff;font-size:10px;font-weight:bold;letter-spacing:1px;
- display:flex;align-items:center;justify-content:center;
- text-shadow:0 0 5px #000;
+ display:flex;align-items:center;justify-content:center;text-shadow:0 0 5px #000;
 }
 .tape-window{
  position:absolute;left:18px;right:18px;bottom:8px;height:17px;
@@ -159,6 +144,31 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 .back-button{background:#34205d;border:1px solid #48f5ff}
 .host-heading{color:#ffdb55}
 
+/* COMPACT HOST CONTROLS */
+.host-controls{
+ border:1px solid #ff9d00;
+ background:linear-gradient(145deg,#21102f,#100b29);
+ margin-top:12px;padding:10px;
+ box-shadow:0 0 12px #ff9d0044;
+}
+.host-controls h2{
+ font-size:17px;margin:5px 0;color:#ffdb55;
+}
+.host-controls button{
+ padding:8px 11px;margin:3px;font-size:9px;
+ border-radius:7px;box-shadow:0 0 7px #ff29d944;
+}
+.host-controls .fast-button{
+ background:linear-gradient(90deg,#ff9d00,#e85d04);
+}
+.host-controls .fast-button.active{
+ background:linear-gradient(90deg,#087b64,#48ffad);
+ color:#fff;
+}
+.player-display-controls button{
+ padding:11px 15px;
+}
+
 /* SMALLER SCREENS */
 @media(max-width:520px){
  h1{font-size:28px}
@@ -173,6 +183,7 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  .tape-window{height:13px;bottom:5px}
  .tape-reel{width:7px;height:7px}
  .question-picture{max-height:260px}
+ .host-controls button{padding:7px 9px;font-size:9px}
 }
 </style>
 </head>
@@ -320,11 +331,20 @@ footer{padding:20px;color:#9585b9;font-size:12px}
   <div id="scoreboard"></div>
  </div>
 
- <div class="panel">
-  <button id="pauseButton" onclick="togglePause()">PAUSE GAME</button>
-  <button id="endButton" onclick="endGame()">END GAME</button>
+ <!-- DISPLAY SETTINGS: AVAILABLE TO EVERY PLAYER -->
+ <div class="panel player-display-controls">
   <button onclick="toggleBig()">📺 BIG SCREEN</button>
   <button id="muteButton" onclick="toggleMute()">🔊 SOUND ON</button>
+ </div>
+
+ <!-- HOST-ONLY CONTROLS -->
+ <div id="hostControls" class="panel host-controls hidden">
+  <h2>🎛️ HOST CONTROLS</h2>
+  <button id="pauseButton" onclick="togglePause()">⏸ PAUSE GAME</button>
+  <button id="endButton" onclick="endGame()">⛔ END GAME</button>
+  <button id="fastForwardButton" class="fast-button"
+   onclick="toggleFastForward()">⚡ FAST-FORWARD: OFF</button>
+  <p class="small">Fast-forward is for testing. Normal timings return when switched off.</p>
  </div>
 </section>
 
@@ -433,6 +453,7 @@ const QUESTIONS=[
 let game=null,players=[],myPlayer=null,isHost=false,channel=null;
 let timerInterval=null,advancing=false,selectedAnswer=false;
 let questionRendered="",lastPhase="",muted=false;
+let fastForward=false;
 
 const $=id=>document.getElementById(id);
 const show=id=>$(id).classList.remove("hidden");
@@ -511,7 +532,7 @@ function currentQuestion(){
   :null;
 }
 
-/* PICTURE DISPLAY — COMPACT CREDIT AND FASTER IMAGE LOADING */
+/* PICTURE DISPLAY */
 function displayPicture(imageId,creditId,q){
  const img=$(imageId);
  const credit=$(creditId);
@@ -627,6 +648,7 @@ async function hostGame(){
    throw Error(r.error.message);
   }
   myPlayer=r.data;
+  fastForward=false;
   saveSession();
   await enterGame();
  }catch(e){
@@ -657,6 +679,7 @@ async function joinGame(){
    throw Error("That name is already taken.");
 
   isHost=false;
+  fastForward=false;
   const team=game.game_mode==="teams"?teamForChoice($("joinTeam").value):null;
 
   const r=await db.from("players").insert({
@@ -747,6 +770,11 @@ function render(){
 
  if(game.status==="playing"){
   hide("lobby");show("battle");hide("finished");
+
+  /* Only the host sees game-management controls */
+  $("hostControls").classList.toggle("hidden",!isHost);
+  updateFastForwardButton();
+
   ["readyScreen","questionScreen","resultsScreen"].forEach(hide);
 
   if(game.phase==="results"){
@@ -766,7 +794,11 @@ function render(){
 
   renderScoreboard();
   updateTimer();
-  $("pauseButton").textContent=game.is_paused?"CONTINUE GAME":"PAUSE GAME";
+
+  if(isHost){
+   $("pauseButton").textContent=game.is_paused?"CONTINUE GAME":"⏸ PAUSE GAME";
+  }
+
   lastPhase=game.phase;
  }
 
@@ -832,15 +864,17 @@ async function startGame(){
 
  if(r.error){say(r.error.message);return;}
  questionRendered="";lastPhase="";
+ fastForward=false;
  await refreshGame();
 }
 
+/* READY SCREEN */
 function renderReady(){
  questionRendered=game.current_question+"-ready";
  $("readyHeading").textContent=game.current_question===0
   ?"🎵 GET READY FOR QUESTION 1! 🎵"
   :"🎵 GET READY FOR NEXT QUESTION! 🎵";
- $("readyTimer").textContent=game.current_question===0?"8":"3";
+ $("readyTimer").textContent=Math.ceil(remaining());
  if(timerInterval)clearInterval(timerInterval);
  timerInterval=setInterval(updateTimer,100);
  updateTimer();
@@ -914,17 +948,67 @@ async function submitAnswer(i){
  }
 }
 
+/* FAST-FORWARD TEST MODE */
+async function toggleFastForward(){
+ if(!isHost||!game||game.status!=="playing"||game.is_paused)return;
+
+ fastForward=!fastForward;
+
+ /* Restart the current phase clock using the selected speed */
+ const now=new Date().toISOString();
+ const patch={phase_started_at:now};
+
+ if(game.phase==="question"){
+  patch.question_started_at=now;
+ }
+
+ const r=await db.from("games").update(patch).eq("id",game.id);
+
+ if(r.error){
+  fastForward=!fastForward;
+  say("Could not change test mode: "+r.error.message);
+  updateFastForwardButton();
+  return;
+ }
+
+ updateFastForwardButton();
+ say(fastForward?"FAST-FORWARD TEST MODE ON":"NORMAL GAME SPEED RESTORED");
+ await refreshGame();
+}
+
+function updateFastForwardButton(){
+ const b=$("fastForwardButton");
+ if(!b)return;
+
+ b.textContent=fastForward
+  ?"⚡ FAST-FORWARD: ON"
+  :"⚡ FAST-FORWARD: OFF";
+
+ b.classList.toggle("active",fastForward);
+}
+
 /* TIMER */
 function duration(){
- return game.phase==="ready"?(game.current_question===0?8:3)
-  :game.phase==="question"?10:game.phase==="reveal_wait"?2:8;
+ if(isHost&&fastForward){
+  return game.phase==="ready"
+   ?(game.current_question===0?2:1)
+   :game.phase==="question"?5
+   :game.phase==="reveal_wait"?1:2;
+ }
+
+ return game.phase==="ready"
+  ?(game.current_question===0?8:3)
+  :game.phase==="question"?10
+  :game.phase==="reveal_wait"?2:8;
 }
+
 function remaining(){
  if(game.is_paused)return Math.max(0,Number(game.paused_remaining_seconds||0));
  const s=game.phase_started_at||game.question_started_at;
  if(!s)return duration();
  return Math.max(0,duration()-(Date.now()-new Date(s).getTime())/1000);
 }
+
 function updateTimer(){
  if(!game||game.status!=="playing")return;
  const left=remaining();
@@ -1044,7 +1128,7 @@ function renderResults(){
    <b>${ms===null?"—":(ms/1000).toFixed(3)+" sec"}</b>
   </div>`;
  }).join("");
- $("nextCounter").textContent="NEXT QUESTION: 8";
+ $("nextCounter").textContent="NEXT QUESTION: "+Math.ceil(remaining());
 }
 
 async function nextQuestion(){
@@ -1102,7 +1186,7 @@ function returnHome(m){
  localStorage.removeItem("blokkies_game_id");
  localStorage.removeItem("blokkies_player_id");
  localStorage.removeItem("blokkies_host");
- game=null;players=[];myPlayer=null;isHost=false;
+ game=null;players=[];myPlayer=null;isHost=false;fastForward=false;
  hide("lobby");hide("battle");hide("finished");hide("hostScreen");
  show("home");say(m);
 }
