@@ -7,38 +7,93 @@
 <title>BLOKKIES MUSIC BATTLE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101020;color:white;font-family:Arial,sans-serif;text-align:center}
-header{padding:22px 10px;background:#191933;border-bottom:3px solid #ffb800}
-h1{margin:0;color:#ffca28;font-size:34px;letter-spacing:2px}
-header p{color:#ddd}
-main{max-width:650px;margin:auto;padding:18px}
-.panel{background:#20203b;padding:20px;border-radius:16px;margin:15px 0}
-h2{color:#ffca28}
-input,select{width:100%;padding:14px;margin:8px 0;border:0;border-radius:9px;font-size:17px}
-button{background:#ffbd24;color:#171717;border:0;border-radius:10px;padding:14px 20px;margin:7px;font-size:17px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.45}
-.answer{display:block;width:100%;margin:10px 0;background:#44446a;color:white;text-align:left}
+body{
+ margin:0;background:#09051c;color:#fff;
+ font-family:Arial,sans-serif;text-align:center;
+ background-image:
+ radial-gradient(ellipse at top,#25105b 0%,#09051c 65%);
+ min-height:100vh;
+}
+header{
+ padding:24px 10px;
+ background:linear-gradient(90deg,#17052d,#30105c,#17052d);
+ border-bottom:3px solid #ff29d9;
+ box-shadow:0 0 25px #ff29d966;
+}
+h1{
+ margin:0;color:#ff39dc;font-size:36px;
+ letter-spacing:4px;text-shadow:0 0 12px #ff29d9;
+}
+header p{color:#48f5ff;letter-spacing:3px}
+main{max-width:700px;margin:auto;padding:16px}
+.panel{
+ background:linear-gradient(145deg,#1b1040,#100b29);
+ border:1px solid #a442ff;
+ box-shadow:0 0 15px #8d35ff55;
+ padding:20px;border-radius:16px;margin:15px 0;
+}
+h2{color:#48f5ff;text-shadow:0 0 8px #48f5ff}
+input,select{
+ width:100%;padding:14px;margin:8px 0;
+ border:2px solid #a442ff;border-radius:9px;
+ font-size:17px;background:#100b29;color:white;
+}
+button{
+ background:linear-gradient(90deg,#ff29d9,#a442ff);
+ color:white;border:0;border-radius:10px;
+ padding:14px 20px;margin:7px;font-size:16px;
+ font-weight:bold;cursor:pointer;
+ box-shadow:0 0 12px #ff29d966;
+}
+button:disabled{opacity:.35;cursor:not-allowed}
+.answer{
+ display:block;width:100%;margin:10px 0;
+ background:#25164d;color:white;text-align:left;
+ border:1px solid #48f5ff;
+}
+.answer.correct{
+ background:#087b64;border:2px solid #48ffad;
+ box-shadow:0 0 12px #48ffad;
+}
 .hidden{display:none!important}
-.small{font-size:14px;color:#bbb}
-#message{color:#ffca28;min-height:24px;overflow-wrap:anywhere}
-#timer{font-size:42px;color:#ffca28;font-weight:bold}
-#question{font-size:23px;line-height:1.4}
-.player{background:#303052;padding:12px;border-radius:9px;margin:7px 0}
-#gameCode{font-size:34px;letter-spacing:5px;color:#ffca28;font-weight:bold}
+.small{font-size:14px;color:#c5b9e8}
+#message{color:#48f5ff;min-height:24px;overflow-wrap:anywhere}
+#timer{
+ font-size:58px;color:#ff39dc;font-weight:bold;
+ text-shadow:0 0 15px #ff29d9;
+}
+#question{font-size:23px;line-height:1.4;color:white}
+.player{
+ background:#25164d;padding:12px;border-radius:9px;
+ margin:7px;border:1px solid #8d35ff;
+ display:flex;justify-content:space-between;gap:10px;
+}
+#gameCode{
+ font-size:38px;letter-spacing:7px;color:#48f5ff;
+ font-weight:bold;text-shadow:0 0 12px #48f5ff;
+}
+#answerMessage{color:#48ffad;font-weight:bold}
+#phaseMessage{color:#ffdb55;font-weight:bold}
+#pauseButton{background:linear-gradient(90deg,#ff9d00,#ff29d9)}
+footer{padding:25px;color:#9585b9;font-size:12px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🎵 BLOKKIES 🎵</h1>
-<p>THE ULTIMATE MUSIC BATTLE</p>
+<p>THE ULTIMATE 80s MUSIC BATTLE</p>
 </header>
+
 <main>
+
 <div id="home">
  <div class="panel">
   <h2>HOST A GAME</h2>
   <select id="hostName"></select>
   <button id="hostButton" onclick="hostGame()">HOST GAME</button>
  </div>
+
  <div class="panel">
   <h2>JOIN A GAME</h2>
   <input id="joinCode" placeholder="Enter 6-character game code" maxlength="6">
@@ -53,6 +108,7 @@ button:disabled{opacity:.45}
   <div id="gameCode"></div>
   <p class="small">Share this code with your friends.</p>
  </div>
+
  <div class="panel">
   <h2>PLAYERS IN THE LOBBY</h2>
   <div id="lobbyPlayers"></div>
@@ -65,16 +121,21 @@ button:disabled{opacity:.45}
 <div id="battle" class="hidden">
  <div class="panel">
   <p id="questionNumber"></p>
-  <div id="timer">15</div>
+  <div id="timer">10</div>
+  <p id="phaseMessage">GET READY!</p>
   <div id="question"></div>
   <div id="answers"></div>
   <p id="answerMessage"></p>
  </div>
+
  <div class="panel">
   <h2>🏆 LIVE SCOREBOARD</h2>
   <div id="scoreboard"></div>
  </div>
- <button id="nextButton" class="hidden" onclick="nextQuestion()">NEXT QUESTION</button>
+
+ <div class="panel" id="hostControls">
+  <button id="pauseButton" class="hidden" onclick="togglePause()">PAUSE GAME</button>
+ </div>
 </div>
 
 <div id="finished" class="hidden">
@@ -86,11 +147,11 @@ button:disabled{opacity:.45}
   <button onclick="location.reload()">BACK TO HOME</button>
  </div>
 </div>
+
 <p id="message"></p>
 </main>
-<footer style="padding:25px;color:#888;font-size:12px">
-BLOKKIES MUSIC BATTLE · LET THE MUSIC PLAY!
-</footer>
+
+<footer>BLOKKIES MUSIC BATTLE · LET THE MUSIC PLAY!</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -99,11 +160,13 @@ const SUPABASE_KEY="sb_publishable_6ig8DBv0FrIOezVdKv-BWw_E_L5DcLo";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const PRESET_NAMES=[
-"Disco Donkey","Boogie Beast","DJ Blikkant","Rocking Oom",
-"Turbo Tannie","Vinyl Vark","Jive Bok","Disco Draak",
-"Mister Mixtape","Boogie Bliksem"
+"Disco Donkey","Boogie Beast","DJ Blikkant",
+"Rocking Oom","Turbo Tannie","Vinyl Vark",
+"Jive Bok","Disco Draak","Mister Mixtape",
+"Boogie Bliksem"
 ];
 
+/* 70 MULTIPLE-CHOICE QUESTIONS */
 const QUESTIONS=[
 {q:"Which band sang Dancing Queen?",o:["ABBA","Queen","Boney M","The Bee Gees"],a:0},
 {q:"Who was known as the King of Pop?",o:["Prince","Michael Jackson","George Michael","Lionel Richie"],a:1},
@@ -124,12 +187,54 @@ const QUESTIONS=[
 {q:"Which group released Relax?",o:["Pet Shop Boys","Frankie Goes to Hollywood","Duran Duran","A Flock of Seagulls"],a:1},
 {q:"Who sang I Wanna Dance with Somebody?",o:["Janet Jackson","Whitney Houston","Madonna","Gloria Estefan"],a:1},
 {q:"Which band sang Don't You Forget About Me?",o:["The Cure","Simple Minds","The Smiths","U2"],a:1},
-{q:"Who sang Footloose?",o:["Kenny Loggins","Bryan Adams","Huey Lewis","Phil Collins"],a:0}
+{q:"Who sang Footloose?",o:["Kenny Loggins","Bryan Adams","Huey Lewis","Phil Collins"],a:0},
+
+{q:"Who sang the hit Billie Jean?",o:["Prince","Michael Jackson","Lionel Richie","Stevie Wonder"],a:1},
+{q:"Which band released Every Breath You Take?",o:["The Police","U2","The Cure","Genesis"],a:0},
+{q:"Who sang Material Girl?",o:["Cyndi Lauper","Madonna","Whitney Houston","Tina Turner"],a:1},
+{q:"Which band had the hit Jump?",o:["Bon Jovi","Van Halen","Def Leppard","Journey"],a:1},
+{q:"Who sang Careless Whisper?",o:["George Michael","Phil Collins","Rick Astley","David Bowie"],a:0},
+{q:"Which band released Radio Ga Ga?",o:["Queen","ELO","The Cars","Asia"],a:0},
+{q:"Who sang Heaven Is a Place on Earth?",o:["Belinda Carlisle","Kim Wilde","Pat Benatar","Laura Branigan"],a:0},
+{q:"Which band released Don't Stop Believin'?",o:["Foreigner","Journey","Toto","Boston"],a:1},
+{q:"Who sang Fast Car?",o:["Tracy Chapman","Sade","Annie Lennox","Suzanne Vega"],a:0},
+{q:"Which artist released Modern Love?",o:["Elton John","David Bowie","Bryan Ferry","Phil Collins"],a:1},
+{q:"Who sang The Power of Love from Back to the Future?",o:["Huey Lewis and the News","Starship","Toto","Journey"],a:0},
+{q:"Which group released Karma Chameleon?",o:["Wham!","Culture Club","Spandau Ballet","Duran Duran"],a:1},
+{q:"Who sang Alone?",o:["Heart","Blondie","Roxette","The Bangles"],a:0},
+{q:"Which band released You Give Love a Bad Name?",o:["Def Leppard","Bon Jovi","Europe","Poison"],a:1},
+{q:"Who sang Bette Davis Eyes?",o:["Kim Carnes","Kim Wilde","Pat Benatar","Laura Branigan"],a:0},
+{q:"Which group sang Venus in 1986?",o:["Bananarama","ABBA","The Bangles","The Go-Go's"],a:0},
+{q:"Who released the album Thriller?",o:["Prince","Michael Jackson","Lionel Richie","George Michael"],a:1},
+{q:"Which band sang With or Without You?",o:["Simple Minds","U2","The Cure","R.E.M."],a:1},
+{q:"Who sang Never Tear Us Apart?",o:["INXS","Midnight Oil","Men at Work","The Church"],a:0},
+{q:"Which artist sang Manic Monday?",o:["Cyndi Lauper","The Bangles","Madonna","Belinda Carlisle"],a:1},
+{q:"Who sang Simply the Best?",o:["Tina Turner","Cher","Diana Ross","Whitney Houston"],a:0},
+{q:"Which band released Pour Some Sugar on Me?",o:["Poison","Def Leppard","Motley Crue","Bon Jovi"],a:1},
+{q:"Who sang Total Eclipse of the Heart?",o:["Bonnie Tyler","Kim Wilde","Pat Benatar","Cyndi Lauper"],a:0},
+{q:"Which group released West End Girls?",o:["Pet Shop Boys","Erasure","Depeche Mode","New Order"],a:0},
+{q:"Who sang The Lady in Red?",o:["Chris de Burgh","Bryan Adams","Richard Marx","Phil Collins"],a:0},
+{q:"Which band released We Built This City?",o:["Journey","Starship","Foreigner","REO Speedwagon"],a:1},
+{q:"Who sang 99 Red Balloons?",o:["Nena","Sandra","Cyndi Lauper","Kim Wilde"],a:0},
+{q:"Which group released True?",o:["Duran Duran","Spandau Ballet","Wham!","ABC"],a:1},
+{q:"Who sang Sharp Dressed Man?",o:["ZZ Top","AC/DC","Aerosmith","Dire Straits"],a:0},
+{q:"Which artist released Faith?",o:["George Michael","Prince","Michael Jackson","Billy Joel"],a:0},
+{q:"Who sang I Love Rock 'n Roll?",o:["Joan Jett","Pat Benatar","Debbie Harry","Tina Turner"],a:0},
+{q:"Which band released Sledgehammer?",o:["Genesis","Peter Gabriel","Phil Collins","The Police"],a:1},
+{q:"Who sang Never Ending Story?",o:["Limahl","Rick Astley","Howard Jones","Jason Donovan"],a:0},
+{q:"Which band released The Boys of Summer?",o:["The Eagles","Don Henley","Toto","Chicago"],a:1},
+{q:"Who sang Ebony and Ivory with Paul McCartney?",o:["Stevie Wonder","Lionel Richie","Ray Charles","Michael Jackson"],a:0},
+{q:"Which group released Shout?",o:["Tears for Fears","Simple Minds","Duran Duran","The Cure"],a:0},
+{q:"Who sang All Night Long?",o:["Lionel Richie","Stevie Wonder","Billy Ocean","George Benson"],a:0},
+{q:"Which band released Money for Nothing?",o:["Dire Straits","The Police","Genesis","U2"],a:0},
+{q:"Who sang Suddenly?",o:["Billy Ocean","Phil Collins","Kenny Rogers","Lionel Richie"],a:0},
+{q:"Which artist released the song Jessie’s Girl?",o:["Rick Springfield","Bryan Adams","John Mellencamp","Billy Joel"],a:0}
 ];
 
 let game=null,players=[],myPlayer=null,isHost=false;
-let channel=null,timerInterval=null,advancing=false,selectedAnswer=false;
-let questionRendered=-1;
+let channel=null,timerInterval=null,advancing=false;
+let selectedAnswer=false,questionRendered="";
+let localAnswerMessage="";
 
 const $=id=>document.getElementById(id);
 const show=id=>$(id).classList.remove("hidden");
@@ -144,16 +249,34 @@ PRESET_NAMES.forEach(name=>{
 function randomCode(){
  return Math.random().toString(36).substring(2,8).toUpperCase();
 }
+
 function escapeHTML(s){
  return String(s).replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
+
+function shuffle(array){
+ const a=[...array];
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+function currentQuestion(){
+ if(!game||!game.question_order)return null;
+ const index=game.question_order[game.current_question];
+ return QUESTIONS[index];
+}
+
 function saveSession(){
  localStorage.setItem("blokkies_game_id",game.id);
  localStorage.setItem("blokkies_player_id",myPlayer.id);
  localStorage.setItem("blokkies_host",isHost?"yes":"no");
 }
+
 function setBusy(busy){
  $("hostButton").disabled=busy;
  $("joinButton").disabled=busy;
@@ -167,14 +290,19 @@ async function hostGame(){
 
  try{
   let created=null;
+
   for(let attempt=0;attempt<5;attempt++){
-   const code=randomCode();
    const result=await db.from("games").insert({
-    game_code:code,
+    game_code:randomCode(),
     host_name:name,
     status:"lobby",
     current_question:0,
-    question_started_at:null
+    question_started_at:null,
+    question_order:null,
+    phase:"question",
+    phase_started_at:null,
+    is_paused:false,
+    paused_remaining_seconds:null
    }).select().single();
 
    if(!result.error){created=result.data;break;}
@@ -191,13 +319,13 @@ async function hostGame(){
    player_name:name,
    score:0,
    answer_index:-1,
-   answer_question:-1
+   answer_question:-1,
+   answer_submitted_at:null
   }).select().single();
 
   if(result.error){
    await db.from("games").delete().eq("id",game.id);
-   throw new Error("Game created, but host player could not join: "+
-    result.error.message+" (code "+result.error.code+")");
+   throw new Error("Host player could not join: "+result.error.message);
   }
 
   myPlayer=result.data;
@@ -214,6 +342,7 @@ async function hostGame(){
 async function joinGame(){
  say("Looking for your game...");
  setBusy(true);
+
  const code=$("joinCode").value.trim().toUpperCase();
  const name=$("joinName").value;
 
@@ -222,25 +351,37 @@ async function joinGame(){
 
   const found=await db.from("games").select("*").eq("game_code",code).single();
   if(found.error)throw new Error("Game lookup: "+found.error.message);
+
   game=found.data;
 
   if(game.status!=="lobby")throw new Error("This game has already started.");
 
   const existing=await db.from("players").select("*").eq("game_id",game.id);
   if(existing.error)throw new Error("Player lookup: "+existing.error.message);
+
   if(existing.data.length>=5)throw new Error("This game already has 5 players.");
-  if(existing.data.some(p=>p.player_name===name))throw new Error("That name is already taken.");
+
+  if(existing.data.some(p=>p.player_name.trim().toLowerCase()===name.trim().toLowerCase())){
+   throw new Error("That name is already taken. Please choose another.");
+  }
 
   isHost=false;
+
   const result=await db.from("players").insert({
    game_id:game.id,
    player_name:name,
    score:0,
    answer_index:-1,
-   answer_question:-1
+   answer_question:-1,
+   answer_submitted_at:null
   }).select().single();
 
-  if(result.error)throw new Error("Could not join: "+result.error.message);
+  if(result.error){
+   if(result.error.code==="23505"){
+    throw new Error("That name was just taken. Please choose another.");
+   }
+   throw new Error("Could not join: "+result.error.message);
+  }
 
   myPlayer=result.data;
   saveSession();
@@ -272,6 +413,7 @@ async function refreshGame(){
   .eq("game_id",game.id).order("joined_at");
 
  if(p.error){say("Player refresh: "+p.error.message);return;}
+
  players=p.data;
  myPlayer=players.find(p=>p.id===myPlayer.id)||myPlayer;
  render();
@@ -287,7 +429,7 @@ function subscribeToGame(){
  .on("postgres_changes",{
   event:"*",schema:"public",table:"players",filter:"game_id=eq."+game.id
  },refreshGame)
- .subscribe((status)=>{
+ .subscribe(status=>{
   if(status==="CHANNEL_ERROR")say("Live connection error. Check Supabase Realtime.");
  });
 }
@@ -296,14 +438,17 @@ function render(){
  if(!game)return;
 
  $("gameCode").textContent=game.game_code;
+
  $("lobbyPlayers").innerHTML=players.map(p=>
   `<div class="player">🎵 ${escapeHTML(p.player_name)}</div>`
  ).join("");
+
  $("playerCount").textContent=players.length+" / 5 players";
 
  if(game.status==="lobby"){
   stopTimer();
   show("lobby");hide("battle");hide("finished");
+
   if(isHost){
    show("startButton");
    $("waitingText").textContent="You're the host. Start when everyone is ready.";
@@ -311,10 +456,23 @@ function render(){
    hide("startButton");
    $("waitingText").textContent="Waiting for the host to start...";
   }
+
  }else if(game.status==="playing"){
   hide("lobby");show("battle");hide("finished");
-  if(questionRendered!==game.current_question)renderQuestion();
+
+  const key=game.current_question+"-"+game.phase;
+  if(questionRendered!==key)renderQuestion();
+
   renderScoreboard();
+  updateTimer();
+
+  if(isHost){
+   show("pauseButton");
+   $("pauseButton").textContent=game.is_paused?"CONTINUE GAME":"PAUSE GAME";
+  }else{
+   hide("pauseButton");
+  }
+
  }else if(game.status==="finished"){
   stopTimer();
   hide("lobby");hide("battle");show("finished");
@@ -324,56 +482,120 @@ function render(){
 
 async function startGame(){
  if(!isHost||players.length<1)return;
+
+ const order=shuffle(Array.from({length:QUESTIONS.length},(_,i)=>i)).slice(0,20);
+ const now=new Date().toISOString();
+
+ const reset=await db.from("players").update({
+  answer_index:-1,
+  answer_question:-1,
+  answer_submitted_at:null
+ }).eq("game_id",game.id);
+
+ if(reset.error){say("Reset error: "+reset.error.message);return;}
+
  const result=await db.from("games").update({
-  status:"playing",current_question:0,
-  question_started_at:new Date().toISOString()
+  status:"playing",
+  current_question:0,
+  question_order:order,
+  phase:"question",
+  phase_started_at:now,
+  question_started_at:now,
+  is_paused:false,
+  paused_remaining_seconds:null
  }).eq("id",game.id);
+
  if(result.error){say("Start error: "+result.error.message);return;}
+
+ questionRendered="";
  await refreshGame();
 }
 
 function renderQuestion(){
- const n=game.current_question;
- if(n<0||n>=QUESTIONS.length)return;
- questionRendered=n;
- const q=QUESTIONS[n];
+ const q=currentQuestion();
+ if(!q)return;
 
- $("questionNumber").textContent="QUESTION "+(n+1)+" OF "+QUESTIONS.length;
+ questionRendered=game.current_question+"-"+game.phase;
+
+ $("questionNumber").textContent=
+  "QUESTION "+(game.current_question+1)+" OF 20";
+
  $("question").textContent=q.q;
  $("answers").innerHTML="";
- selectedAnswer=!!myPlayer&&myPlayer.answer_question===n;
- $("answerMessage").textContent=selectedAnswer?"Answer submitted!":"Choose your answer:";
+
+ selectedAnswer=!!myPlayer&&myPlayer.answer_question===game.current_question;
 
  q.o.forEach((option,index)=>{
   const b=document.createElement("button");
   b.className="answer";
   b.textContent=String.fromCharCode(65+index)+". "+option;
-  b.disabled=selectedAnswer;
+
+  if(game.phase==="break"&&index===q.a){
+   b.classList.add("correct");
+   b.textContent+=" ✓ CORRECT ANSWER";
+  }
+
+  b.disabled=game.phase!=="question"||selectedAnswer||game.is_paused;
   b.onclick=()=>submitAnswer(index);
+
   $("answers").appendChild(b);
  });
 
- $("nextButton").classList.toggle("hidden",!isHost);
+ if(game.phase==="break"){
+  $("phaseMessage").textContent="ANSWER REVEALED!";
+  const winner=getRoundWinner();
+  $("answerMessage").textContent=winner?
+   "⚡ FASTEST CORRECT ANSWER: "+winner.player_name+" — 10 POINTS!":
+   "No correct answers this round.";
+ }else{
+  $("phaseMessage").textContent="ANSWER BEFORE TIME RUNS OUT!";
+  $("answerMessage").textContent=selectedAnswer?
+   "Answer submitted! Wait for the reveal.":
+   "Choose your answer!";
+ }
+
+ if(game.is_paused){
+  $("phaseMessage").textContent="GAME PAUSED";
+ }
+
  updateTimer();
+
  if(timerInterval)clearInterval(timerInterval);
- timerInterval=setInterval(updateTimer,500);
+ timerInterval=setInterval(updateTimer,250);
+}
+
+function getRoundWinner(){
+ const q=currentQuestion();
+ if(!q)return null;
+
+ return players
+  .filter(p=>
+   p.answer_question===game.current_question&&
+   p.answer_index===q.a&&
+   p.answer_submitted_at
+  )
+  .sort((a,b)=>
+   new Date(a.answer_submitted_at)-new Date(b.answer_submitted_at)
+  )[0]||null;
 }
 
 async function submitAnswer(index){
- if(selectedAnswer||!myPlayer||game.status!=="playing")return;
- selectedAnswer=true;
+ if(selectedAnswer||!myPlayer||!game||
+    game.status!=="playing"||game.phase!=="question"||game.is_paused)return;
 
- const n=game.current_question;
- const correct=QUESTIONS[n].a===index;
- const newScore=(myPlayer.score||0)+(correct?10:0);
+ if(getRemainingSeconds()<=0)return;
+
+ selectedAnswer=true;
 
  $("answers").querySelectorAll("button").forEach(b=>b.disabled=true);
 
+ const submittedAt=new Date().toISOString();
+
  const result=await db.from("players").update({
   answer_index:index,
-  answer_question:n,
-  score:newScore
- }).eq("id",myPlayer.id).eq("answer_question",-1);
+  answer_question:game.current_question,
+  answer_submitted_at:submittedAt
+ }).eq("id",myPlayer.id).eq("answer_question",-1).select().single();
 
  if(result.error){
   selectedAnswer=false;
@@ -381,22 +603,166 @@ async function submitAnswer(index){
   return;
  }
 
- $("answerMessage").textContent=correct?
-  "CORRECT! +10 POINTS 🎉":"Not quite! Better luck next time.";
+ myPlayer=result.data;
+ localAnswerMessage="Answer submitted!";
+ $("answerMessage").textContent=localAnswerMessage;
  await refreshGame();
+}
+
+function getDuration(){
+ return game.phase==="break"?5:10;
+}
+
+function getRemainingSeconds(){
+ if(!game)return 0;
+
+ if(game.is_paused){
+  return Math.max(0,Number(game.paused_remaining_seconds||0));
+ }
+
+ const start=game.phase_started_at||game.question_started_at;
+ if(!start)return getDuration();
+
+ const elapsed=Math.floor((Date.now()-new Date(start).getTime())/1000);
+ return Math.max(0,getDuration()-elapsed);
 }
 
 function updateTimer(){
  if(!game||game.status!=="playing")return;
- const started=new Date(game.question_started_at).getTime();
- const elapsed=Math.floor((Date.now()-started)/1000);
- const left=Math.max(0,15-elapsed);
+
+ const left=getRemainingSeconds();
  $("timer").textContent=left;
 
- if(left===0&&isHost&&!advancing){
-  advancing=true;
-  nextQuestion().finally(()=>{advancing=false;});
+ if(game.is_paused){
+  $("phaseMessage").textContent="GAME PAUSED";
+  return;
  }
+
+ if(game.phase==="question"){
+  $("phaseMessage").textContent="TIME TO ANSWER!";
+  if(left===0&&isHost&&!advancing){
+   advancing=true;
+   closeQuestion().finally(()=>advancing=false);
+  }
+ }else{
+  $("phaseMessage").textContent="NEXT QUESTION IN...";
+  if(left===0&&isHost&&!advancing){
+   advancing=true;
+   nextQuestion().finally(()=>advancing=false);
+  }
+ }
+}
+
+async function closeQuestion(){
+ if(!isHost||!game||game.phase!=="question"||game.is_paused)return;
+
+ const q=currentQuestion();
+ if(!q)return;
+
+ const result=await db.from("players").select("*").eq("game_id",game.id);
+ if(result.error){say("Answer check error: "+result.error.message);return;}
+
+ players=result.data;
+
+ const winner=players
+  .filter(p=>
+   p.answer_question===game.current_question&&
+   p.answer_index===q.a&&
+   p.answer_submitted_at
+  )
+  .sort((a,b)=>
+   new Date(a.answer_submitted_at)-new Date(b.answer_submitted_at)
+  )[0];
+
+ if(winner){
+  const score=await db.from("players").update({
+   score:(winner.score||0)+10
+  }).eq("id",winner.id);
+
+  if(score.error){say("Scoring error: "+score.error.message);return;}
+ }
+
+ const update=await db.from("games").update({
+  phase:"break",
+  phase_started_at:new Date().toISOString()
+ }).eq("id",game.id).eq("phase","question");
+
+ if(update.error){say("Reveal error: "+update.error.message);return;}
+
+ questionRendered="";
+ await refreshGame();
+}
+
+async function nextQuestion(){
+ if(!isHost||!game||game.status!=="playing"||game.is_paused)return;
+
+ const next=game.current_question+1;
+
+ if(next>=20){
+  const end=await db.from("games").update({
+   status:"finished",
+   is_paused:false,
+   paused_remaining_seconds:null
+  }).eq("id",game.id);
+
+  if(end.error){say("Finish error: "+end.error.message);return;}
+
+ }else{
+  const reset=await db.from("players").update({
+   answer_index:-1,
+   answer_question:-1,
+   answer_submitted_at:null
+  }).eq("game_id",game.id);
+
+  if(reset.error){say("Answer reset error: "+reset.error.message);return;}
+
+  const now=new Date().toISOString();
+
+  const update=await db.from("games").update({
+   current_question:next,
+   phase:"question",
+   phase_started_at:now,
+   question_started_at:now
+  }).eq("id",game.id);
+
+  if(update.error){say("Next question error: "+update.error.message);return;}
+ }
+
+ questionRendered="";
+ await refreshGame();
+}
+
+async function togglePause(){
+ if(!isHost||!game||game.status!=="playing")return;
+
+ if(!game.is_paused){
+  const remaining=getRemainingSeconds();
+
+  const result=await db.from("games").update({
+   is_paused:true,
+   paused_remaining_seconds:remaining
+  }).eq("id",game.id);
+
+  if(result.error){say("Pause error: "+result.error.message);return;}
+
+ }else{
+  const remaining=Number(game.paused_remaining_seconds||0);
+  const duration=getDuration();
+  const elapsed=duration-remaining;
+
+  const adjustedStart=new Date(Date.now()-elapsed*1000).toISOString();
+
+  const result=await db.from("games").update({
+   is_paused:false,
+   paused_remaining_seconds:null,
+   phase_started_at:adjustedStart,
+   question_started_at:game.phase==="question"?adjustedStart:game.question_started_at
+  }).eq("id",game.id);
+
+  if(result.error){say("Continue error: "+result.error.message);return;}
+ }
+
+ await refreshGame();
 }
 
 function stopTimer(){
@@ -404,35 +770,9 @@ function stopTimer(){
  timerInterval=null;
 }
 
-async function nextQuestion(){
- if(!isHost||!game||game.status!=="playing")return;
-
- const next=game.current_question+1;
-
- if(next>=QUESTIONS.length){
-  const end=await db.from("games").update({status:"finished"}).eq("id",game.id);
-  if(end.error){say("Finish error: "+end.error.message);return;}
- }else{
-  const reset=await db.from("players").update({
-   answer_index:-1,answer_question:-1
-  }).eq("game_id",game.id);
-
-  if(reset.error){say("Answer reset error: "+reset.error.message);return;}
-
-  const update=await db.from("games").update({
-   current_question:next,
-   question_started_at:new Date().toISOString()
-  }).eq("id",game.id);
-
-  if(update.error){say("Next question error: "+update.error.message);return;}
- }
-
- questionRendered=-1;
- await refreshGame();
-}
-
 function renderScoreboard(){
- $("scoreboard").innerHTML=[...players].sort((a,b)=>b.score-a.score)
+ $("scoreboard").innerHTML=[...players]
+ .sort((a,b)=>b.score-a.score)
  .map((p,i)=>
   `<div class="player"><span>${i+1}. ${escapeHTML(p.player_name)}</span><strong>${p.score} pts</strong></div>`
  ).join("");
@@ -441,6 +781,7 @@ function renderScoreboard(){
 function renderFinal(){
  const sorted=[...players].sort((a,b)=>b.score-a.score);
  $("winner").textContent=sorted.length?sorted[0].player_name:"No winner";
+
  $("finalScores").innerHTML=sorted.map((p,i)=>
   `<div class="player">${i+1}. ${escapeHTML(p.player_name)} — ${p.score} points</div>`
  ).join("");
