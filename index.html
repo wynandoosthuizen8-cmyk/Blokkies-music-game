@@ -166,6 +166,38 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  color:#fff;
 }
 
+
+/* RETRO DJ HOST DASHBOARD */
+.host-booth{
+ margin:8px 0 12px;padding:14px;border:1px solid #48f5ff;border-radius:12px;
+ background:linear-gradient(135deg,#100b29,#241044 55%,#111b39);
+ box-shadow:inset 0 0 18px #48f5ff18,0 0 16px #48f5ff22;text-align:left;
+}
+.host-booth-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.host-booth-title strong{color:#ffdb55;letter-spacing:1.5px;font-size:14px}
+.live-pill{color:#48ffad;font-size:11px;font-weight:bold;letter-spacing:1px}
+.host-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.host-metric{padding:10px 6px;border:1px solid #8d35ff;border-radius:9px;background:#09051c;text-align:center;min-width:0}
+.host-metric b{display:block;color:#48f5ff;font-size:19px;overflow-wrap:anywhere}
+.host-metric span{font-size:10px;color:#c5b9e8;letter-spacing:1px}
+.host-progress{height:7px;background:#09051c;border-radius:99px;overflow:hidden;margin-top:12px;border:1px solid #59318c}
+.host-progress>div{height:100%;width:0;background:linear-gradient(90deg,#48f5ff,#ff29d9);box-shadow:0 0 10px #48f5ff;transition:width .3s}
+.host-booth-note{font-size:11px;color:#c5b9e8;margin:8px 0 0;text-align:center}
+.player.me{border:2px solid #ffdb55;box-shadow:0 0 12px #ffdb5555}
+.player.me:after{content:'YOU';font-size:9px;color:#ffdb55;font-weight:bold;letter-spacing:1px}
+.player.answered{border-color:#48ffad}
+.player.waiting{border-color:#a442ff}
+#answerMessage{font-weight:bold;color:#48f5ff;min-height:22px}
+#answerMessage.feedback-correct{color:#48ffad;text-shadow:0 0 10px #48ffad}
+#answerMessage.feedback-wrong{color:#ff8aab}
+#roundWinner{font-weight:bold;color:#ffdb55}
+#celebrationLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:100}
+.confetti-piece{position:absolute;top:-18px;width:9px;height:15px;opacity:.95;animation:confettiFall var(--fall,3s) linear forwards;transform:rotate(var(--turn,0deg))}
+@keyframes confettiFall{to{transform:translate3d(var(--drift,0px),110vh,0) rotate(760deg);opacity:.15}}
+.winner-glow{animation:winnerPulse 1.4s ease-in-out infinite alternate}
+@keyframes winnerPulse{from{box-shadow:0 0 12px #ffdb5555}to{box-shadow:0 0 30px #ff29d9,0 0 45px #48f5ff55}}
+@media(max-width:520px){.host-metrics{gap:5px}.host-metric{padding:8px 3px}.host-metric b{font-size:16px}.host-metric span{font-size:9px}}
+
 /* SMALLER SCREENS */
 @media(max-width:520px){
  h1{font-size:28px}
@@ -186,6 +218,7 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 </head>
 
 <body>
+<div id="celebrationLayer" aria-hidden="true"></div>
 
 <div class="floating-tape" aria-hidden="true">
  <div class="tape-label">WYNAND'S MIX TAPE 1</div>
@@ -330,6 +363,19 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 
  <!-- HOST-ONLY CONTROLS: ONLY THE HOST CAN SEE THESE -->
  <div id="hostControls" class="panel host-controls hidden">
+  <div class="host-booth">
+   <div class="host-booth-title">
+    <strong>📻 NEON DJ CONTROL DECK</strong>
+    <span class="live-pill">● LIVE BATTLE</span>
+   </div>
+   <div class="host-metrics">
+    <div class="host-metric"><b id="hostPlayerMetric">0/5</b><span>PLAYERS</span></div>
+    <div class="host-metric"><b id="hostRoundMetric">0/20</b><span>ROUND</span></div>
+    <div class="host-metric"><b id="hostPhaseMetric">READY</b><span>GAME STATUS</span></div>
+   </div>
+   <div class="host-progress"><div id="hostProgressFill"></div></div>
+   <p id="hostBoothNote" class="host-booth-note">Your battle dashboard · all systems ready</p>
+  </div>
   <h2>🎛️ HOST CONTROLS</h2>
   <button id="pauseButton" onclick="togglePause()">⏸ PAUSE GAME</button>
   <button id="endButton" onclick="endGame()">⛔ END GAME</button>
@@ -757,6 +803,20 @@ function subscribe(){
   .subscribe();
 }
 
+/* HOST DASHBOARD STATUS */
+function updateHostDashboard(){
+ if(!isHost||!game)return;
+ const phaseNames={ready:"GET READY",question:"PLAYING",reveal_wait:"CHECKING",results:"RESULTS"};
+ const phase=phaseNames[game.phase]||String(game.phase||"LIVE").toUpperCase();
+ $("hostPlayerMetric").textContent=players.length+"/5";
+ $("hostRoundMetric").textContent=(Number(game.current_question||0)+1)+"/20";
+ $("hostPhaseMetric").textContent=game.is_paused?"PAUSED":phase;
+ $("hostProgressFill").style.width=Math.min(100,(Number(game.current_question||0)/20)*100)+"%";
+ $("hostBoothNote").textContent=game.game_mode==="teams"
+  ?game.team_a_name+" vs "+game.team_b_name+" · "+game.music_decade
+  :game.music_decade+" MUSIC BATTLE · KEEP THE VIBES ALIVE";
+}
+
 /* MAIN GAME DISPLAY */
 function render(){
  if(!game)return;
@@ -798,6 +858,7 @@ function render(){
   /* Only the host sees game-management controls */
   $("hostControls").classList.toggle("hidden",!isHost);
   updateFastForwardButton();
+  updateHostDashboard();
 
   ["readyScreen","questionScreen","resultsScreen"].forEach(hide);
 
@@ -930,9 +991,10 @@ function renderQuestion(){
 
  $("phaseMessage").textContent=game.phase==="reveal_wait"
   ?"TIME'S UP!":"ANSWER BEFORE TIME RUNS OUT!";
+ $("answerMessage").classList.remove("feedback-correct","feedback-wrong");
  $("answerMessage").textContent=game.phase==="reveal_wait"
   ?"Answers are being checked..."
-  :selectedAnswer?"Answer submitted!":"Choose your answer!";
+  :selectedAnswer?"✓ Answer locked in!":"Choose your answer — fastest correct answer wins 10 points!";
  if(game.is_paused)$("phaseMessage").textContent="GAME PAUSED";
 
  if(timerInterval)clearInterval(timerInterval);
@@ -959,13 +1021,17 @@ async function submitAnswer(i){
 
   if(r.error)throw r.error;
   myPlayer=r.data;
-  $("answerMessage").textContent="Answer submitted!";
+  $("answerMessage").textContent="✓ YOUR ANSWER IS LOCKED IN! GOOD LUCK!";
+  $("answerMessage").classList.remove("feedback-wrong");
+  $("answerMessage").classList.add("feedback-correct");
   beep("answer");
   await refreshGame();
  }catch(e){
   selectedAnswer=false;
   $("answerMessage").textContent=
    "Could not submit answer: "+(e.message||"Please try again.");
+  $("answerMessage").classList.remove("feedback-correct");
+  $("answerMessage").classList.add("feedback-wrong");
   if(game&&game.phase==="question"&&!game.is_paused&&remaining()>0){
    $("answers").querySelectorAll("button").forEach(b=>b.disabled=false);
   }
@@ -1232,22 +1298,46 @@ function renderScoreboard(){
   const t=teamTotals();
   $("teamScores").innerHTML=`
    <div class="player teamA">
-    <b>🔵 ${esc(game.team_a_name)}</b><strong>${t.a} pts</strong>
+    <b>🔵 ${esc(game.team_a_name)} · ${players.filter(p=>p.team_name===game.team_a_name).length} players</b><strong>${t.a} pts</strong>
    </div>
    <div class="player teamB">
-    <b>💗 ${esc(game.team_b_name)}</b><strong>${t.b} pts</strong>
+    <b>💗 ${esc(game.team_b_name)} · ${players.filter(p=>p.team_name===game.team_b_name).length} players</b><strong>${t.b} pts</strong>
    </div>`;
  }else $("teamScores").innerHTML="";
 
  $("scoreboard").innerHTML=[...players]
   .sort((a,b)=>b.score-a.score)
-  .map((p,i)=>`
-   <div class="player">
+  .map((p,i)=>{
+   const mine=!!myPlayer&&p.id===myPlayer.id;
+   const answered=p.answer_question===game.current_question&&p.answer_index>=0;
+   return `<div class="player ${mine?"me":""} ${answered?"answered":"waiting"}">
     <span>${i+1}. ${esc(p.avatar||"🎵")} ${esc(p.player_name)}
-    <span class="small">${esc(p.team_name||"")}</span></span>
+    <span class="small">${esc(p.team_name||"")} · ${answered?"ANSWERED":"THINKING"}</span></span>
     <b>${p.score||0} pts</b>
-   </div>`
-  ).join("");
+   </div>`;
+  })
+  .join("");
+}
+
+/* WINNER CELEBRATION */
+function launchConfetti(){
+ const layer=$("celebrationLayer");
+ if(!layer)return;
+ layer.replaceChildren();
+ const pieces=90;
+ const shades=["#ff29d9","#48f5ff","#ffdb55","#48ffad","#a442ff","#ffffff"];
+ for(let i=0;i<pieces;i++){
+  const bit=document.createElement("i");
+  bit.className="confetti-piece";
+  bit.style.left=(Math.random()*100)+"%";
+  bit.style.background=shades[i%shades.length];
+  bit.style.setProperty("--fall",(2.4+Math.random()*2.2)+"s");
+  bit.style.setProperty("--drift",((Math.random()-.5)*220)+"px");
+  bit.style.setProperty("--turn",(Math.random()*180)+"deg");
+  bit.style.animationDelay=(Math.random()*.7)+"s";
+  layer.appendChild(bit);
+ }
+ setTimeout(()=>layer.replaceChildren(),5500);
 }
 
 /* FINAL RESULTS */
@@ -1261,6 +1351,12 @@ function renderFinal(){
    (average(a)??Infinity)-(average(b)??Infinity)
  );
  $("winner").textContent=sorted.length?sorted[0].player_name:"No winner";
+ $("winner").classList.add("winner-glow");
+ const celebrationKey="bakgat-celebrated-"+game.id;
+ if(!sessionStorage.getItem(celebrationKey)){
+  sessionStorage.setItem(celebrationKey,"yes");
+  launchConfetti();
+ }
 
  $("podium").innerHTML=[1,0,2].map((rank,pos)=>{
   const p=sorted[rank];
