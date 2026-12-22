@@ -119,7 +119,28 @@ function renderReady(){questionRendered=game.current_question+"-ready";$("readyH
 function renderQuestion(){const q=currentQuestion();if(!q)return;questionRendered=game.current_question+"-"+game.phase;$("questionNumber").textContent="QUESTION "+(game.current_question+1)+" OF 20 · "+game.music_decade;$("question").textContent=q.q;$("answers").innerHTML="";$("timer").classList.toggle("hidden",game.phase==="reveal_wait");selectedAnswer=!!myPlayer&&myPlayer.answer_question===game.current_question;
  q.o.forEach((o,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+o;b.disabled=game.phase!=="question"||selectedAnswer||game.is_paused;b.onclick=()=>submitAnswer(i);$("answers").appendChild(b)});
  $("phaseMessage").textContent=game.phase==="reveal_wait"?"TIME'S UP!":"ANSWER BEFORE TIME RUNS OUT!";$("answerMessage").textContent=game.phase==="reveal_wait"?"Answers are being checked...":selectedAnswer?"Answer submitted!":"Choose your answer!";if(game.is_paused)$("phaseMessage").textContent="GAME PAUSED";if(timerInterval)clearInterval(timerInterval);timerInterval=setInterval(updateTimer,100);updateTimer()}
-async function submitAnswer(i){if(selectedAnswer||!myPlayer||game.phase!=="question"||game.is_paused||getRemainingSeconds()<=0)return;selectedAnswer=true;$("answers").querySelectorAll("button").forEach(b=>b.disabled=true);const r=await db.from("players").update({answer_index:i,answer_question:game.current_question,answer_submitted_at:new Date().toISOString()}).eq("id",myPlayer.id).eq("answer_question",-1).select().single();if(r.error){selectedAnswer=false;$("answerMessage").textContent=r.error.message;return}myPlayer=r.data;beep("answer");await refreshGame()}
+async function submitAnswer(i){
+ if(selectedAnswer||!myPlayer||!game||game.phase!=="question"||game.is_paused||remaining()<=0)return;
+ const q=currentQuestion();
+ if(!q||!Number.isInteger(i)||i<0||i>=q.o.length)return;
+ selectedAnswer=true;
+ $("answers").querySelectorAll("button").forEach(b=>b.disabled=true);
+ $("answerMessage").textContent="Submitting answer...";
+ try{
+  const r=await db.from("players").update({answer_index:i,answer_question:game.current_question,answer_submitted_at:new Date().toISOString()}).eq("id",myPlayer.id).select().single();
+  if(r.error)throw r.error;
+  myPlayer=r.data;
+  $("answerMessage").textContent="Answer submitted!";
+  beep("answer");
+  await refreshGame();
+ }catch(e){
+  selectedAnswer=false;
+  $("answerMessage").textContent="Could not submit answer: "+(e.message||"Please try again.");
+  if(game&&game.phase==="question"&&!game.is_paused&&remaining()>0){
+   $("answers").querySelectorAll("button").forEach(b=>b.disabled=false);
+  }
+ }
+}
 function duration(){return game.phase==="ready"?(game.current_question===0?8:3):game.phase==="question"?10:game.phase==="reveal_wait"?2:8}
 function remaining(){if(game.is_paused)return Math.max(0,Number(game.paused_remaining_seconds||0));const s=game.phase_started_at||game.question_started_at;if(!s)return duration();return Math.max(0,duration()-(Date.now()-new Date(s).getTime())/1000)}
 function updateTimer(){if(!game||game.status!=="playing")return;const left=remaining();if(game.is_paused){$("phaseMessage").textContent="GAME PAUSED";if(game.phase==="results")$("nextCounter").textContent="PAUSED";else if(game.phase==="ready")$("readyTimer").textContent="PAUSED";else $("timer").textContent="PAUSED";return}
