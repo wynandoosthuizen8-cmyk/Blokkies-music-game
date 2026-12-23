@@ -1,4 +1,3 @@
-
 // BAKGAT VIBES - FIRST 8 VIDEO QUESTIONS
 
 const questions80sVideos = [
