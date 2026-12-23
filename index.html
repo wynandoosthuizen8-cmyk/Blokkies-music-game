@@ -175,7 +175,6 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  color:#fff;
 }
 
-
 /* RETRO DJ HOST DASHBOARD */
 .host-booth{
  margin:8px 0 12px;padding:14px;border:1px solid #48f5ff;border-radius:12px;
@@ -592,7 +591,7 @@ function currentQuestion(){
   :null;
 }
 
-/* PRELOAD ALL SELECTED PICTURE QUESTIONS DURING THE FIRST READY COUNTDOWN */
+/* PRELOAD SELECTED PICTURE AND VIDEO QUESTIONS */
 function preloadPictureQuestions(){
  if(!game||game.music_decade!=="80s"||
     !Array.isArray(game.question_order))return;
@@ -878,12 +877,7 @@ function render(){
 
  if(game.status==="playing"){
   hide("lobby");show("battle");hide("finished");
-
-  /* Start downloading the five selected picture questions immediately.
-     They should be cached before their individual question timers begin. */
   preloadPictureQuestions();
-
-  /* Only the host sees game-management controls */
   $("hostControls").classList.toggle("hidden",!isHost);
   updateFastForwardButton();
   updateHostDashboard();
@@ -920,13 +914,14 @@ function render(){
  }
 }
 
-/* START GAME */
+/* START GAME — 7 NORMAL + 5 PICTURE + 8 VIDEO = 20 */
 async function startGame(){
  if(!isHost||!players.length)return;
+
  const bank=questionBank();
 
  if(!Array.isArray(bank)){
-  say("The 80s question files could not be loaded. Check that both 80s_questions.js and 80s_picture_questions.js are in the same folder as index.html.");
+  say("The 80s question files could not be loaded. Check that all three question JavaScript files are in the same folder as index.html.");
   return;
  }
 
@@ -935,57 +930,92 @@ async function startGame(){
  if(game.music_decade==="80s"){
   if(typeof questions80s==="undefined"||
      typeof questions80sPictures==="undefined"||
+     typeof questions80sVideos==="undefined"||
      !Array.isArray(questions80s)||
-     !Array.isArray(questions80sPictures)){
-   say("The 80s question files could not be loaded. Check both JavaScript files in GitHub.");
+     !Array.isArray(questions80sPictures)||
+     !Array.isArray(questions80sVideos)){
+   say("The 80s question files could not be loaded. Check all three JavaScript files in GitHub.");
    return;
   }
 
-  if(typeof questions80sVideos==="undefined"||
-     !Array.isArray(questions80sVideos)||
-     questions80s.length<9||questions80sPictures.length<5||
-     questions80sVideos.length<6){
-   say("The 80s game needs at least 9 normal, 5 picture and 6 video questions. Check all three question files.");
+  if(questions80s.length<7||
+     questions80sPictures.length<5||
+     questions80sVideos.length<8){
+   say("The 80s game needs at least 7 normal, 5 picture and 8 video questions. Check all three question files.");
    return;
   }
 
+  /* SELECT 7 GENERAL QUESTIONS */
   const normalOrder=shuffle(
    Array.from({length:questions80s.length},(_,i)=>i)
-  ).slice(0,9);
+  ).slice(0,7);
 
+  /* SELECT 5 PICTURE QUESTIONS */
   const pictureStart=questions80s.length;
   const pictureOrder=shuffle(
    Array.from({length:questions80sPictures.length},(_,i)=>pictureStart+i)
   ).slice(0,5);
 
+  /* SELECT 8 VIDEO QUESTIONS */
   const videoStart=questions80s.length+questions80sPictures.length;
   const videoOrder=shuffle(
    Array.from({length:questions80sVideos.length},(_,i)=>videoStart+i)
-  ).slice(0,6);
+  ).slice(0,8);
 
-  order=shuffle([...normalOrder,...pictureOrder,...videoOrder]);
+  /* SHUFFLE ALL 20 QUESTIONS */
+  order=shuffle([
+   ...normalOrder,
+   ...pictureOrder,
+   ...videoOrder
+  ]);
+
  }else{
-  if(bank.length<20){say("Not enough questions available.");return;}
-  order=shuffle(Array.from({length:bank.length},(_,i)=>i)).slice(0,20);
+  if(bank.length<20){
+   say("Not enough questions available.");
+   return;
+  }
+
+  order=shuffle(
+   Array.from({length:bank.length},(_,i)=>i)
+  ).slice(0,20);
  }
 
  const now=new Date().toISOString();
+
  const reset=await db.from("players").update({
-  score:0,answer_index:-1,answer_question:-1,
-  answer_submitted_at:null,total_answer_time_ms:0,total_answer_count:0
+  score:0,
+  answer_index:-1,
+  answer_question:-1,
+  answer_submitted_at:null,
+  total_answer_time_ms:0,
+  total_answer_count:0
  }).eq("game_id",game.id);
 
- if(reset.error){say(reset.error.message);return;}
+ if(reset.error){
+  say(reset.error.message);
+  return;
+ }
 
  const r=await db.from("games").update({
-  status:"playing",current_question:0,question_order:order,
-  phase:"ready",phase_started_at:now,question_started_at:null,
-  is_paused:false,paused_remaining_seconds:null
+  status:"playing",
+  current_question:0,
+  question_order:order,
+  phase:"ready",
+  phase_started_at:now,
+  question_started_at:null,
+  is_paused:false,
+  paused_remaining_seconds:null
  }).eq("id",game.id);
 
- if(r.error){say(r.error.message);return;}
- questionRendered="";lastPhase="";
+ if(r.error){
+  say(r.error.message);
+  return;
+ }
+
+ questionRendered="";
+ lastPhase="";
  fastForward=false;
+
  await refreshGame();
 }
 
@@ -1017,20 +1047,25 @@ function renderQuestion(){
  $("question").textContent=q.q;
 
  displayPicture("questionImage","imageCredit",q);
+
  const video=$("questionVideo");
  const videoMessage=$("videoMessage");
+
  video.pause();
  video.removeAttribute("src");
  video.load();
  video.classList.add("hidden");
  videoMessage.classList.add("hidden");
+
  if(q.video&&game.phase==="question"){
   $("questionImage").classList.add("hidden");
   $("imageCredit").classList.add("hidden");
+
   video.src="media/80s%20video/"+encodeURIComponent(q.video);
   video.controls=false;
   video.classList.remove("hidden");
   videoMessage.classList.remove("hidden");
+
   video.onloadedmetadata=()=>{
    try{video.currentTime=Number(q.clipStart||0);}catch(e){}
    if(game&&game.phase==="question"){
@@ -1041,12 +1076,14 @@ function renderQuestion(){
     });
    }
   };
+
   video.ontimeupdate=()=>{
    if(q.clipEnd&&video.currentTime>=q.clipEnd){
     video.pause();
     video.currentTime=Number(q.clipStart||0);
    }
   };
+
   video.onerror=()=>{
    videoMessage.textContent="Video unavailable — check the video filename and media folder.";
    videoMessage.classList.remove("hidden");
@@ -1057,6 +1094,7 @@ function renderQuestion(){
   video.onerror=null;
   video.controls=false;
  }
+
  $("answers").innerHTML="";
  $("timer").classList.toggle("hidden",game.phase==="reveal_wait");
 
@@ -1073,10 +1111,12 @@ function renderQuestion(){
 
  $("phaseMessage").textContent=game.phase==="reveal_wait"
   ?"TIME'S UP!":"ANSWER BEFORE TIME RUNS OUT!";
+
  $("answerMessage").classList.remove("feedback-correct","feedback-wrong");
  $("answerMessage").textContent=game.phase==="reveal_wait"
   ?"Answers are being checked..."
   :selectedAnswer?"✓ Answer locked in!":"Choose your answer — fastest correct answer wins 10 points!";
+
  if(game.is_paused)$("phaseMessage").textContent="GAME PAUSED";
 
  if(timerInterval)clearInterval(timerInterval);
@@ -1088,6 +1128,7 @@ function renderQuestion(){
 async function submitAnswer(i){
  if(selectedAnswer||!myPlayer||!game||
     game.phase!=="question"||game.is_paused||remaining()<=0)return;
+
  const q=currentQuestion();
  if(!q||!Number.isInteger(i)||i<0||i>=q.o.length)return;
 
@@ -1097,18 +1138,23 @@ async function submitAnswer(i){
 
  try{
   const r=await db.from("players").update({
-   answer_index:i,answer_question:game.current_question,
+   answer_index:i,
+   answer_question:game.current_question,
    answer_submitted_at:new Date().toISOString()
   }).eq("id",myPlayer.id).select().single();
 
   if(r.error)throw r.error;
+
   myPlayer=r.data;
   const isCorrect=i===q.a;
+
   $("answerMessage").textContent=isCorrect
    ?"✓ CORRECT! GREAT JOB, NEON LEGEND!"
    :"✓ ANSWER LOCKED IN! WAIT FOR THE REVEAL!";
+
   $("answerMessage").classList.remove("feedback-wrong","feedback-correct");
   $("answerMessage").classList.add(isCorrect?"feedback-correct":"feedback-wrong");
+
   beep(isCorrect?"correct":"wrong");
   await refreshGame();
  }catch(e){
@@ -1117,6 +1163,7 @@ async function submitAnswer(i){
    "Could not submit answer: "+(e.message||"Please try again.");
   $("answerMessage").classList.remove("feedback-correct");
   $("answerMessage").classList.add("feedback-wrong");
+
   if(game&&game.phase==="question"&&!game.is_paused&&remaining()>0){
    $("answers").querySelectorAll("button").forEach(b=>b.disabled=false);
   }
@@ -1129,7 +1176,6 @@ async function toggleFastForward(){
 
  fastForward=!fastForward;
 
- /* Restart the current phase clock using the selected speed */
  const now=new Date().toISOString();
  const patch={phase_started_at:now};
 
@@ -1179,13 +1225,16 @@ function duration(){
 
 function remaining(){
  if(game.is_paused)return Math.max(0,Number(game.paused_remaining_seconds||0));
+
  const s=game.phase_started_at||game.question_started_at;
  if(!s)return duration();
+
  return Math.max(0,duration()-(Date.now()-new Date(s).getTime())/1000);
 }
 
 function updateTimer(){
  if(!game||game.status!=="playing")return;
+
  const left=remaining();
 
  if(game.is_paused){
@@ -1199,22 +1248,27 @@ function updateTimer(){
  if(game.phase==="ready"){
   const count=Math.ceil(left);
   $("readyTimer").textContent=count;
+
   const dramatic=count<=3;
   $("readyTimer").classList.toggle("countdown-final",dramatic);
   $("readyScreen").classList.toggle("countdown-stage",dramatic);
+
   if(dramatic&&count>0&&count!==lastCountdownTick){
    lastCountdownTick=count;
    beep("tick");
   }
  }
+
  if(game.phase==="results")$("nextCounter").textContent="NEXT QUESTION: "+Math.ceil(left);
  if(game.phase==="question")$("timer").textContent=Math.ceil(left);
 
  if(left<=0&&isHost&&!advancing){
   advancing=true;
+
   let fn=game.phase==="ready"?beginQuestion:
    game.phase==="question"?beginRevealWait:
    game.phase==="reveal_wait"?showRoundResults:nextQuestion;
+
   fn().finally(()=>advancing=false);
  }
 }
@@ -1222,66 +1276,94 @@ function updateTimer(){
 /* GAME PHASES */
 async function beginQuestion(){
  if(!isHost||game.phase!=="ready"||game.is_paused)return;
+
  const r=await db.from("players").update({
-  answer_index:-1,answer_question:-1,answer_submitted_at:null
+  answer_index:-1,
+  answer_question:-1,
+  answer_submitted_at:null
  }).eq("game_id",game.id);
+
  if(r.error){say(r.error.message);return;}
 
  const now=new Date().toISOString();
+
  const u=await db.from("games").update({
-  phase:"question",phase_started_at:now,question_started_at:now
+  phase:"question",
+  phase_started_at:now,
+  question_started_at:now
  }).eq("id",game.id).eq("phase","ready").select().maybeSingle();
 
  if(u.error)say(u.error.message);
+
  if(u.data){
   questionRendered="";
   beep("start");
   await refreshGame();
  }
 }
+
 async function beginRevealWait(){
  if(!isHost||game.phase!=="question"||game.is_paused)return;
+
  const u=await db.from("games").update({
-  phase:"reveal_wait",phase_started_at:new Date().toISOString()
+  phase:"reveal_wait",
+  phase_started_at:new Date().toISOString()
  }).eq("id",game.id).eq("phase","question").select().maybeSingle();
+
  if(u.error)say(u.error.message);
- if(u.data){questionRendered="";await refreshGame();}
+
+ if(u.data){
+  questionRendered="";
+  await refreshGame();
+ }
 }
+
 function answerTime(p){
  if(!p.answer_submitted_at||!game.question_started_at)return null;
  return Math.max(0,new Date(p.answer_submitted_at)-new Date(game.question_started_at));
 }
+
 function roundWinner(){
  const q=currentQuestion();
+
  return q?players.filter(p=>
   p.answer_question===game.current_question&&
   p.answer_index===q.a&&p.answer_submitted_at
  ).sort((a,b)=>answerTime(a)-answerTime(b))[0]||null:null;
 }
+
 async function showRoundResults(){
  if(!isHost||game.phase!=="reveal_wait"||game.is_paused)return;
+
  const f=await db.from("players").select("*").eq("game_id",game.id);
  if(f.error){say(f.error.message);return;}
+
  players=f.data;
  const w=roundWinner();
 
  const u=await db.from("games").update({
-  phase:"results",phase_started_at:new Date().toISOString()
+  phase:"results",
+  phase_started_at:new Date().toISOString()
  }).eq("id",game.id).eq("phase","reveal_wait").select().maybeSingle();
+
  if(u.error){say(u.error.message);return;}
  if(!u.data)return;
 
  for(const p of players){
   if(p.answer_question!==game.current_question||
      p.answer_index<0||!p.answer_submitted_at)continue;
+
   const ms=answerTime(p);
+
   const r=await db.from("players").update({
    score:Number(p.score||0)+(w&&p.id===w.id?10:0),
    total_answer_time_ms:Number(p.total_answer_time_ms||0)+ms,
    total_answer_count:Number(p.total_answer_count||0)+1
   }).eq("id",p.id);
+
   if(r.error)say(r.error.message);
  }
+
  questionRendered="";
  beep(w?"correct":"wrong");
  await refreshGame();
@@ -1290,14 +1372,20 @@ async function showRoundResults(){
 function renderResults(){
  const q=currentQuestion();
  if(!q)return;
+
  questionRendered=game.current_question+"-results";
+
  const video=$("questionVideo");
  video.pause();
  video.classList.add("hidden");
  $("videoMessage").classList.add("hidden");
+
  displayPicture("resultsImage","resultsImageCredit",q);
+
  $("correctAnswer").textContent="CORRECT ANSWER: "+q.o[q.a];
+
  const w=roundWinner();
+
  $("roundWinner").textContent=w
   ?"⚡ FASTEST CORRECT: "+w.player_name+" — 10 POINTS!"
   :"No correct answers this round.";
@@ -1305,10 +1393,12 @@ function renderResults(){
  const sorted=[...players].sort(
   (a,b)=>(answerTime(a)??Infinity)-(answerTime(b)??Infinity)
  );
+
  $("roundResults").innerHTML=sorted.map(p=>{
   const answered=p.answer_question===game.current_question&&p.answer_index>=0;
   const ms=answered?answerTime(p):null;
   const correct=answered&&p.answer_index===q.a;
+
   return `<div class="player">
    <span>${esc(p.avatar||"🎵")} ${esc(p.player_name)}
    <br><span class="small">${
@@ -1317,53 +1407,77 @@ function renderResults(){
    <b>${ms===null?"—":(ms/1000).toFixed(3)+" sec"}</b>
   </div>`;
  }).join("");
+
  $("nextCounter").textContent="NEXT QUESTION: "+Math.ceil(remaining());
 }
 
 async function nextQuestion(){
  if(!isHost||game.status!=="playing"||
     game.phase!=="results"||game.is_paused)return;
+
  const n=game.current_question+1;
  let r;
+
  if(n>=20){
   r=await db.from("games").update({
-   status:"finished",is_paused:false,paused_remaining_seconds:null
+   status:"finished",
+   is_paused:false,
+   paused_remaining_seconds:null
   }).eq("id",game.id);
  }else{
   r=await db.from("games").update({
-   current_question:n,phase:"ready",
-   phase_started_at:new Date().toISOString(),question_started_at:null
+   current_question:n,
+   phase:"ready",
+   phase_started_at:new Date().toISOString(),
+   question_started_at:null
   }).eq("id",game.id).eq("phase","results");
  }
+
  if(r.error){say(r.error.message);return;}
- questionRendered="";lastPhase="";
+
+ questionRendered="";
+ lastPhase="";
  await refreshGame();
 }
 
 /* PAUSE AND END */
 async function togglePause(){
  if(!isHost||!game||game.status!=="playing")return;
+
  let patch;
+
  if(!game.is_paused){
-  patch={is_paused:true,paused_remaining_seconds:Math.ceil(remaining())};
+  patch={
+   is_paused:true,
+   paused_remaining_seconds:Math.ceil(remaining())
+  };
  }else{
   const rem=Number(game.paused_remaining_seconds||0);
   const start=new Date(Date.now()-(duration()-rem)*1000).toISOString();
+
   patch={
-   is_paused:false,paused_remaining_seconds:null,
+   is_paused:false,
+   paused_remaining_seconds:null,
    phase_started_at:start,
    question_started_at:game.phase==="question"?start:game.question_started_at
   };
  }
+
  const r=await db.from("games").update(patch).eq("id",game.id);
+
  if(r.error)say(r.error.message);
  else await refreshGame();
 }
+
 async function endGame(){
  if(!isHost||!confirm("End this game for everyone?"))return;
+
  const r=await db.from("games").update({
-  status:"ended",is_paused:false,paused_remaining_seconds:null
+  status:"ended",
+  is_paused:false,
+  paused_remaining_seconds:null
  }).eq("id",game.id);
+
  if(r.error)say(r.error.message);
  else await refreshGame();
 }
@@ -1371,14 +1485,30 @@ async function endGame(){
 /* RETURN HOME */
 function returnHome(m){
  stopTimer();
- if(channel){db.removeChannel(channel);channel=null;}
+
+ if(channel){
+  db.removeChannel(channel);
+  channel=null;
+ }
+
  localStorage.removeItem("blokkies_game_id");
  localStorage.removeItem("blokkies_player_id");
  localStorage.removeItem("blokkies_host");
- game=null;players=[];myPlayer=null;isHost=false;fastForward=false;
- hide("lobby");hide("battle");hide("finished");hide("hostScreen");
- show("home");say(m);
+
+ game=null;
+ players=[];
+ myPlayer=null;
+ isHost=false;
+ fastForward=false;
+
+ hide("lobby");
+ hide("battle");
+ hide("finished");
+ hide("hostScreen");
+ show("home");
+ say(m);
 }
+
 function stopTimer(){
  if(timerInterval)clearInterval(timerInterval);
  timerInterval=null;
@@ -1388,13 +1518,17 @@ function stopTimer(){
 function teamTotals(){
  const a=players.filter(p=>p.team_name===game.team_a_name)
   .reduce((s,p)=>s+Number(p.score||0),0);
+
  const b=players.filter(p=>p.team_name===game.team_b_name)
   .reduce((s,p)=>s+Number(p.score||0),0);
+
  return {a,b};
 }
+
 function renderScoreboard(){
  if(game.game_mode==="teams"){
   const t=teamTotals();
+
   $("teamScores").innerHTML=`
    <div class="player teamA">
     <b>🔵 ${esc(game.team_a_name)} · ${players.filter(p=>p.team_name===game.team_a_name).length} players</b><strong>${t.a} pts</strong>
@@ -1402,7 +1536,9 @@ function renderScoreboard(){
    <div class="player teamB">
     <b>💗 ${esc(game.team_b_name)} · ${players.filter(p=>p.team_name===game.team_b_name).length} players</b><strong>${t.b} pts</strong>
    </div>`;
- }else $("teamScores").innerHTML="";
+ }else{
+  $("teamScores").innerHTML="";
+ }
 
  $("scoreboard").innerHTML=[...players]
   .sort((a,b)=>b.score-a.score)
@@ -1412,7 +1548,9 @@ function renderScoreboard(){
    const score=Number(p.score||0);
    const previous=lastDisplayedScores[p.id];
    const scoreIncreased=previous!==undefined&&score>previous;
+
    lastDisplayedScores[p.id]=score;
+
    return `<div class="player ${mine?"me":""} ${answered?"answered":"waiting"}">
     <span>${i+1}. ${esc(p.avatar||"🎵")} ${esc(p.player_name)}
     <span class="small">${esc(p.team_name||"")} · ${answered?"ANSWERED":"THINKING"}</span></span>
@@ -1426,9 +1564,12 @@ function renderScoreboard(){
 function launchConfetti(){
  const layer=$("celebrationLayer");
  if(!layer)return;
+
  layer.replaceChildren();
+
  const pieces=90;
  const shades=["#ff29d9","#48f5ff","#ffdb55","#48ffad","#a442ff","#ffffff"];
+
  for(let i=0;i<pieces;i++){
   const bit=document.createElement("i");
   bit.className="confetti-piece";
@@ -1440,6 +1581,7 @@ function launchConfetti(){
   bit.style.animationDelay=(Math.random()*.7)+"s";
   layer.appendChild(bit);
  }
+
  setTimeout(()=>layer.replaceChildren(),5500);
 }
 
@@ -1448,14 +1590,18 @@ function average(p){
  const c=Number(p.total_answer_count||0);
  return c?Number(p.total_answer_time_ms||0)/c:null;
 }
+
 function renderFinal(){
  const sorted=[...players].sort(
   (a,b)=>Number(b.score||0)-Number(a.score||0)||
    (average(a)??Infinity)-(average(b)??Infinity)
  );
+
  $("winner").textContent=sorted.length?sorted[0].player_name:"No winner";
  $("winner").classList.add("winner-glow");
+
  const celebrationKey="bakgat-celebrated-"+game.id;
+
  if(!sessionStorage.getItem(celebrationKey)){
   sessionStorage.setItem(celebrationKey,"yes");
   launchConfetti();
@@ -1463,6 +1609,7 @@ function renderFinal(){
 
  $("podium").innerHTML=[1,0,2].map((rank,pos)=>{
   const p=sorted[rank];
+
   return p
    ?`<div class="${pos===1?"first":pos===0?"second":"third"}">
      <div>${["🥈","🥇","🥉"][pos]}</div>
@@ -1499,8 +1646,10 @@ function renderFinal(){
 
  if(game.game_mode==="teams"){
   const t=teamTotals();
+
   const label=t.a===t.b?"Teams tied!":
    t.a>t.b?game.team_a_name:game.team_b_name;
+
   $("winner").textContent=
    label+" · "+sorted[0].player_name+" is top player";
  }
@@ -1508,32 +1657,47 @@ function renderFinal(){
 }
 
 /* DISPLAY AND SOUND */
-function toggleBig(){document.body.classList.toggle("big");}
+function toggleBig(){
+ document.body.classList.toggle("big");
+}
+
 function toggleMute(){
  muted=!muted;
  $("muteButton").textContent=muted?"🔇 SOUND OFF":"🔊 SOUND ON";
 }
+
 function beep(type){
  if(muted)return;
+
  try{
   const C=window.AudioContext||window.webkitAudioContext;
   const c=new C();
   const o=c.createOscillator();
   const g=c.createGain();
-  o.connect(g);g.connect(c.destination);
+
+  o.connect(g);
+  g.connect(c.destination);
+
   const notes=type==="winner"?[523,659,784,1046]:
    type==="correct"?[880,1100,1320]:
    type==="wrong"?[220]:
    type==="start"?[660,880]:
    type==="tick"?[1046]:[440];
+
   let t=c.currentTime;
+
   notes.forEach((n,i)=>o.frequency.setValueAtTime(n,t+i*.13));
+
   g.gain.setValueAtTime(.08,t);
   g.gain.exponentialRampToValueAtTime(.001,t+notes.length*.14);
-  o.start();o.stop(t+notes.length*.14);
+
+  o.start();
+  o.stop(t+notes.length*.14);
+
   setTimeout(()=>c.close(),1000);
  }catch(e){}
 }
+
 window.addEventListener("beforeunload",()=>{
  if(channel)db.removeChannel(channel);
  stopTimer();
