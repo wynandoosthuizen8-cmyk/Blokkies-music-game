@@ -613,31 +613,6 @@ function get80sQuestionFiles(){
 
  return {normal,pictures,videos};
 }
- let normal,pictures,videos;
-
- try{
-  normal=typeof questions80s!=="undefined"?questions80s:null;
-  pictures=typeof questions80sPictures!=="undefined"?questions80sPictures:null;
-  videos=typeof questions80sVideos!=="undefined"?questions80sVideos:null;
- }catch(e){
-  console.error("Question bank access error:",e);
-  return null;
- }
-
- if(!Array.isArray(normal)||
-    !Array.isArray(pictures)||
-    !Array.isArray(videos)){
-  console.error("Question files missing or not arrays.",{
-   normal:Array.isArray(normal),
-   pictures:Array.isArray(pictures),
-   videos:Array.isArray(videos)
-  });
-  return null;
- }
-
- return {normal,pictures,videos};
-}
-
 /* QUESTION BANK */
 function questionBank(){
  if(game&&game.music_decade==="80s"){
