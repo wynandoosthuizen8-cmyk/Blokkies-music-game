@@ -418,10 +418,21 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <!-- Keep these three files in the same folder as index.html -->
-<script src="./80s_questions.js"></script>
-<script src="./80s_picture_questions.js"></script>
-<script src="./80s_video_questions.js"></script>
+<!-- 80s QUESTION FILES -->
+<script src="./80s_questions.js?v=3"></script>
+<script>
+window.__BAKGAT_NORMAL = typeof questions80s !== "undefined" ? questions80s : null;
+</script>
 
+<script src="./80s_picture_questions.js?v=3"></script>
+<script>
+window.__BAKGAT_PICTURES = typeof questions80sPictures !== "undefined" ? questions80sPictures : null;
+</script>
+
+<script src="./80s_video_questions.js?v=3"></script>
+<script>
+window.__BAKGAT_VIDEOS = typeof questions80sVideos !== "undefined" ? questions80sVideos : null;
+</script>
 <script>
 "use strict";
 
@@ -579,6 +590,29 @@ function shuffle(a){
    These are classic JavaScript files. Their top-level const declarations
    can be read by this later classic script. */
 function get80sQuestionFiles(){
+ const normal=window.__BAKGAT_NORMAL;
+ const pictures=window.__BAKGAT_PICTURES;
+ const videos=window.__BAKGAT_VIDEOS;
+
+ const missing=[];
+ if(!Array.isArray(normal)) missing.push("80s_questions.js");
+ if(!Array.isArray(pictures)) missing.push("80s_picture_questions.js");
+ if(!Array.isArray(videos)) missing.push("80s_video_questions.js");
+
+ if(missing.length){
+  console.error("BAKGAT VIBES missing question banks:",missing);
+  say("QUESTION FILE ERROR: Could not load: "+missing.join(", "));
+  return null;
+ }
+
+ console.log("BAKGAT VIBES question banks loaded:",{
+  normal:normal.length,
+  pictures:pictures.length,
+  videos:videos.length
+ });
+
+ return {normal,pictures,videos};
+}
  let normal,pictures,videos;
 
  try{
