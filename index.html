@@ -374,43 +374,15 @@ body.in-game #liveScoreboardPanel .score-value{
 
 <main>
 
+
 <section id="home">
- <div class="home-hero">
-  <div class="retro-cassette">
-   <div class="cassette-label">
-    <h1>BAKGAT VIBES</h1>
-   </div>
-   <div class="cassette-reels">
-    <div class="cassette-reel"></div>
-    <div class="cassette-window"></div>
-    <div class="cassette-reel"></div>
-   </div>
-   <div class="cassette-tagline">LET THE MUSIC PLAY!</div>
-  </div>
 
-  <button class="hero-start"
-   onclick="document.getElementById('homeOptions').classList.remove('hidden');this.style.display='none';">
-   ▶ START BATTLE
-  </button>
+ <div id="homeOptions" class="home-options">
 
-  <button id="radioButton" class="hero-radio"
-   onclick="enableBackgroundMusic()">
-   📻 ENABLE 80s RADIO
-  </button>
-
-  <p class="hero-note">
-   Turn on the 80s soundtrack before entering the game.
-  </p>
- </div>
-
- <div id="homeOptions" class="home-options hidden">
   <div class="panel">
-   <h2>JOIN THE MUSIC BATTLE</h2>
-   <p class="small">Ready to prove your music knowledge?</p>
+   <h2>🎵 JOIN THE MUSIC BATTLE</h2>
    <input id="joinCode" placeholder="6-character game code" maxlength="6">
    <select id="joinName"></select>
-   <label>PICK YOUR AVATAR</label>
-   <select id="joinAvatar"></select>
 
    <div id="joinTeamChoice" class="hidden">
     <label>Choose your team</label>
@@ -424,17 +396,14 @@ body.in-game #liveScoreboardPanel .score-value{
   </div>
 
   <div class="panel">
-   <h2>NEON LEGENDS IN THE HOUSE</h2>
-   <p class="small">Pick your stage name and get ready to rock!</p>
-  </div>
-
-  <div class="panel">
-   <h2>ARE YOU THE HOST?</h2>
-   <p class="small">The host controls the music battle and game settings.</p>
+   <h2>🎛️ HOST A GAME</h2>
+   <p class="small">Create your own music battle.</p>
    <button class="host-shortcut" onclick="openHostScreen()">🔐 HOST CONTROL ROOM</button>
   </div>
+
  </div>
 </section>
+
 
 <section id="hostScreen" class="hidden">
  <div class="panel">
@@ -461,8 +430,6 @@ body.in-game #liveScoreboardPanel .score-value{
    <option>2000s</option><option value="MIXED">MIXED DECADES</option>
   </select>
 
-  <label>Your avatar</label>
-  <select id="hostAvatar"></select>
 
   <div id="hostTeamChoice" class="hidden">
    <label>Your team</label>
@@ -602,7 +569,24 @@ const PRESET_NAMES=[
  "Mister Mixtape","Boogie Bliksem"
 ];
 
-const AVATARS=["🎵","🎸","🎤","🪩","🎧","🥁","🎹","🎷","🕺","💿","🎺","🎼"];
+
+const PLAYER_AVATARS={
+ "Disco Donkey":"🫏",
+ "Boogie Beast":"🪩",
+ "DJ Blikkant":"🎧",
+ "Rocking Oom":"🎸",
+ "Turbo Tannie":"🏎️",
+ "Vinyl Vark":"🐗",
+ "Jive Bok":"🐐",
+ "Disco Draak":"🐉",
+ "Mister Mixtape":"📼",
+ "Boogie Bliksem":"⚡"
+};
+
+function playerAvatar(name){
+ return PLAYER_AVATARS[name]||"🎵";
+}
+
 
 const TEAM_NAMES=[
  "Disco Legends","Boogie Bandits","The Rock Stars","Vinyl Villains",
@@ -806,8 +790,7 @@ fill("joinName",PRESET_NAMES);
 fill("hostName",PRESET_NAMES);
 fill("teamA",TEAM_NAMES);
 fill("teamB",TEAM_NAMES);
-fill("hostAvatar",AVATARS);
-fill("joinAvatar",AVATARS);
+
 
 $("teamB").value="Boogie Bandits";
 
@@ -1054,7 +1037,7 @@ async function hostGame(){
    answer_index:-1,
    answer_question:-1,
    answer_submitted_at:null,
-   avatar:$("hostAvatar").value,
+   avatar:playerAvatar($("hostName").value),
    team_name:team
   }).select().single();
 
@@ -1123,7 +1106,7 @@ async function joinGame(){
    answer_index:-1,
    answer_question:-1,
    answer_submitted_at:null,
-   avatar:$("joinAvatar").value,
+avatar:playerAvatar(name),
    team_name:team
   }).select().single();
 
@@ -1226,7 +1209,7 @@ function render(){
 
  $("lobbyPlayers").innerHTML=players.map(p=>
   `<div class="player">
-   <span>${esc(p.avatar||"🎵")} ${esc(p.player_name)}</span>
+   <span>${esc(playerAvatar(p.player_name))} ${esc(p.player_name)}</span>
    <b>${esc(p.team_name||"")}</b>
   </div>`
  ).join("");
@@ -1893,7 +1876,7 @@ function renderResults(){
   const correct=answered&&p.answer_index===q.a;
 
   return `<div class="player">
-   <span>${esc(p.avatar||"🎵")} ${esc(p.player_name)}
+   <span>${esc(playerAvatar(p.player_name))} ${esc(p.player_name)}
    <br><span class="small">${
     answered?esc(q.o[p.answer_index])+(correct?" ✓":" ✗"):"No answer"
    }</span></span>
@@ -2086,7 +2069,7 @@ function renderScoreboard(){
    lastDisplayedScores[p.id]=score;
 
    return `<div class="player ${mine?"me":""} ${answered?"answered":"waiting"}">
-    <span>${i+1}. ${esc(p.avatar||"🎵")} ${esc(p.player_name)}
+    <span>${i+1}. ${esc(playerAvatar(p.player_name))} ${esc(p.player_name)}
     <span class="small">${esc(p.team_name||"")} · ${answered?"ANSWERED":"THINKING"}</span></span>
     <b class="score-value ${scoreIncreased?"score-up":""}">${score} pts${scoreIncreased?" ⚡":""}</b>
    </div>`;
@@ -2149,7 +2132,7 @@ function renderFinal(){
   return p
    ?`<div class="${pos===1?"first":pos===0?"second":"third"}">
      <div>${["🥈","🥇","🥉"][pos]}</div>
-     <b>${esc(p.avatar||"🎵")} ${esc(p.player_name)}</b>
+     <b>${esc(playerAvatar(p.player_name))} ${esc(p.player_name)}</b>
      <br>${p.score||0} pts
     </div>`:"";
  }).join("");
@@ -2157,7 +2140,7 @@ function renderFinal(){
  $("finalScores").innerHTML=sorted.map((p,i)=>`
   <div class="finalPlayer">
    <b>${["🥇","🥈","🥉"][i]||((i+1)+".")}
-   ${esc(p.avatar||"🎵")} ${esc(p.player_name)}</b>
+   ${esc(playerAvatar(p.player_name))} ${esc(p.player_name)}</b>
    <span>${p.score||0} points<br>
    <small>${average(p)===null
     ?"No answers":(average(p)/1000).toFixed(3)+" sec average"}
