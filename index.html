@@ -598,170 +598,135 @@ const show=id=>$(id).classList.remove("hidden");
 const hide=id=>$(id).classList.add("hidden");
 const say=m=>$("message").textContent=m;
 
-/* BAKGAT VIBES - 80s BACKGROUND RADIO
-   Fixed volume, one radio session per game, random tracks,
-   and a one-way fade before Question 1.
-*/
 
-const RADIO_VOLUME=0.10;
+/* BAKGAT VIBES - 80s BACKGROUND RADIO */
 
-let radioEnabled=false;
-let radioStarted=false;
-let radioFading=false;
-let radioSessionStarted=false;
-let radioFinished=false;
-let radioFadeTimer=null;
-let lastRadioTrack="";
+const RADIO_VOLUME = 0.10;
 
-const backgroundMusic=$("backgroundMusic");
-backgroundMusic.volume=RADIO_VOLUME;
+let radioEnabled = false;
+let radioStarted = false;
+let radioFading = false;
+let radioSessionStarted = false;
+let radioFinished = false;
+let radioFadeTimer = null;
+let lastRadioTrack = "";
+
+const backgroundMusic = $("backgroundMusic");
+backgroundMusic.volume = RADIO_VOLUME;
 
 function getRadioTracks(){
- const files=window.__BAKGAT_VIDEOS;
- if(!Array.isArray(files))return [];
- return files.filter(q=>q&&q.video);
+ const files = window.__BAKGAT_VIDEOS;
+ if(!Array.isArray(files)) return [];
+ return files.filter(q => q && q.video);
 }
 
 function enableBackgroundMusic(){
- const tracks=getRadioTracks();
+ const tracks = getRadioTracks();
 
  if(!tracks.length){
   say("No 80s music videos are available for the radio.");
   return;
  }
 
- if(radioEnabled)return;
+ if(radioEnabled) return;
 
- radioEnabled=true;
+ radioEnabled = true;
+ radioSessionStarted = true;
+ radioFinished = false;
 
- const button=$("radioButton");
- button.textContent="✓ 80s RADIO ENABLED";
- button.disabled=true;
+ const button = $("radioButton");
+ button.textContent = "✓ 80s RADIO PLAYING";
+ button.disabled = true;
 
- say("80s Radio enabled! Music will start when the host starts the battle.");
+ say("80s RADIO IS NOW PLAYING! 🎵");
 
- // Muted playback attempt unlocks audio on this device.
- backgroundMusic.pause();
- backgroundMusic.src="media/80s%20video/"+encodeURIComponent(tracks[0].video);
- backgroundMusic.muted=true;
-
- const permission=backgroundMusic.play();
-
- if(permission&&permission.then){
-  permission.then(()=>{
-   backgroundMusic.pause();
-   backgroundMusic.currentTime=0;
-   backgroundMusic.muted=false;
-   backgroundMusic.volume=RADIO_VOLUME;
-  }).catch(()=>{
-   backgroundMusic.muted=false;
-   backgroundMusic.volume=RADIO_VOLUME;
-  });
- }
+ // Start real music immediately after the button is pressed.
+ playNextRadioTrack();
 }
 
 function playNextRadioTrack(){
- if(!radioEnabled||radioFinished||!game)return;
+ if(!radioEnabled || radioFinished || radioFading) return;
 
- if(game.status!=="playing"||
-    game.phase!=="ready"||
-    game.current_question!==0||
-    game.is_paused)return;
+ const tracks = getRadioTracks();
+ if(!tracks.length) return;
 
- const tracks=getRadioTracks();
- if(!tracks.length)return;
+ let choices = tracks.filter(q => q.video !== lastRadioTrack);
+ if(!choices.length) choices = tracks;
 
- let choices=tracks.filter(q=>q.video!==lastRadioTrack);
- if(!choices.length)choices=tracks;
+ const selected =
+  choices[Math.floor(Math.random() * choices.length)];
 
- const selected=choices[Math.floor(Math.random()*choices.length)];
- lastRadioTrack=selected.video;
+ lastRadioTrack = selected.video;
 
  backgroundMusic.pause();
- backgroundMusic.onended=null;
- backgroundMusic.src="media/80s%20video/"+encodeURIComponent(selected.video);
- backgroundMusic.currentTime=0;
- backgroundMusic.muted=false;
- backgroundMusic.volume=RADIO_VOLUME;
+ backgroundMusic.onended = null;
+ backgroundMusic.src =
+  "media/80s%20video/" + encodeURIComponent(selected.video);
 
- radioStarted=true;
+ backgroundMusic.currentTime = 0;
+ backgroundMusic.muted = false;
+ backgroundMusic.volume = RADIO_VOLUME;
 
- backgroundMusic.onended=()=>{
-  radioStarted=false;
+ radioStarted = true;
 
-  if(!radioFading&&!radioFinished){
-   playNextRadioTrack();
-  }
+ backgroundMusic.onended = ()=>{
+  radioStarted = false;
+  playNextRadioTrack();
  };
 
  backgroundMusic.play().catch(error=>{
-  console.log("Background radio playback blocked:",error);
+  console.log("Radio playback error:", error);
 
-  radioStarted=false;
-  radioSessionStarted=false;
-  radioEnabled=false;
+  radioStarted = false;
+  radioSessionStarted = false;
+  radioEnabled = false;
 
-  const button=$("radioButton");
-  if(button){
-   button.disabled=false;
-   button.textContent="📻 ENABLE 80s RADIO";
-  }
+  const button = $("radioButton");
+  button.disabled = false;
+  button.textContent = "📻 ENABLE 80s RADIO";
 
-  say("Radio playback was blocked. Please press ENABLE 80s RADIO again.");
+  say("Radio could not play. Please press ENABLE 80s RADIO again.");
  });
 }
 
 function startBackgroundMusic(){
- if(!radioEnabled||
-    radioSessionStarted||
-    radioFinished||
-    !game)return;
-
- if(game.status!=="playing"||
-    game.phase!=="ready"||
-    game.current_question!==0||
-    game.is_paused)return;
-
- radioSessionStarted=true;
- radioFading=false;
-
- playNextRadioTrack();
+ // Music already starts when ENABLE 80s RADIO is pressed.
 }
 
 function fadeBackgroundMusic(){
- if(!radioStarted||radioFading||radioFinished)return;
+ if(!radioStarted || radioFading || radioFinished) return;
 
- radioFading=true;
+ radioFading = true;
 
  if(radioFadeTimer){
   clearInterval(radioFadeTimer);
-  radioFadeTimer=null;
+  radioFadeTimer = null;
  }
 
- const startingVolume=backgroundMusic.volume;
- const steps=25;
- let step=0;
+ const startingVolume = backgroundMusic.volume;
+ const steps = 25;
+ let step = 0;
 
- radioFadeTimer=setInterval(()=>{
+ radioFadeTimer = setInterval(()=>{
   step++;
 
-  backgroundMusic.volume=Math.max(
+  backgroundMusic.volume = Math.max(
    0,
-   startingVolume*(1-step/steps)
+   startingVolume * (1 - step / steps)
   );
 
-  if(step>=steps){
+  if(step >= steps){
    clearInterval(radioFadeTimer);
-   radioFadeTimer=null;
+   radioFadeTimer = null;
 
    backgroundMusic.pause();
-   backgroundMusic.currentTime=0;
-   backgroundMusic.onended=null;
-   backgroundMusic.volume=RADIO_VOLUME;
+   backgroundMusic.currentTime = 0;
+   backgroundMusic.onended = null;
+   backgroundMusic.volume = RADIO_VOLUME;
 
-   radioStarted=false;
-   radioFading=false;
-   radioFinished=true;
+   radioStarted = false;
+   radioFading = false;
+   radioFinished = true;
   }
  },100);
 }
@@ -769,47 +734,33 @@ function fadeBackgroundMusic(){
 function stopBackgroundMusic(){
  if(radioFadeTimer){
   clearInterval(radioFadeTimer);
-  radioFadeTimer=null;
+  radioFadeTimer = null;
  }
 
  backgroundMusic.pause();
- backgroundMusic.onended=null;
- backgroundMusic.currentTime=0;
- backgroundMusic.volume=RADIO_VOLUME;
+ backgroundMusic.onended = null;
+ backgroundMusic.currentTime = 0;
+ backgroundMusic.volume = RADIO_VOLUME;
 
- radioStarted=false;
- radioFading=false;
- radioFinished=true;
+ radioStarted = false;
+ radioFading = false;
+ radioFinished = true;
 }
 
-function resetRadioForGame(){
- if(radioFadeTimer){
-  clearInterval(radioFadeTimer);
-  radioFadeTimer=null;
- }
 
- backgroundMusic.pause();
- backgroundMusic.onended=null;
- backgroundMusic.currentTime=0;
- backgroundMusic.volume=RADIO_VOLUME;
-
- radioStarted=false;
- radioFading=false;
- radioFinished=false;
- radioSessionStarted=false;
- lastRadioTrack="";
-}
-
- function fill(sel,arr){
+function fill(sel,arr){
  arr.forEach(v=>$(sel).add(new Option(v,v)));
 }
+
 fill("joinName",PRESET_NAMES);
 fill("hostName",PRESET_NAMES);
 fill("teamA",TEAM_NAMES);
 fill("teamB",TEAM_NAMES);
 fill("hostAvatar",AVATARS);
 fill("joinAvatar",AVATARS);
+
 $("teamB").value="Boogie Bandits";
+
 
 /* HOST SCREEN AND PIN */
 function openHostScreen(){
@@ -1042,7 +993,7 @@ async function hostGame(){
 
   game=created;
   isHost=true;
-  resetRadioForGame();
+ 
 
   const team=mode==="teams"?teamForChoice($("hostTeam").value):null;
 
@@ -1089,7 +1040,6 @@ async function joinGame(){
   if(f.error)throw Error(f.error.message);
 
   game=f.data;
-  resetRadioForGame();
 
   $("joinTeamChoice").classList.toggle(
    "hidden",
@@ -1408,7 +1358,6 @@ async function startGame(){
   return;
  }
 
- resetRadioForGame();
  questionRendered="";
  lastPhase="";
  fastForward=false;
