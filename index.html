@@ -399,7 +399,7 @@ body.in-game #liveScoreboardPanel .score-value{
 
   <button id="radioButton" class="hero-radio"
    onclick="enableBackgroundMusic()">
-   📻 ENABLE 80s RADIO
+   📻 TURN ON RADIO
   </button>
 
   <p class="hero-note">GET READY TO ROCK!</p>
@@ -1975,7 +1975,7 @@ async function togglePause(){
   // Store the exact remaining time, including fractions of a second.
   patch={
    is_paused:true,
-   paused_remaining_seconds:remaining()
+  paused_remaining_seconds:Math.ceil(remaining())
   };
 
  }else{
@@ -2047,7 +2047,7 @@ radioFinished = false;
 const radioButton = $("radioButton");
 if(radioButton){
  radioButton.disabled = false;
- radioButton.textContent = "📻 ENABLE 80s RADIO";
+ radioButton.textContent = "📻 TURN ON RADIO";
 }
  document.body.classList.remove("in-game");
  $("gameHeaderTitle").textContent="🎵 BAKGAT VIBES 🎵";
