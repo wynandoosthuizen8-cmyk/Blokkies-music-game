@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -230,7 +231,7 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 
 <body>
 <div id="celebrationLayer" aria-hidden="true"></div>
-
+<audio id="backgroundMusic" preload="auto"></audio>
 <div class="floating-tape" aria-hidden="true">
  <div class="tape-label">WYNAND'S MIX TAPE 1</div>
  <div class="tape-window">
@@ -334,6 +335,8 @@ footer{padding:20px;color:#9585b9;font-size:12px}
   <div id="lobbyPlayers"></div>
   <p id="playerCount"></p>
   <button id="startButton" onclick="startGame()">START BATTLE!</button>
+  <button id="radioButton" onclick="enableBackgroundMusic()">📻 ENABLE 80s RADIO</button>
+  <p class="small">Enable sound on this device before the battle starts.</p>
   <p id="waitingText" class="small"></p>
  </div>
 </section>
@@ -418,7 +421,6 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <!-- Keep these three files in the same folder as index.html -->
-<!-- 80s QUESTION FILES -->
 <script src="./80s_questions.js?v=3"></script>
 <script>
 window.__BAKGAT_NORMAL = typeof questions80s !== "undefined" ? questions80s : null;
@@ -433,6 +435,7 @@ window.__BAKGAT_PICTURES = typeof questions80sPictures !== "undefined" ? questio
 <script>
 window.__BAKGAT_VIDEOS = typeof questions80sVideos !== "undefined" ? questions80sVideos : null;
 </script>
+
 <script>
 "use strict";
 
@@ -532,6 +535,148 @@ const show=id=>$(id).classList.remove("hidden");
 const hide=id=>$(id).classList.add("hidden");
 const say=m=>$("message").textContent=m;
 
+/* BAKGAT VIBES - 80s BACKGROUND RADIO */
+let radioEnabled=false;
+let radioStarted=false;
+let radioFading=false;
+let radioFadeTimer=null;
+let lastRadioTrack="";
+
+const backgroundMusic=$("backgroundMusic");
+backgroundMusic.volume=0.30;
+
+function enableBackgroundMusic(){
+ const files=window.__BAKGAT_VIDEOS;
+
+ if(!Array.isArray(files)||!files.length){
+  say("No 80s music videos are available for the radio.");
+  return;
+ }
+
+ const tracks=files.filter(q=>q&&q.video);
+
+ if(!tracks.length){
+  say("No usable music tracks found.");
+  return;
+ }
+
+ radioEnabled=true;
+
+ $("radioButton").textContent="✓ 80s RADIO ENABLED";
+ $("radioButton").disabled=true;
+
+ say("80s Radio enabled! Music will start when the host starts the battle.");
+
+ // A muted playback attempt helps unlock audio playback on this device.
+ backgroundMusic.pause();
+ backgroundMusic.src="media/80s%20video/"+encodeURIComponent(tracks[0].video);
+ backgroundMusic.muted=true;
+
+ const permission=backgroundMusic.play();
+
+ if(permission&&permission.then){
+  permission.then(()=>{
+   backgroundMusic.pause();
+   backgroundMusic.currentTime=0;
+   backgroundMusic.muted=false;
+  }).catch(()=>{
+   backgroundMusic.muted=false;
+  });
+ }
+}
+
+function startBackgroundMusic(){
+ if(!radioEnabled||radioStarted||!game)return;
+
+ const files=window.__BAKGAT_VIDEOS;
+
+ if(!Array.isArray(files))return;
+
+ const tracks=files.filter(q=>q&&q.video);
+
+ if(!tracks.length)return;
+
+ let choices=tracks.filter(q=>q.video!==lastRadioTrack);
+
+ if(!choices.length)choices=tracks;
+
+ const selected=choices[
+  Math.floor(Math.random()*choices.length)
+ ];
+
+ lastRadioTrack=selected.video;
+
+ backgroundMusic.pause();
+ backgroundMusic.src="media/80s%20video/"+encodeURIComponent(selected.video);
+ backgroundMusic.currentTime=0;
+ backgroundMusic.muted=false;
+ backgroundMusic.volume=0.30;
+
+ radioStarted=true;
+ radioFading=false;
+
+ backgroundMusic.onended=()=>{
+  radioStarted=false;
+
+  if(game&&game.status==="playing"&&
+     game.phase==="ready"&&game.current_question===0){
+   startBackgroundMusic();
+  }
+ };
+
+ backgroundMusic.play().catch(error=>{
+  console.log("Background radio playback blocked:",error);
+  radioStarted=false;
+  say("Tap ENABLE 80s RADIO to allow music on this device.");
+ });
+}
+
+function fadeBackgroundMusic(){
+ if(!radioStarted||radioFading)return;
+
+ radioFading=true;
+
+ if(radioFadeTimer)clearInterval(radioFadeTimer);
+
+ const startingVolume=backgroundMusic.volume;
+ const steps=25;
+ let step=0;
+
+ radioFadeTimer=setInterval(()=>{
+  step++;
+
+  backgroundMusic.volume=Math.max(
+   0,
+   startingVolume*(1-step/steps)
+  );
+
+  if(step>=steps){
+   clearInterval(radioFadeTimer);
+   radioFadeTimer=null;
+
+   backgroundMusic.pause();
+   backgroundMusic.currentTime=0;
+   backgroundMusic.volume=0.30;
+
+   radioStarted=false;
+  }
+ },100);
+}
+
+function stopBackgroundMusic(){
+ if(radioFadeTimer){
+  clearInterval(radioFadeTimer);
+  radioFadeTimer=null;
+ }
+
+ backgroundMusic.pause();
+ backgroundMusic.currentTime=0;
+ backgroundMusic.volume=0.30;
+
+ radioStarted=false;
+ radioFading=false;
+}
+
 function fill(sel,arr){
  arr.forEach(v=>$(sel).add(new Option(v,v)));
 }
@@ -586,9 +731,7 @@ function shuffle(a){
  return a;
 }
 
-/* QUESTION FILE CHECKING
-   These are classic JavaScript files. Their top-level const declarations
-   can be read by this later classic script. */
+/* QUESTION FILE CHECKING */
 function get80sQuestionFiles(){
  const normal=window.__BAKGAT_NORMAL;
  const pictures=window.__BAKGAT_PICTURES;
@@ -613,6 +756,7 @@ function get80sQuestionFiles(){
 
  return {normal,pictures,videos};
 }
+
 /* QUESTION BANK */
 function questionBank(){
  if(game&&game.music_decade==="80s"){
@@ -961,6 +1105,17 @@ function render(){
  }
 
  if(game.status==="playing"){
+
+  // Start radio on this device during the first ready countdown.
+  if(game.phase==="ready"&&game.current_question===0){
+   startBackgroundMusic();
+  }
+
+  // Stop radio before later video questions.
+  if(game.current_question>0){
+   stopBackgroundMusic();
+  }
+
   hide("lobby");
   show("battle");
   hide("finished");
@@ -1005,6 +1160,7 @@ function render(){
 
  if(game.status==="finished"){
   stopTimer();
+  stopBackgroundMusic();
   hide("lobby");
   hide("battle");
   show("finished");
@@ -1378,6 +1534,14 @@ function updateTimer(){
 
  const left=remaining();
 
+ // Fade the 80s radio out 2.5 seconds before Question 1.
+ if(game.current_question===0&&
+    game.phase==="ready"&&
+    !game.is_paused&&
+    left<=2.5){
+  fadeBackgroundMusic();
+ }
+
  if(game.is_paused){
   $("phaseMessage").textContent="GAME PAUSED";
 
@@ -1661,6 +1825,7 @@ async function endGame(){
 /* RETURN HOME */
 function returnHome(m){
  stopTimer();
+ stopBackgroundMusic();
 
  if(channel){
   db.removeChannel(channel);
@@ -1888,6 +2053,7 @@ function beep(type){
 window.addEventListener("beforeunload",()=>{
  if(channel)db.removeChannel(channel);
  stopTimer();
+ stopBackgroundMusic();
 });
 
 /* QUESTION FILE DIAGNOSTICS */
