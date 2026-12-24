@@ -2013,7 +2013,9 @@ async function endGame(){
 function returnHome(m){
  stopTimer();
  stopBackgroundMusic();
-
+ document.body.classList.remove("in-game");
+ $("gameHeaderTitle").textContent="🎵 BAKGAT VIBES 🎵";
+ 
  if(channel){
   db.removeChannel(channel);
   channel=null;
