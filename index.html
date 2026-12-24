@@ -106,44 +106,152 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  box-shadow:0 0 18px #48f5ff66;
 }
 
-/* WELCOME BANNER */
-.welcome-banner{
- margin:15px 0 22px;padding:24px 12px;border:2px solid #ff39dc;
- border-radius:16px;background:linear-gradient(120deg,#18052e,#391064,#18052e);
- box-shadow:0 0 20px #ff29d988,inset 0 0 20px #48f5ff22;
-}
-.welcome-banner h2{
- color:#ffdb55;font-size:27px;letter-spacing:2px;
- text-shadow:0 0 12px #ff29d9;margin:0 0 10px;
-}
-.welcome-banner p{color:#48f5ff;letter-spacing:2px;margin:8px 0}
-.welcome-banner .tagline{font-size:12px;color:#fff}
 
-/* FLOATING RETRO MIX TAPE */
-.floating-tape{
- position:fixed;z-index:20;right:18px;bottom:18px;
- width:145px;height:92px;border-radius:12px;border:3px solid #48f5ff;
- background:linear-gradient(145deg,#242438,#080812);
- box-shadow:0 0 12px #48f5ff,0 0 25px #ff29d9;
- transform:rotate(-8deg);animation:tapeFloat 5s ease-in-out infinite;
+/* BAKGAT VIBES - RETRO CASSETTE MAIN SCREEN */
+
+.home-hero{
+ position:relative;
+ overflow:hidden;
+ padding:30px 12px 24px;
+ margin:10px 0 25px;
+ border:2px solid #ff29d9;
+ border-radius:22px;
+ background:
+  radial-gradient(ellipse at 50% 0%,#ff29d955,transparent 55%),
+  linear-gradient(180deg,#100326,#210747 65%,#09051c);
+ box-shadow:0 0 25px #ff29d988;
+}
+
+.home-hero:before{
+ content:"";
+ position:absolute;
+ inset:0;
  pointer-events:none;
+ background:repeating-linear-gradient(
+  180deg,transparent 0px,transparent 20px,
+  #ff29d911 21px,#ff29d911 23px
+ );
 }
-.tape-label{
- position:absolute;left:9px;right:9px;top:8px;height:52px;
- border-radius:5px;background:linear-gradient(100deg,#ff29d9,#7b36ff,#48f5ff);
- color:#fff;font-size:10px;font-weight:bold;letter-spacing:1px;
- display:flex;align-items:center;justify-content:center;text-shadow:0 0 5px #000;
+
+.retro-cassette{
+ position:relative;
+ max-width:850px;
+ margin:12px auto 24px;
+ padding:24px 15px;
+ border:5px solid #8b55ff;
+ border-radius:24px;
+ background:linear-gradient(145deg,#292044,#080817 65%,#25103e);
+ box-shadow:0 0 18px #a855f7,0 0 35px #ff29d988,
+ inset 0 0 18px #48f5ff44;
+ transform:rotate(-1deg);
 }
-.tape-window{
- position:absolute;left:18px;right:18px;bottom:8px;height:17px;
- border:2px solid #aaa;border-radius:5px;
- display:flex;justify-content:space-around;align-items:center;
+
+.cassette-label{
+ padding:18px 8px;
+ border-radius:10px;
+ background:linear-gradient(100deg,#ff29d9,#ff9b32,#48f5ff);
+ color:#160527;
 }
-.tape-reel{width:10px;height:10px;border-radius:50%;background:#ffdb55;border:2px solid #fff}
-@keyframes tapeFloat{
- 0%,100%{transform:translateY(0) rotate(-8deg)}
- 50%{transform:translateY(-18px) rotate(5deg)}
+
+.cassette-label h1{
+ margin:0;
+ font-size:clamp(30px,7vw,68px);
+ font-weight:1000;
+ font-style:italic;
+ letter-spacing:2px;
+ text-shadow:3px 3px #ff29d9,0 0 15px white;
 }
+
+.cassette-reels{
+ display:flex;
+ align-items:center;
+ justify-content:space-around;
+ gap:12px;
+ margin:18px auto;
+ max-width:560px;
+ padding:12px;
+ border:4px solid #8c55ff;
+ border-radius:20px;
+ background:#080513;
+}
+
+.cassette-reel{
+ width:clamp(45px,9vw,85px);
+ aspect-ratio:1;
+ border:7px solid #ff29d9;
+ border-radius:50%;
+ background:repeating-conic-gradient(
+  #48f5ff 0deg 15deg,#241044 15deg 30deg
+ );
+ box-shadow:0 0 15px #ff29d9;
+}
+
+.cassette-window{
+ flex:1;
+ height:48px;
+ border:3px solid #48f5ff;
+ border-radius:8px;
+ background:linear-gradient(90deg,#16052c,#7b36ff,#16052c);
+}
+
+.cassette-tagline{
+ color:#ffdb35;
+ font-size:clamp(18px,4vw,34px);
+ font-weight:1000;
+ font-style:italic;
+ text-shadow:0 0 12px #ff29d9;
+ margin:12px 0 4px;
+}
+
+.hero-start{
+ display:block;
+ width:min(90%,650px);
+ margin:20px auto 12px;
+ padding:17px 12px;
+ border:3px solid #ff29d9;
+ border-radius:18px;
+ background:linear-gradient(100deg,#6900a8,#d000c8,#6900a8);
+ color:#fff;
+ font-size:clamp(23px,5vw,40px);
+ font-weight:1000;
+ box-shadow:0 0 18px #ff29d9, inset 0 0 15px #fff3;
+}
+
+.hero-radio{
+ display:block;
+ width:min(65%,390px);
+ margin:12px auto 5px;
+ padding:10px 8px;
+ border:2px solid #48f5ff;
+ border-radius:13px;
+ background:#07152d;
+ color:#48f5ff;
+ font-size:clamp(13px,2.5vw,19px);
+ font-weight:bold;
+ box-shadow:0 0 12px #48f5ff88;
+}
+
+.hero-note{
+ color:#ff70df;
+ font-size:13px;
+ font-weight:bold;
+}
+
+.home-options{
+ position:relative;
+}
+
+.hero-start:active,.hero-radio:active{
+ transform:scale(.97);
+}
+
+@media(max-width:600px){
+ .home-hero{padding:18px 7px}
+ .retro-cassette{padding:15px 9px}
+ .cassette-tagline{font-size:19px}
+ .hero-radio{width:75%}
+}
+
 
 /* HOST SCREEN */
 .host-shortcut{
@@ -218,11 +326,7 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  #readyTimer{font-size:70px}
  .podium{gap:4px}
  .podium div{font-size:12px;padding:10px 3px}
- .welcome-banner h2{font-size:21px}
- .floating-tape{width:112px;height:72px;right:8px;bottom:8px}
- .tape-label{height:40px;font-size:8px}
- .tape-window{height:13px;bottom:5px}
- .tape-reel{width:7px;height:7px}
+
  .question-picture{max-height:260px}
  .host-controls button{padding:7px 9px;font-size:9px}
 }
@@ -232,13 +336,7 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 <body>
 <div id="celebrationLayer" aria-hidden="true"></div>
 <audio id="backgroundMusic" preload="auto"></audio>
-<div class="floating-tape" aria-hidden="true">
- <div class="tape-label">WYNAND'S MIX TAPE 1</div>
- <div class="tape-window">
-  <div class="tape-reel"></div>
-  <div class="tape-reel"></div>
- </div>
-</div>
+
 
 <header>
  <h1>🎵 BAKGAT VIBES 🎵</h1>
@@ -247,41 +345,87 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 
 <main>
 
+
 <section id="home">
- <div class="welcome-banner">
-  <h2>★ WELCOME, NEON LEGENDS! ★</h2>
-  <p>LET'S TURN UP THE 80s!</p>
-  <p class="tagline">GOOD MUSIC • BIG VIBES • EPIC BATTLES</p>
- </div>
 
- <div class="panel">
-  <h2>JOIN THE MUSIC BATTLE</h2>
-  <p class="small">Ready to prove your music knowledge?</p>
-  <input id="joinCode" placeholder="6-character game code" maxlength="6">
-  <select id="joinName"></select>
-  <label>PICK YOUR AVATAR</label>
-  <select id="joinAvatar"></select>
-  <div id="joinTeamChoice" class="hidden">
-   <label>Choose your team</label>
-   <select id="joinTeam">
-    <option value="A">Team A</option>
-    <option value="B">Team B</option>
-   </select>
+ <div class="home-hero">
+
+  <div class="retro-cassette">
+
+   <div class="cassette-label">
+    <h1>BAKGAT VIBES</h1>
+   </div>
+
+   <div class="cassette-reels">
+    <div class="cassette-reel"></div>
+    <div class="cassette-window"></div>
+    <div class="cassette-reel"></div>
+   </div>
+
+   <div class="cassette-tagline">
+    LET THE MUSIC PLAY!
+   </div>
+
   </div>
-  <button id="joinButton" onclick="joinGame()">🎵 JOIN THE BATTLE!</button>
+
+  <button class="hero-start"
+   onclick="document.getElementById('homeOptions').classList.remove('hidden');this.style.display='none';">
+   ▶ START BATTLE
+  </button>
+
+  <button id="radioButton" class="hero-radio"
+   onclick="enableBackgroundMusic()">
+   📻 ENABLE 80s RADIO
+  </button>
+
+  <p class="hero-note">
+   Turn on the 80s soundtrack before entering the game.
+  </p>
+
  </div>
 
- <div class="panel">
-  <h2>NEON LEGENDS IN THE HOUSE</h2>
-  <p class="small">Pick your stage name and get ready to rock!</p>
+ <div id="homeOptions" class="home-options hidden">
+
+  <div class="panel">
+   <h2>JOIN THE MUSIC BATTLE</h2>
+   <p class="small">Ready to prove your music knowledge?</p>
+
+   <input id="joinCode" placeholder="6-character game code" maxlength="6">
+   <select id="joinName"></select>
+
+   <label>PICK YOUR AVATAR</label>
+   <select id="joinAvatar"></select>
+
+   <div id="joinTeamChoice" class="hidden">
+    <label>Choose your team</label>
+    <select id="joinTeam">
+     <option value="A">Team A</option>
+     <option value="B">Team B</option>
+    </select>
+   </div>
+
+   <button id="joinButton" onclick="joinGame()">
+    🎵 JOIN THE BATTLE!
+   </button>
+  </div>
+
+  <div class="panel">
+   <h2>NEON LEGENDS IN THE HOUSE</h2>
+   <p class="small">Pick your stage name and get ready to rock!</p>
+  </div>
+
+  <div class="panel">
+   <h2>ARE YOU THE HOST?</h2>
+   <p class="small">The host controls the music battle and game settings.</p>
+   <button class="host-shortcut" onclick="openHostScreen()">
+    🔐 HOST CONTROL ROOM
+   </button>
+  </div>
+
  </div>
 
- <div class="panel">
-  <h2>ARE YOU THE HOST?</h2>
-  <p class="small">The host controls the music battle and game settings.</p>
-  <button class="host-shortcut" onclick="openHostScreen()">🔐 HOST CONTROL ROOM</button>
- </div>
 </section>
+
 
 <section id="hostScreen" class="hidden">
  <div class="panel">
@@ -335,8 +479,7 @@ footer{padding:20px;color:#9585b9;font-size:12px}
   <div id="lobbyPlayers"></div>
   <p id="playerCount"></p>
   <button id="startButton" onclick="startGame()">START BATTLE!</button>
-  <button id="radioButton" onclick="enableBackgroundMusic()">📻 ENABLE 80s RADIO</button>
-  <p class="small">Enable sound on this device before the battle starts.</p>
+
   <p id="waitingText" class="small"></p>
  </div>
 </section>
@@ -543,7 +686,7 @@ let radioFadeTimer=null;
 let lastRadioTrack="";
 
 const backgroundMusic=$("backgroundMusic");
-backgroundMusic.volume=0.30;
+backgroundMusic.volume=0.15;
 
 function enableBackgroundMusic(){
  const files=window.__BAKGAT_VIDEOS;
@@ -610,7 +753,7 @@ function startBackgroundMusic(){
  backgroundMusic.src="media/80s%20video/"+encodeURIComponent(selected.video);
  backgroundMusic.currentTime=0;
  backgroundMusic.muted=false;
- backgroundMusic.volume=0.30;
+backgroundMusic.volume=0.15;
 
  radioStarted=true;
  radioFading=false;
@@ -964,9 +1107,14 @@ async function joinGame(){
   const f=await db.from("games").select("*").eq("game_code",code).single();
   if(f.error)throw Error(f.error.message);
 
-  game=f.data;
+game=f.data;
 
-  if(game.status!=="lobby")throw Error("This game has already started.");
+$("joinTeamChoice").classList.toggle(
+ "hidden",
+ game.game_mode!=="teams"
+);
+
+if(game.status!=="lobby")throw Error("This game has already started.");
 
   const ex=await db.from("players").select("*").eq("game_id",game.id);
   if(ex.error)throw Error(ex.error.message);
