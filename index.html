@@ -599,9 +599,11 @@ const hide=id=>$(id).classList.add("hidden");
 const say=m=>$("message").textContent=m;
 
 
-/* BAKGAT VIBES - 80s BACKGROUND RADIO */
+
+/* BAKGAT VIBES - SINGLE TRACK RADIO */
 
 const RADIO_VOLUME = 0.10;
+const RADIO_TRACK = "./Disco_Snails_Radio.mp3";
 
 let radioEnabled = false;
 let radioStarted = false;
@@ -609,24 +611,11 @@ let radioFading = false;
 let radioSessionStarted = false;
 let radioFinished = false;
 let radioFadeTimer = null;
-let lastRadioTrack = "";
 
 const backgroundMusic = $("backgroundMusic");
 backgroundMusic.volume = RADIO_VOLUME;
 
-function getRadioTracks(){
- const files = window.__BAKGAT_VIDEOS;
- if(!Array.isArray(files)) return [];
- return files.filter(q => q && q.video);
-}
-
 function enableBackgroundMusic(){
- const tracks = getRadioTracks();
-
- if(!tracks.length){
-  say("No 80s music videos are available for the radio.");
-  return;
- }
 
  if(radioEnabled) return;
 
@@ -635,53 +624,27 @@ function enableBackgroundMusic(){
  radioFinished = false;
 
  const button = $("radioButton");
- button.textContent = "✓ 80s RADIO PLAYING";
+ button.textContent = "✓ DISCO SNAILS RADIO PLAYING";
  button.disabled = true;
 
- say("80s RADIO IS NOW PLAYING! 🎵");
-
- // Start real music immediately after the button is pressed.
- playNextRadioTrack();
-}
-
-function playNextRadioTrack(){
- if(!radioEnabled || radioFinished || radioFading) return;
-
- const tracks = getRadioTracks();
- if(!tracks.length) return;
-
- let choices = tracks.filter(q => q.video !== lastRadioTrack);
- if(!choices.length) choices = tracks;
-
- const selected =
-  choices[Math.floor(Math.random() * choices.length)];
-
- lastRadioTrack = selected.video;
-
  backgroundMusic.pause();
- backgroundMusic.onended = null;
- backgroundMusic.src =
-  "media/80s%20video/" + encodeURIComponent(selected.video);
-
+ backgroundMusic.src = RADIO_TRACK;
  backgroundMusic.currentTime = 0;
- backgroundMusic.muted = false;
  backgroundMusic.volume = RADIO_VOLUME;
+ backgroundMusic.muted = false;
+ backgroundMusic.loop = false;
+
+ say("DISCO SNAILS RADIO IS PLAYING! 🎵");
 
  radioStarted = true;
 
- backgroundMusic.onended = ()=>{
-  radioStarted = false;
-  playNextRadioTrack();
- };
-
  backgroundMusic.play().catch(error=>{
-  console.log("Radio playback error:", error);
+  console.log("Radio playback error:",error);
 
   radioStarted = false;
   radioSessionStarted = false;
   radioEnabled = false;
 
-  const button = $("radioButton");
   button.disabled = false;
   button.textContent = "📻 ENABLE 80s RADIO";
 
@@ -690,10 +653,11 @@ function playNextRadioTrack(){
 }
 
 function startBackgroundMusic(){
- // Music already starts when ENABLE 80s RADIO is pressed.
+ // Radio starts when ENABLE 80s RADIO is pressed.
 }
 
 function fadeBackgroundMusic(){
+
  if(!radioStarted || radioFading || radioFinished) return;
 
  radioFading = true;
@@ -712,7 +676,7 @@ function fadeBackgroundMusic(){
 
   backgroundMusic.volume = Math.max(
    0,
-   startingVolume * (1 - step / steps)
+   startingVolume * (1-step/steps)
   );
 
   if(step >= steps){
@@ -721,7 +685,6 @@ function fadeBackgroundMusic(){
 
    backgroundMusic.pause();
    backgroundMusic.currentTime = 0;
-   backgroundMusic.onended = null;
    backgroundMusic.volume = RADIO_VOLUME;
 
    radioStarted = false;
@@ -732,13 +695,13 @@ function fadeBackgroundMusic(){
 }
 
 function stopBackgroundMusic(){
+
  if(radioFadeTimer){
   clearInterval(radioFadeTimer);
   radioFadeTimer = null;
  }
 
  backgroundMusic.pause();
- backgroundMusic.onended = null;
  backgroundMusic.currentTime = 0;
  backgroundMusic.volume = RADIO_VOLUME;
 
@@ -747,7 +710,7 @@ function stopBackgroundMusic(){
  radioFinished = true;
 }
 
-
+ 
 function fill(sel,arr){
  arr.forEach(v=>$(sel).add(new Option(v,v)));
 }
