@@ -273,49 +273,92 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  .question-picture{max-height:260px}
  .host-controls button{padding:7px 9px;font-size:9px}
 }
-/* COMPACT JOINED PLAYER SCREEN */
+/* =================================
+   COMPACT JOINED PLAYER SCREEN
+================================= */
+
+/* 1. PLAYER NAME - SMALLER */
 body.in-game header{
- padding:8px 8px;
+  padding:5px 6px;
+  margin:0;
 }
 
 body.in-game header h1#gameHeaderTitle{
- font-size:clamp(18px,4vw,24px);
- letter-spacing:2px;
- color:#48f5ff;
- text-shadow:0 0 8px #48f5ff,0 0 16px #ff29d9;
+  font-size:clamp(14px,3vw,18px);
+  letter-spacing:1px;
+  color:#48f5ff;
+  text-shadow:0 0 6px #48f5ff,0 0 12px #ff29d9;
+  margin:3px 0;
 }
 
+/* 2. THE ULTIMATE MUSIC BATTLE - MUCH SMALLER */
+body.in-game header p{
+  font-size:9px;
+  margin:2px 0;
+  letter-spacing:1px;
+}
+
+/* REDUCE SCREEN MARGINS */
 body.in-game main{
- padding:8px;
+  padding:5px;
 }
 
 body.in-game .panel{
- margin:8px 0;
+  margin:5px 0;
 }
 
-#liveScoreboardPanel{
- padding:9px 12px;
- margin:8px 0;
+/* 3. COUNTDOWN TIMERS - SMALLER */
+body.in-game #readyTimer{
+  font-size:45px;
 }
 
-#liveScoreboardPanel h2{
- font-size:15px;
- margin:3px 0 7px;
+body.in-game #timer{
+  font-size:32px;
 }
 
-#liveScoreboardPanel .player{
- padding:6px 8px;
- margin:4px 0;
- gap:6px;
- font-size:12px;
+body.in-game #nextCounter{
+  font-size:11px;
 }
 
-#liveScoreboardPanel .player .small{
- font-size:10px;
+/* 4. QUESTION HEADING - SMALLER */
+body.in-game #question{
+  font-size:17px;
+  line-height:1.25;
+  margin:6px 0;
 }
 
-#liveScoreboardPanel .score-value{
- font-size:12px;
+/* 5. VIDEO - SLIGHTLY SHORTER */
+body.in-game .question-video{
+  max-height:250px;
+  max-width:540px;
+  width:100%;
+  margin:6px auto;
+}
+
+/* 6. LIVE SCOREBOARD - SMALLER */
+body.in-game #liveScoreboardPanel{
+  padding:5px 8px;
+  margin:4px 0;
+}
+
+body.in-game #liveScoreboardPanel h2{
+  font-size:11px;
+  margin:1px 0 3px;
+}
+
+body.in-game #liveScoreboardPanel .player{
+  padding:3px 5px;
+  margin:2px 0;
+  gap:4px;
+  font-size:10px;
+}
+
+body.in-game #liveScoreboardPanel .player .small{
+  font-size:8px;
+}
+
+body.in-game #liveScoreboardPanel .score-value{
+  font-size:10px;
 }
 </style>
 </head>
