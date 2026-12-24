@@ -273,6 +273,50 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  .question-picture{max-height:260px}
  .host-controls button{padding:7px 9px;font-size:9px}
 }
+/* COMPACT JOINED PLAYER SCREEN */
+body.in-game header{
+ padding:8px 8px;
+}
+
+body.in-game header h1#gameHeaderTitle{
+ font-size:clamp(18px,4vw,24px);
+ letter-spacing:2px;
+ color:#48f5ff;
+ text-shadow:0 0 8px #48f5ff,0 0 16px #ff29d9;
+}
+
+body.in-game main{
+ padding:8px;
+}
+
+body.in-game .panel{
+ margin:8px 0;
+}
+
+#liveScoreboardPanel{
+ padding:9px 12px;
+ margin:8px 0;
+}
+
+#liveScoreboardPanel h2{
+ font-size:15px;
+ margin:3px 0 7px;
+}
+
+#liveScoreboardPanel .player{
+ padding:6px 8px;
+ margin:4px 0;
+ gap:6px;
+ font-size:12px;
+}
+
+#liveScoreboardPanel .player .small{
+ font-size:10px;
+}
+
+#liveScoreboardPanel .score-value{
+ font-size:12px;
+}
 </style>
 </head>
 
@@ -280,8 +324,8 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 <div id="celebrationLayer" aria-hidden="true"></div>
 <audio id="backgroundMusic" preload="auto"></audio>
 
-<header>
- <h1>🎵 BAKGAT VIBES 🎵</h1>
+<header id="gameHeader">
+ <h1 id="gameHeaderTitle">🎵 BAKGAT VIBES 🎵</h1>
  <p>THE ULTIMATE MUSIC BATTLE</p>
 </header>
 
@@ -435,11 +479,11 @@ footer{padding:20px;color:#9585b9;font-size:12px}
   <div id="roundResults"></div>
  </div>
 
- <div class="panel">
+ <div class="panel" id="liveScoreboardPanel">
   <h2>🏆 LIVE SCOREBOARD</h2>
   <div id="teamScores"></div>
   <div id="scoreboard"></div>
- </div>
+</div>
 
  <div id="hostControls" class="panel host-controls hidden">
   <div class="host-booth">
@@ -1119,6 +1163,11 @@ function updateHostDashboard(){
 /* MAIN GAME DISPLAY */
 function render(){
  if(!game)return;
+
+ document.body.classList.add("in-game");
+
+ $("gameHeaderTitle").textContent =
+  myPlayer ? myPlayer.player_name : "🎵 BAKGAT VIBES 🎵";
 
  if(game.status==="ended"){
   returnHome("The host ended this game.");
