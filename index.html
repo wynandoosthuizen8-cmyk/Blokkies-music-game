@@ -374,8 +374,39 @@ body.in-game #liveScoreboardPanel .score-value{
 
 <main>
 
+<section id="welcomeScreen">
+ <div class="home-hero">
 
-<section id="home">
+  <div class="retro-cassette">
+   <div class="cassette-label">
+    <h1>BAKGAT VIBES</h1>
+   </div>
+
+   <div class="cassette-reels">
+    <div class="cassette-reel"></div>
+    <div class="cassette-window"></div>
+    <div class="cassette-reel"></div>
+   </div>
+
+   <div class="cassette-tagline">
+    GOOD MUSIC · BIG VIBES!
+   </div>
+  </div>
+
+  <button class="hero-start" onclick="startWelcomeScreen()">
+   🚀 START
+  </button>
+
+  <button id="radioButton" class="hero-radio"
+   onclick="enableBackgroundMusic()">
+   📻 ENABLE 80s RADIO
+  </button>
+
+  <p class="hero-note">GET READY TO ROCK!</p>
+
+ </div>
+</section>
+<section id="home" class="hidden">
 
  <div id="homeOptions" class="home-options">
 
@@ -694,9 +725,12 @@ function enableBackgroundMusic(){
  radioSessionStarted = true;
  radioFinished = false;
 
- const button = $("radioButton");
+const button = $("radioButton");
+
+if(button){
  button.textContent = "✓ DISCO SNAILS RADIO PLAYING";
  button.disabled = true;
+}
 
  backgroundMusic.pause();
  backgroundMusic.src = RADIO_TRACK;
@@ -716,8 +750,10 @@ function enableBackgroundMusic(){
   radioSessionStarted = false;
   radioEnabled = false;
 
-  button.disabled = false;
-  button.textContent = "📻 ENABLE 80s RADIO";
+if(button){
+ button.disabled = false;
+ button.textContent = "📻 ENABLE 80s RADIO";
+}
 
   say("Radio could not play. Please press ENABLE 80s RADIO again.");
  });
@@ -794,7 +830,12 @@ fill("teamB",TEAM_NAMES);
 
 $("teamB").value="Boogie Bandits";
 
-
+/* WELCOME SCREEN */
+function startWelcomeScreen(){
+ hide("welcomeScreen");
+ show("home");
+ say("");
+}
 /* HOST SCREEN AND PIN */
 function openHostScreen(){
  const entered=prompt("HOST CONTROL ROOM\nEnter your 4-digit PIN:");
@@ -1994,8 +2035,20 @@ async function endGame(){
 
 /* RETURN HOME */
 function returnHome(m){
- stopTimer();
- stopBackgroundMusic();
+stopTimer();
+stopBackgroundMusic();
+
+radioEnabled = false;
+radioStarted = false;
+radioFading = false;
+radioSessionStarted = false;
+radioFinished = false;
+
+const radioButton = $("radioButton");
+if(radioButton){
+ radioButton.disabled = false;
+ radioButton.textContent = "📻 ENABLE 80s RADIO";
+}
  document.body.classList.remove("in-game");
  $("gameHeaderTitle").textContent="🎵 BAKGAT VIBES 🎵";
  
@@ -2015,12 +2068,13 @@ function returnHome(m){
  fastForward=false;
 
  hide("lobby");
- hide("battle");
- hide("finished");
- hide("hostScreen");
- show("home");
+hide("battle");
+hide("finished");
+hide("hostScreen");
+hide("home");
+show("welcomeScreen");
 
- say(m);
+say(m);
 }
 
 function stopTimer(){
