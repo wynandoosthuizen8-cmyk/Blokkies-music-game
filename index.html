@@ -695,23 +695,13 @@ function fadeBackgroundMusic(){}
 function stopBackgroundMusic(){
  backgroundMusic.pause();
  backgroundMusic.currentTime=0;
- radioStarted=false;
-}
-
-function stopBackgroundMusic(){
- if(radioFadeTimer){
-  clearInterval(radioFadeTimer);
-  radioFadeTimer=null;
- }
-
- backgroundMusic.pause();
- backgroundMusic.currentTime=0;
  backgroundMusic.volume=RADIO_VOLUME;
-
  radioStarted=false;
- radioFading=false;
- radioFinished=true;
 }
+
+
+
+
 
 function fill(sel,arr){
  arr.forEach(v=>$(sel).add(new Option(v,v)));
