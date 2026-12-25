@@ -1712,12 +1712,7 @@ function updateTimer(){
 
  const left=remaining();
 
- if(game.current_question===0&&
-    game.phase==="ready"&&
-    !game.is_paused&&
-    left<=2.5){
-  fadeBackgroundMusic();
- }
+
 
  if(game.is_paused){
   $("phaseMessage").textContent="GAME PAUSED";
