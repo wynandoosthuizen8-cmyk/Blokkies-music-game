@@ -636,8 +636,15 @@ function pauseQuizMusic(){
  if(!quizMusic.paused){
   quizMusic.pause();
  }
+ 
 }
-
+function stopBackgroundMusic(){
+ if(quizMusic){
+  quizMusic.pause();
+  quizMusic.currentTime=0;
+ }
+ 
+}
 function syncQuizMusic(){
  if(!game || game.status!=="playing" || game.is_paused){
   pauseQuizMusic();
