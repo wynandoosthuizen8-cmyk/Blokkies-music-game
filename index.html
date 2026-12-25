@@ -328,8 +328,8 @@ body.in-game #liveScoreboardPanel .score-value{font-size:10px}
    <div class="cassette-tagline">BRANDEWYN · BOUDE!</div>
   </div>
   <button class="hero-start" onclick="startWelcomeScreen()">🚀 START</button>
-  <button id="radioButton" class="hero-radio" onclick="enableBackgroundMusic()">📻 TURN ON RADIO</button>
-  <p class="hero-note">GET READY TO ROCK!</p>
+ 
+ 
  </div>
 </section>
 
@@ -610,24 +610,16 @@ const show=id=>$(id).classList.remove("hidden");
 const hide=id=>$(id).classList.add("hidden");
 const say=m=>$("message").textContent=m;
 
-/* RADIO */
-const RADIO_VOLUME=0.10;
-const RADIO_TRACK="./Disco_Snails_Radio%20(1).mp3";
 
-let radioEnabled=false;
-let radioStarted=false;
-let radioFading=false;
-let radioSessionStarted=false;
-let radioFinished=false;
-let radioFadeTimer=null;
+/* GAME MUSIC */
 
-const backgroundMusic=$("backgroundMusic");
- const quizMusic=$("quizMusic");
+const quizMusic=$("quizMusic");
 const QUIZ_MUSIC_TRACK="./media/audio/paoloargento-quiz-countdown-194417.mp3";
 const QUIZ_MUSIC_VOLUME=0.15;
 
 quizMusic.volume=QUIZ_MUSIC_VOLUME;
-backgroundMusic.volume=RADIO_VOLUME;
+quizMusic.loop=false;
+
 function startQuizMusic(){
  if(!quizMusic.src){
   quizMusic.src=QUIZ_MUSIC_TRACK;
@@ -639,7 +631,6 @@ function startQuizMusic(){
   });
  }
 }
-
 
 function pauseQuizMusic(){
  if(!quizMusic.paused){
@@ -670,103 +661,12 @@ function syncQuizMusic(){
  }else{
   startQuizMusic();
  }
-
-}
-function enableBackgroundMusic(){
- if(radioEnabled)return;
-
- radioEnabled=true;
- radioSessionStarted=true;
- radioFinished=false;
-
- const button=$("radioButton");
-
- if(button){
-  button.textContent="✓ DISCO SNAILS RADIO PLAYING";
-  button.disabled=true;
- }
-
- backgroundMusic.pause();
- backgroundMusic.src=RADIO_TRACK;
- backgroundMusic.currentTime=0;
- backgroundMusic.volume=RADIO_VOLUME;
- backgroundMusic.muted=false;
- backgroundMusic.loop=false;
-
- say("DISCO SNAILS RADIO IS PLAYING! 🎵");
- radioStarted=true;
-
- backgroundMusic.play().catch(error=>{
-  console.log("Radio playback error:",error);
-
-  radioStarted=false;
-  radioSessionStarted=false;
-  radioEnabled=false;
-
-  if(button){
-   button.disabled=false;
-   button.textContent="📻 TURN ON RADIO";
-  }
-
-  say("Radio could not play. Please press TURN ON RADIO again.");
- });
 }
 
 function startBackgroundMusic(){
- // Radio starts when TURN ON RADIO is pressed.
+ startQuizMusic();
 }
 
-function fadeBackgroundMusic(){
- if(!radioStarted||radioFading||radioFinished)return;
-
- radioFading=true;
-
- if(radioFadeTimer){
-  clearInterval(radioFadeTimer);
-  radioFadeTimer=null;
- }
-
- const startingVolume=backgroundMusic.volume;
- const steps=25;
- let step=0;
-
- radioFadeTimer=setInterval(()=>{
-  step++;
-
-  backgroundMusic.volume=Math.max(
-   0,
-   startingVolume*(1-step/steps)
-  );
-
-  if(step>=steps){
-   clearInterval(radioFadeTimer);
-   radioFadeTimer=null;
-
-   backgroundMusic.pause();
-   backgroundMusic.currentTime=0;
-   backgroundMusic.volume=RADIO_VOLUME;
-
-   radioStarted=false;
-   radioFading=false;
-   radioFinished=true;
-  }
- },100);
-}
-
-function stopBackgroundMusic(){
- if(radioFadeTimer){
-  clearInterval(radioFadeTimer);
-  radioFadeTimer=null;
- }
-
- backgroundMusic.pause();
- backgroundMusic.currentTime=0;
- backgroundMusic.volume=RADIO_VOLUME;
-
- radioStarted=false;
- radioFading=false;
- radioFinished=true;
-}
 
 function fill(sel,arr){
  arr.forEach(v=>$(sel).add(new Option(v,v)));
@@ -777,6 +677,7 @@ fill("hostName",PRESET_NAMES);
 fill("teamA",TEAM_NAMES);
 fill("teamB",TEAM_NAMES);
 $("teamB").value="Boogie Bandits";
+
 
 /* WELCOME SCREEN */
 function startWelcomeScreen(){
@@ -2200,11 +2101,7 @@ function returnHome(m){
  radioSessionStarted=false;
  radioFinished=false;
 
- const radioButton=$("radioButton");
- if(radioButton){
-  radioButton.disabled=false;
-  radioButton.textContent="📻 TURN ON RADIO";
- }
+
 
  document.body.classList.remove("in-game");
  $("gameHeaderTitle").textContent="🎵 BAKGAT VIBES 🎵";
