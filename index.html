@@ -306,7 +306,7 @@ body.in-game #liveScoreboardPanel .score-value{font-size:10px}
 <body>
 <div id="celebrationLayer" aria-hidden="true"></div>
 <audio id="backgroundMusic" preload="auto"></audio>
-
+<audio id="quizMusic" preload="auto" loop></audio>
 <header id="gameHeader">
  <h1 id="gameHeaderTitle">🎵 BAKGAT VIBES 🎵</h1>
  <p>THE ULTIMATE MUSIC BATTLE</p>
@@ -622,8 +622,56 @@ let radioFinished=false;
 let radioFadeTimer=null;
 
 const backgroundMusic=$("backgroundMusic");
-backgroundMusic.volume=RADIO_VOLUME;
+ const quizMusic=$("quizMusic");
+const QUIZ_MUSIC_TRACK="./media/audio/paoloargento-quiz-countdown-194417.mp3";
+const QUIZ_MUSIC_VOLUME=0.15;
 
+quizMusic.volume=QUIZ_MUSIC_VOLUME;
+backgroundMusic.volume=RADIO_VOLUME;
+function startQuizMusic(){
+ if(!quizMusic.src){
+  quizMusic.src=QUIZ_MUSIC_TRACK;
+ }
+
+ if(quizMusic.paused){
+  quizMusic.play().catch(error=>{
+   console.log("Quiz music playback error:",error);
+  });
+ }
+}
+
+
+function pauseQuizMusic(){
+ if(!quizMusic.paused){
+  quizMusic.pause();
+ }
+}
+
+function syncQuizMusic(){
+ if(!game || game.status!=="playing" || game.is_paused){
+  pauseQuizMusic();
+  return;
+ }
+
+ const q=currentQuestion();
+
+ const videoQuestion=
+  game.phase==="question" &&
+  q &&
+  (q.questionVideo||q.video);
+
+ const videoAnswer=
+  game.phase==="results" &&
+  q &&
+  q.answerVideo;
+
+ if(videoQuestion||videoAnswer){
+  pauseQuizMusic();
+ }else{
+  startQuizMusic();
+ }
+
+}
 function enableBackgroundMusic(){
  if(radioEnabled)return;
 
@@ -1256,6 +1304,8 @@ function render(){
  }
 
  if(game.status==="playing"){
+  
+    syncQuizMusic();
 
   if(game.phase==="ready"&&game.current_question===0){
    startBackgroundMusic();
