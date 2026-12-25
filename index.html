@@ -1987,40 +1987,60 @@ function renderResults(){
   ?"PAUSED":"NEXT QUESTION: "+Math.ceil(remaining());
 }
 
+
 /* NEXT QUESTION */
 async function nextQuestion(){
- if(!isHost||game.status!=="playing"||
+ if(!isHost||!game||game.status!=="playing"||
     game.phase!=="results"||game.is_paused)return;
 
  const n=game.current_question+1;
+
  let r;
 
  if(n>=20){
-  r=await db.from("games").update({
-   status:"finished",
-   is_paused:false,
-   paused_remaining_seconds:null
-  }).eq("id",game.id);
+  r=await db.from("games")
+   .update({
+    status:"finished",
+    is_paused:false,
+    paused_remaining_seconds:null
+   })
+   .eq("id",game.id)
+   .eq("phase","results")
+   .select()
+   .maybeSingle();
 
  }else{
-  r=await db.from("games").update({
-   current_question:n,
-   phase:"ready",
-   phase_started_at:new Date().toISOString(),
-   question_started_at:null
-  }).eq("id",game.id).eq("phase","results");
+  r=await db.from("games")
+   .update({
+    current_question:n,
+    phase:"ready",
+    phase_started_at:new Date().toISOString(),
+    question_started_at:null
+   })
+   .eq("id",game.id)
+   .eq("phase","results")
+   .select()
+   .maybeSingle();
  }
 
  if(r.error){
-  say(r.error.message);
+  say("NEXT QUESTION ERROR: "+r.error.message);
+  return;
+ }
+
+ if(!r.data){
+  say("NEXT QUESTION ERROR: Supabase updated zero rows. Check game phase.");
+  await refreshGame();
   return;
  }
 
  questionRendered="";
  lastPhase="";
+ lastCountdownTick=-1;
 
  await refreshGame();
 }
+
 
 /* PAUSE AND END */
 async function togglePause(){
