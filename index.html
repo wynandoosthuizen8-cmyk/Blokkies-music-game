@@ -1700,6 +1700,7 @@ function updateFastForwardButton(){
  b.classList.toggle("active",fastForward);
 }
 
+
 /* TIMER */
 function duration(){
  if(isHost&&fastForward){
@@ -1714,11 +1715,31 @@ function duration(){
   return q&&q.answerVideo?30:8;
  }
 
- return game.phase==="ready"
-  ?(game.current_question===0?8:3)
-  :game.phase==="question"?10
+ if(game.phase==="ready"){
+  if(game.current_question===0)return 8;
+
+  const bank=questionBank();
+  const previousIndex=game.question_order
+   ?game.question_order[game.current_question-1]
+   :null;
+
+  const previousQuestion=
+   Array.isArray(bank)&&Number.isInteger(previousIndex)
+    ?bank[previousIndex]
+    :null;
+
+  const previousWasVideo=!!(
+   previousQuestion&&
+   (previousQuestion.questionVideo||previousQuestion.video)
+  );
+
+  return previousWasVideo?8:3;
+ }
+
+ return game.phase==="question"?10
   :game.phase==="reveal_wait"?2:8;
 }
+
 
 function remaining(){
  if(game.is_paused){
