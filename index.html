@@ -44,18 +44,8 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .small{font-size:13px;color:#c5b9e8}
 #message{color:#48f5ff;min-height:24px;overflow-wrap:anywhere}
 #timer{font-size:58px;color:#ff39dc;font-weight:bold}
-#question{
- font-size:28.98px;
- line-height:1.4;
- font-family:"Trebuchet MS","Arial Rounded MT Bold",Arial,sans-serif;
- font-weight:700;
-}
+#question{font-size:24.15px;line-height:1.4}
 #gameCode{font-size:38px;letter-spacing:7px;color:#48f5ff;font-weight:bold}
-#questionNumber,
-#phaseMessage,
-#answerMessage{
- font-size:90%;
-}
 .player,.finalPlayer{
  background:#25164d;padding:12px;border-radius:9px;margin:7px;
  border:1px solid #8d35ff;display:flex;justify-content:space-between;
@@ -84,11 +74,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .teamB{border-color:#ff39d9}
 .avatar{font-size:24px;margin-right:7px}
 body.big main{max-width:1100px}
-body.big #question{
- font-size:45.36px;
- font-family:"Trebuchet MS","Arial Rounded MT Bold",Arial,sans-serif;
- font-weight:700;
-}
+body.big #question{font-size:37.8px}
 body.big #timer{font-size:90px}
 body.big .answer{font-size:23px;padding:20px}
 body.big h1{font-size:48px}
@@ -287,33 +273,93 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  .question-picture{max-height:260px}
  .host-controls button{padding:7px 9px;font-size:9px}
 }
+/* =================================
+   COMPACT JOINED PLAYER SCREEN
+================================= */
 
-/* COMPACT JOINED PLAYER SCREEN */
-body.in-game header{padding:5px 6px;margin:0}
+/* 1. PLAYER NAME - SMALLER */
+body.in-game header{
+  padding:5px 6px;
+  margin:0;
+}
+
 body.in-game header h1#gameHeaderTitle{
   font-size:clamp(14px,3vw,18px);
-  letter-spacing:1px;color:#48f5ff;
-  text-shadow:0 0 6px #48f5ff,0 0 12px #ff29d9;margin:3px 0;
+  letter-spacing:1px;
+  color:#48f5ff;
+  text-shadow:0 0 6px #48f5ff,0 0 12px #ff29d9;
+  margin:3px 0;
 }
+
+/* 2. THE ULTIMATE MUSIC BATTLE - MUCH SMALLER */
 body.in-game header p{
-  font-size:9px;margin:2px 0;letter-spacing:1px;
+  font-size:9px;
+  margin:2px 0;
+  letter-spacing:1px;
 }
-body.in-game main{padding:5px}
-body.in-game .panel{margin:5px 0}
-body.in-game #readyTimer{font-size:45px}
-body.in-game #timer{font-size:32px}
-body.in-game #nextCounter{font-size:11px}
-body.in-game #question{font-size:17px;line-height:1.25;margin:6px 0}
+
+/* REDUCE SCREEN MARGINS */
+body.in-game main{
+  padding:5px;
+}
+
+body.in-game .panel{
+  margin:5px 0;
+}
+
+/* 3. COUNTDOWN TIMERS - SMALLER */
+body.in-game #readyTimer{
+  font-size:45px;
+}
+
+body.in-game #timer{
+  font-size:32px;
+}
+
+body.in-game #nextCounter{
+  font-size:11px;
+}
+
+/* 4. QUESTION HEADING - SMALLER */
+body.in-game #question{
+  font-size:17px;
+  line-height:1.25;
+  margin:6px 0;
+}
+
+/* 5. VIDEO - SLIGHTLY SHORTER */
 body.in-game .question-video{
-  max-height:250px;max-width:540px;width:100%;margin:6px auto;
+  max-height:250px;
+  max-width:540px;
+  width:100%;
+  margin:6px auto;
 }
-body.in-game #liveScoreboardPanel{padding:5px 8px;margin:4px 0}
-body.in-game #liveScoreboardPanel h2{font-size:11px;margin:1px 0 3px}
+
+/* 6. LIVE SCOREBOARD - SMALLER */
+body.in-game #liveScoreboardPanel{
+  padding:5px 8px;
+  margin:4px 0;
+}
+
+body.in-game #liveScoreboardPanel h2{
+  font-size:11px;
+  margin:1px 0 3px;
+}
+
 body.in-game #liveScoreboardPanel .player{
-  padding:3px 5px;margin:2px 0;gap:4px;font-size:10px;
+  padding:3px 5px;
+  margin:2px 0;
+  gap:4px;
+  font-size:10px;
 }
-body.in-game #liveScoreboardPanel .player .small{font-size:8px}
-body.in-game #liveScoreboardPanel .score-value{font-size:10px}
+
+body.in-game #liveScoreboardPanel .player .small{
+  font-size:8px;
+}
+
+body.in-game #liveScoreboardPanel .score-value{
+  font-size:10px;
+}
 </style>
 </head>
 
@@ -330,29 +376,45 @@ body.in-game #liveScoreboardPanel .score-value{font-size:10px}
 
 <section id="welcomeScreen">
  <div class="home-hero">
+
   <div class="retro-cassette">
    <div class="cassette-label">
     <h1>Wynand`s mix</h1>
    </div>
+
    <div class="cassette-reels">
     <div class="cassette-reel"></div>
     <div class="cassette-window"></div>
     <div class="cassette-reel"></div>
    </div>
-   <div class="cassette-tagline">BRANDEWYN · BOUDE!</div>
+
+   <div class="cassette-tagline">
+    BRANDEWYN · BOUDE!
+   </div>
   </div>
-  <button class="hero-start" onclick="startWelcomeScreen()">🚀 START</button>
-  <button id="radioButton" class="hero-radio" onclick="enableBackgroundMusic()">📻 TURN ON RADIO</button>
+
+  <button class="hero-start" onclick="startWelcomeScreen()">
+   🚀 START
+  </button>
+
+  <button id="radioButton" class="hero-radio"
+   onclick="enableBackgroundMusic()">
+   📻 TURN ON RADIO
+  </button>
+
   <p class="hero-note">GET READY TO ROCK!</p>
+
  </div>
 </section>
-
 <section id="home" class="hidden">
+
  <div id="homeOptions" class="home-options">
+
   <div class="panel">
    <h2>🎵 JOIN THE MUSIC BATTLE</h2>
    <input id="joinCode" placeholder="6-character game code" maxlength="6">
    <select id="joinName"></select>
+
    <div id="joinTeamChoice" class="hidden">
     <label>Choose your team</label>
     <select id="joinTeam">
@@ -360,42 +422,53 @@ body.in-game #liveScoreboardPanel .score-value{font-size:10px}
      <option value="B">Team B</option>
     </select>
    </div>
+
    <button id="joinButton" onclick="joinGame()">🎵 JOIN THE BATTLE!</button>
   </div>
+
   <div class="panel">
    <h2>🎛️ HOST A GAME</h2>
    <p class="small">Create your own music battle.</p>
    <button class="host-shortcut" onclick="openHostScreen()">🔐 HOST CONTROL ROOM</button>
   </div>
+
  </div>
 </section>
+
 
 <section id="hostScreen" class="hidden">
  <div class="panel">
   <h2 class="host-heading">🎛️ HOST CONTROL ROOM</h2>
   <p class="small">Set up your next legendary music battle!</p>
+
   <label>Host stage name</label>
   <select id="hostName"></select>
+
   <label>Game mode</label>
   <select id="gameMode">
    <option value="individual">Individual battle</option>
    <option value="teams">Team battle</option>
   </select>
+
   <div id="teamSetup" class="hidden">
    <label>Team A</label><select id="teamA"></select>
    <label>Team B</label><select id="teamB"></select>
   </div>
+
   <label>Music decade</label>
   <select id="decade">
    <option>80s</option><option>70s</option><option>90s</option>
    <option>2000s</option><option value="MIXED">MIXED DECADES</option>
   </select>
+
+
   <div id="hostTeamChoice" class="hidden">
    <label>Your team</label>
    <select id="hostTeam">
     <option value="A">Team A</option><option value="B">Team B</option>
    </select>
   </div>
+
   <button id="hostButton" onclick="hostGame()">🎤 CREATE NEW GAME</button>
   <button class="back-button" onclick="closeHostScreen()">⬅ BACK TO HOME</button>
  </div>
@@ -442,8 +515,6 @@ body.in-game #liveScoreboardPanel .score-value{font-size:10px}
   <h2>🏁 ROUND RESULTS</h2>
   <img id="resultsImage" class="question-picture hidden" alt="80s artist revealed">
   <div id="resultsImageCredit" class="picture-credit hidden"></div>
-  <video id="answerVideo" class="question-video hidden" playsinline preload="metadata"></video>
-  <p id="answerVideoMessage" class="small hidden"></p>
   <h2 id="correctAnswer"></h2>
   <p id="roundWinner"></p>
   <div id="roundResults"></div>
@@ -453,7 +524,7 @@ body.in-game #liveScoreboardPanel .score-value{font-size:10px}
   <h2>🏆 LIVE SCOREBOARD</h2>
   <div id="teamScores"></div>
   <div id="scoreboard"></div>
- </div>
+</div>
 
  <div id="hostControls" class="panel host-controls hidden">
   <div class="host-booth">
@@ -497,14 +568,17 @@ body.in-game #liveScoreboardPanel .score-value{font-size:10px}
 <footer>BAKGAT VIBES · GOOD MUSIC • BIG VIBES • EPIC BATTLES!</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script src="./80s_questions.js?v=3"></script>
 <script>
 window.__BAKGAT_NORMAL = typeof questions80s !== "undefined" ? questions80s : null;
 </script>
+
 <script src="./80s_picture_questions.js?v=3"></script>
 <script>
 window.__BAKGAT_PICTURES = typeof questions80sPictures !== "undefined" ? questions80sPictures : null;
 </script>
+
 <script src="./80s_video_questions.js?v=4"></script>
 <script>
 window.__BAKGAT_VIDEOS = typeof questions80sVideos !== "undefined" ? questions80sVideos : null;
@@ -513,7 +587,7 @@ window.__BAKGAT_VIDEOS = typeof questions80sVideos !== "undefined" ? questions80
 <script>
 "use strict";
 
- /* SUPABASE */
+/* SUPABASE */
 const SUPABASE_URL="https://cqosxadbwyrwouuzdmap.supabase.co";
 const SUPABASE_KEY="sb_publishable_6ig8DBv0FrIOezVdKv-BWw_E_L5DcLo";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -525,6 +599,7 @@ const PRESET_NAMES=[
  "Turbo Tannie","Vinyl Vark","Jive Bok","Disco Draak",
  "Mister Mixtape","Boogie Bliksem"
 ];
+
 
 const PLAYER_AVATARS={
  "Disco Donkey":"🫏",
@@ -542,6 +617,7 @@ const PLAYER_AVATARS={
 function playerAvatar(name){
  return PLAYER_AVATARS[name]||"🎵";
 }
+
 
 const TEAM_NAMES=[
  "Disco Legends","Boogie Bandits","The Rock Stars","Vinyl Villains",
@@ -624,99 +700,124 @@ const show=id=>$(id).classList.remove("hidden");
 const hide=id=>$(id).classList.add("hidden");
 const say=m=>$("message").textContent=m;
 
-/* RADIO */
-const RADIO_VOLUME=0.10;
-const RADIO_TRACK="./media/audio/paoloargento-quiz-countdown-194417.mp3";
 
-let radioEnabled=false;
-let radioStarted=false;
 
-const backgroundMusic=$("backgroundMusic");
-backgroundMusic.volume=RADIO_VOLUME;
-backgroundMusic.loop=true;
+/* BAKGAT VIBES - SINGLE TRACK RADIO */
+
+const RADIO_VOLUME = 0.10;
+const RADIO_TRACK = "./Disco_Snails_Radio%20(1).mp3";
+
+let radioEnabled = false;
+let radioStarted = false;
+let radioFading = false;
+let radioSessionStarted = false;
+let radioFinished = false;
+let radioFadeTimer = null;
+
+const backgroundMusic = $("backgroundMusic");
+backgroundMusic.volume = RADIO_VOLUME;
 
 function enableBackgroundMusic(){
- if(radioEnabled)return;
 
- radioEnabled=true;
+ if(radioEnabled) return;
 
- const button=$("radioButton");
+ radioEnabled = true;
+ radioSessionStarted = true;
+ radioFinished = false;
 
- if(button){
-  button.textContent="✓ QUIZ RADIO ENABLED";
-  button.disabled=true;
- }
+const button = $("radioButton");
 
- backgroundMusic.src=RADIO_TRACK;
- backgroundMusic.currentTime=0;
- backgroundMusic.volume=RADIO_VOLUME;
- backgroundMusic.muted=muted;
+if(button){
+ button.textContent = "✓ DISCO SNAILS RADIO PLAYING";
+ button.disabled = true;
+}
 
- backgroundMusic.play().then(()=>{
-  radioStarted=true;
-  say("QUIZ RADIO IS READY! 🎵");
-  syncBackgroundMusic();
- }).catch(error=>{
+ backgroundMusic.pause();
+ backgroundMusic.src = RADIO_TRACK;
+ backgroundMusic.currentTime = 0;
+ backgroundMusic.volume = RADIO_VOLUME;
+ backgroundMusic.muted = false;
+ backgroundMusic.loop = false;
+
+ say("DISCO SNAILS RADIO IS PLAYING! 🎵");
+
+ radioStarted = true;
+
+ backgroundMusic.play().catch(error=>{
   console.log("Radio playback error:",error);
-  radioEnabled=false;
-  radioStarted=false;
 
-  if(button){
-   button.disabled=false;
-   button.textContent="📻 TURN ON RADIO";
-  }
+  radioStarted = false;
+  radioSessionStarted = false;
+  radioEnabled = false;
+
+if(button){
+ button.disabled = false;
+ button.textContent = "📻 ENABLE 80s RADIO";
+}
+
+  say("Radio could not play. Please press ENABLE 80s RADIO again.");
  });
 }
 
 function startBackgroundMusic(){
- syncBackgroundMusic();
+ // Radio starts when ENABLE 80s RADIO is pressed.
 }
 
-function syncBackgroundMusic(){
- if(!radioEnabled)return;
+function fadeBackgroundMusic(){
 
- if(game && game.status==="playing" && game.is_paused){
-  backgroundMusic.pause();
-  return;
+ if(!radioStarted || radioFading || radioFinished) return;
+
+ radioFading = true;
+
+ if(radioFadeTimer){
+  clearInterval(radioFadeTimer);
+  radioFadeTimer = null;
  }
 
- const q=currentQuestion();
+ const startingVolume = backgroundMusic.volume;
+ const steps = 25;
+ let step = 0;
 
- const videoPlaying=
-  game &&
-  game.status==="playing" &&
-  (
-   (game.phase==="question" && q && (q.questionVideo||q.video)) ||
-   (game.phase==="results" && q && q.answerVideo)
+ radioFadeTimer = setInterval(()=>{
+  step++;
+
+  backgroundMusic.volume = Math.max(
+   0,
+   startingVolume * (1-step/steps)
   );
 
- if(videoPlaying){
-  backgroundMusic.pause();
-  return;
- }
+  if(step >= steps){
+   clearInterval(radioFadeTimer);
+   radioFadeTimer = null;
 
- if(backgroundMusic.paused){
-  backgroundMusic.play().then(()=>{
-   radioStarted=true;
-  }).catch(error=>{
-   console.log("Radio resume error:",error);
-  });
- }
+   backgroundMusic.pause();
+   backgroundMusic.currentTime = 0;
+   backgroundMusic.volume = RADIO_VOLUME;
+
+   radioStarted = false;
+   radioFading = false;
+   radioFinished = true;
+  }
+ },100);
 }
-
-function fadeBackgroundMusic(){}
 
 function stopBackgroundMusic(){
+
+ if(radioFadeTimer){
+  clearInterval(radioFadeTimer);
+  radioFadeTimer = null;
+ }
+
  backgroundMusic.pause();
- backgroundMusic.currentTime=0;
- backgroundMusic.volume=RADIO_VOLUME;
- radioStarted=false;
+ backgroundMusic.currentTime = 0;
+ backgroundMusic.volume = RADIO_VOLUME;
+
+ radioStarted = false;
+ radioFading = false;
+ radioFinished = true;
 }
 
-
-
-
-
+ 
 function fill(sel,arr){
  arr.forEach(v=>$(sel).add(new Option(v,v)));
 }
@@ -725,6 +826,8 @@ fill("joinName",PRESET_NAMES);
 fill("hostName",PRESET_NAMES);
 fill("teamA",TEAM_NAMES);
 fill("teamB",TEAM_NAMES);
+
+
 $("teamB").value="Boogie Bandits";
 
 /* WELCOME SCREEN */
@@ -733,22 +836,18 @@ function startWelcomeScreen(){
  show("home");
  say("");
 }
-
 /* HOST SCREEN AND PIN */
 function openHostScreen(){
  const entered=prompt("HOST CONTROL ROOM\nEnter your 4-digit PIN:");
  if(entered===null)return;
-
  if(entered!==HOST_PIN){
   alert("Incorrect PIN. Access denied!");
   return;
  }
-
  hide("home");
  show("hostScreen");
  say("Welcome to the Host Control Room!");
 }
-
 function closeHostScreen(){
  hide("hostScreen");
  show("home");
@@ -766,13 +865,11 @@ $("gameMode").onchange();
 function randomCode(){
  return Math.random().toString(36).substring(2,8).toUpperCase();
 }
-
 function esc(s){
  return String(s).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
-
 function shuffle(a){
  a=[...a];
  for(let i=a.length-1;i>0;i--){
@@ -820,7 +917,6 @@ function questionBank(){
    ...files.videos
   ];
  }
-
  return QUESTIONS;
 }
 
@@ -830,15 +926,6 @@ function currentQuestion(){
  return game&&game.question_order&&bank
   ?bank[game.question_order[game.current_question]]
   :null;
-}
-
-/* VIDEO FILE URL */
-function videoQuestionUrl(filename){
- return "media/video-questions/"+encodeURIComponent(filename);
-}
-
-function legacyVideoUrl(filename){
- return "media/80s%20video/"+encodeURIComponent(filename);
 }
 
 /* PRELOAD SELECTED PICTURE AND VIDEO QUESTIONS */
@@ -866,34 +953,12 @@ function preloadPictureQuestions(){
    preload.src=q.image;
   }
 
-  // Legacy video-question files remain supported.
-  if(q.video&&!picturePreloadVideos.has("legacy:"+q.video)){
+  if(q.video&&!picturePreloadVideos.has(q.video)){
    const preload=document.createElement("video");
    preload.preload="metadata";
    preload.muted=true;
-   preload.src=legacyVideoUrl(q.video);
-   picturePreloadVideos.set("legacy:"+q.video,preload);
-   preload.load();
-  }
-
-  // Preload the new paired question and answer videos.
-  if(q.questionVideo&&
-     !picturePreloadVideos.has("question:"+q.questionVideo)){
-   const preload=document.createElement("video");
-   preload.preload="metadata";
-   preload.muted=true;
-   preload.src=videoQuestionUrl(q.questionVideo);
-   picturePreloadVideos.set("question:"+q.questionVideo,preload);
-   preload.load();
-  }
-
-  if(q.answerVideo&&
-     !picturePreloadVideos.has("answer:"+q.answerVideo)){
-   const preload=document.createElement("video");
-   preload.preload="metadata";
-   preload.muted=true;
-   preload.src=videoQuestionUrl(q.answerVideo);
-   picturePreloadVideos.set("answer:"+q.answerVideo,preload);
+   preload.src="media/80s%20video/"+encodeURIComponent(q.video);
+   picturePreloadVideos.set(q.video,preload);
    preload.load();
   }
  });
@@ -940,7 +1005,6 @@ function displayPicture(imageId,creditId,q){
   details.appendChild(info);
   credit.appendChild(details);
   credit.classList.remove("hidden");
-
  }else{
   img.removeAttribute("src");
   img.classList.add("hidden");
@@ -949,16 +1013,14 @@ function displayPicture(imageId,creditId,q){
  }
 }
 
- function teamForChoice(choice){
+function teamForChoice(choice){
  return choice==="A"?game.team_a_name:game.team_b_name;
 }
-
 function saveSession(){
  localStorage.setItem("blokkies_game_id",game.id);
  localStorage.setItem("blokkies_player_id",myPlayer.id);
  localStorage.setItem("blokkies_host",isHost?"yes":"no");
 }
-
 function busy(v){
  $("hostButton").disabled=v;
  $("joinButton").disabled=v;
@@ -1005,6 +1067,7 @@ async function hostGame(){
 
   game=created;
   isHost=true;
+ 
 
   const team=mode==="teams"?teamForChoice($("hostTeam").value):null;
 
@@ -1084,7 +1147,7 @@ async function joinGame(){
    answer_index:-1,
    answer_question:-1,
    answer_submitted_at:null,
-   avatar:playerAvatar(name),
+avatar:playerAvatar(name),
    team_name:team
   }).select().single();
 
@@ -1164,59 +1227,14 @@ function updateHostDashboard(){
   :game.music_decade+" MUSIC BATTLE · KEEP THE VIBES ALIVE";
 }
 
-/* VIDEO PLAYBACK HELPERS */
-function playVideoSafely(video,message,fallbackText){
- if(!video||!game)return;
-
- if(game.is_paused){
-  video.pause();
-  return;
- }
-
- const attempt=video.play();
-
- if(attempt&&attempt.catch){
-  attempt.catch(()=>{
-   video.controls=true;
-
-   if(message){
-    message.textContent=fallbackText;
-    message.classList.remove("hidden");
-   }
-  });
- }
-}
-
-function stopGameVideos(clearSources=false){
- const questionVideo=$("questionVideo");
- const answerVideo=$("answerVideo");
-
- [questionVideo,answerVideo].forEach(video=>{
-  if(!video)return;
-
-  video.pause();
-
-  if(clearSources){
-   video.removeAttribute("src");
-   video.load();
-   delete video.dataset.videoFile;
-  }
-
-  video.classList.add("hidden");
- });
-
- $("videoMessage").classList.add("hidden");
- $("answerVideoMessage").classList.add("hidden");
-}
-
 /* MAIN GAME DISPLAY */
 function render(){
  if(!game)return;
 
  document.body.classList.add("in-game");
 
- $("gameHeaderTitle").textContent=
-  myPlayer?myPlayer.player_name:"🎵 BAKGAT VIBES 🎵";
+ $("gameHeaderTitle").textContent =
+  myPlayer ? myPlayer.player_name : "🎵 BAKGAT VIBES 🎵";
 
  if(game.status==="ended"){
   returnHome("The host ended this game.");
@@ -1241,7 +1259,6 @@ function render(){
 
  if(game.status==="lobby"){
   stopTimer();
-  stopGameVideos();
   show("lobby");
   hide("battle");
   hide("finished");
@@ -1254,9 +1271,15 @@ function render(){
 
  if(game.status==="playing"){
 
-if(game.phase==="ready"&&game.current_question===0){
- startBackgroundMusic();
-}
+  // Start the radio once during the first ready countdown.
+  if(game.phase==="ready"&&game.current_question===0){
+   startBackgroundMusic();
+  }
+
+  // The radio must not continue into later questions.
+  if(game.current_question>0){
+   stopBackgroundMusic();
+  }
 
   hide("lobby");
   show("battle");
@@ -1299,9 +1322,8 @@ if(game.phase==="ready"&&game.current_question===0){
    }
   }
 
-renderScoreboard();
-syncBackgroundMusic();
-updateTimer()
+  renderScoreboard();
+  updateTimer();
 
   if(isHost){
    $("pauseButton").textContent=
@@ -1314,7 +1336,6 @@ updateTimer()
  if(game.status==="finished"){
   stopTimer();
   stopBackgroundMusic();
-  stopGameVideos();
   hide("lobby");
   hide("battle");
   show("finished");
@@ -1383,10 +1404,57 @@ async function startGame(){
   ).slice(0,20);
  }
 
- 
- 
+ const order=game.question_order;
+ const now=new Date().toISOString();
+
+ const reset=await db.from("players").update({
+  score:0,
+  answer_index:-1,
+  answer_question:-1,
+  answer_submitted_at:null,
+  total_answer_time_ms:0,
+  total_answer_count:0
+ }).eq("game_id",game.id);
+
+ if(reset.error){
+  say(reset.error.message);
+  return;
+ }
+
+ const r=await db.from("games").update({
+  status:"playing",
+  current_question:0,
+  question_order:order,
+  phase:"ready",
+  phase_started_at:now,
+  question_started_at:null,
+  is_paused:false,
+  paused_remaining_seconds:null
+ }).eq("id",game.id);
+
+ if(r.error){
+  say(r.error.message);
+  return;
+ }
+
+ questionRendered="";
+ lastPhase="";
+ fastForward=false;
+ picturePreloadKey="";
+
+ await refreshGame();
+}
+
+/* READY SCREEN */
 function renderReady(){
- stopGameVideos();
+ const video=$("questionVideo");
+
+ if(video){
+  video.pause();
+  video.classList.add("hidden");
+ }
+
+ $("videoMessage").classList.add("hidden");
 
  questionRendered=
   game.current_question+"-ready-"+game.is_paused;
@@ -1429,95 +1497,57 @@ function renderQuestion(){
  displayPicture("questionImage","imageCredit",q);
 
  const video=$("questionVideo");
- const answerVideo=$("answerVideo");
  const videoMessage=$("videoMessage");
 
- answerVideo.pause();
- answerVideo.classList.add("hidden");
- $("answerVideoMessage").classList.add("hidden");
+ video.pause();
+ video.removeAttribute("src");
+ video.load();
+ video.classList.add("hidden");
+ videoMessage.classList.add("hidden");
 
- const newVideoFile=q.questionVideo||null;
- const legacyVideoFile=!newVideoFile&&q.video?q.video:null;
- const videoFile=newVideoFile||legacyVideoFile;
- const videoSource=newVideoFile
-  ?videoQuestionUrl(newVideoFile)
-  :legacyVideoFile
-   ?legacyVideoUrl(legacyVideoFile)
-   :null;
-
- videoMessage.textContent="▶ Video clip — listen carefully!";
- videoMessage.classList.toggle("hidden",!videoFile);
-
- if(videoFile&&game.phase==="question"){
+ if(q.video&&game.phase==="question"){
   $("questionImage").classList.add("hidden");
   $("imageCredit").classList.add("hidden");
 
-  video.classList.remove("hidden");
+  video.src="media/80s%20video/"+encodeURIComponent(q.video);
   video.controls=false;
+  video.classList.remove("hidden");
+  videoMessage.classList.remove("hidden");
 
-  video.onloadedmetadata=null;
-  video.ontimeupdate=null;
-  video.onerror=null;
+  video.onloadedmetadata=()=>{
+   try{
+    video.currentTime=Number(q.clipStart||0);
+   }catch(e){}
 
-  const sourceKey=(newVideoFile?"paired:":"legacy:")+videoFile;
-  const sourceChanged=video.dataset.videoFile!==sourceKey;
+   if(game&&game.phase==="question"&&!game.is_paused){
+    const playAttempt=video.play();
 
-  if(sourceChanged){
-   video.pause();
-   video.src=videoSource;
-   video.dataset.videoFile=sourceKey;
-   video.load();
-
-   video.onloadedmetadata=()=>{
-    if(!newVideoFile){
-     try{
-      video.currentTime=Number(q.clipStart||0);
-     }catch(e){}
+    if(playAttempt&&playAttempt.catch){
+     playAttempt.catch(()=>{
+      video.controls=true;
+      videoMessage.textContent="Tap the video to play the clip with sound.";
+     });
     }
+   }
+  };
 
-    if(game&&game.phase==="question"&&!game.is_paused){
-     playVideoSafely(
-      video,
-      videoMessage,
-      "Tap the video to play the clip with sound."
-     );
-    }
-   };
+  video.ontimeupdate=()=>{
+   if(q.clipEnd&&video.currentTime>=q.clipEnd){
+    video.pause();
+    video.currentTime=Number(q.clipStart||0);
+   }
+  };
 
-   video.onerror=()=>{
-    videoMessage.textContent=
-     "Video unavailable — check the video filename and media folder.";
-    videoMessage.classList.remove("hidden");
-   };
-
-  }else if(!game.is_paused){
-   playVideoSafely(
-    video,
-    videoMessage,
-    "Tap the video to play the clip with sound."
-   );
-  }
-
-  if(legacyVideoFile){
-   video.ontimeupdate=()=>{
-    if(q.clipEnd&&video.currentTime>=q.clipEnd){
-     video.pause();
-     video.currentTime=Number(q.clipStart||0);
-    }
-   };
-  }
-
-  if(game.is_paused){
-   video.pause();
-  }
+  video.onerror=()=>{
+   videoMessage.textContent="Video unavailable — check the video filename and media folder.";
+   videoMessage.classList.remove("hidden");
+  };
 
  }else{
-  video.pause();
-  video.classList.add("hidden");
-  videoMessage.classList.add("hidden");
   video.onloadedmetadata=null;
   video.ontimeupdate=null;
   video.onerror=null;
+  video.controls=false;
  }
 
  $("answers").innerHTML="";
@@ -1560,7 +1590,7 @@ function renderQuestion(){
  updateTimer();
 }
 
- /* SUBMIT ANSWER */
+/* SUBMIT ANSWER */
 async function submitAnswer(i){
  if(selectedAnswer||!myPlayer||!game||
     game.phase!=="question"||game.is_paused||remaining()<=0)return;
@@ -1654,7 +1684,6 @@ function updateFastForwardButton(){
  b.classList.toggle("active",fastForward);
 }
 
-
 /* TIMER */
 function duration(){
  if(isHost&&fastForward){
@@ -1664,36 +1693,11 @@ function duration(){
    :game.phase==="reveal_wait"?1:2;
  }
 
- if(game.phase==="results"){
-  const q=currentQuestion();
-  return q&&q.answerVideo?30:8;
- }
-
- if(game.phase==="ready"){
-  if(game.current_question===0)return 8;
-
-  const bank=questionBank();
-  const previousIndex=game.question_order
-   ?game.question_order[game.current_question-1]
-   :null;
-
-  const previousQuestion=
-   Array.isArray(bank)&&Number.isInteger(previousIndex)
-    ?bank[previousIndex]
-    :null;
-
-  const previousWasVideo=!!(
-   previousQuestion&&
-   (previousQuestion.questionVideo||previousQuestion.video)
-  );
-
-  return previousWasVideo?8:3;
- }
-
- return game.phase==="question"?10
+ return game.phase==="ready"
+  ?(game.current_question===0?8:3)
+  :game.phase==="question"?10
   :game.phase==="reveal_wait"?2:8;
 }
-
 
 function remaining(){
  if(game.is_paused){
@@ -1715,6 +1719,7 @@ function updateTimer(){
 
  const left=remaining();
 
+ // Fade the 80s radio out 2.5 seconds before Question 1.
  if(game.current_question===0&&
     game.phase==="ready"&&
     !game.is_paused&&
@@ -1880,7 +1885,6 @@ async function showRoundResults(){
  await refreshGame();
 }
 
-/* RESULTS SCREEN WITH FULL ANSWER VIDEO */
 function renderResults(){
  const q=currentQuestion();
  if(!q)return;
@@ -1888,79 +1892,12 @@ function renderResults(){
  questionRendered=
   game.current_question+"-results-"+game.is_paused;
 
- const questionVideo=$("questionVideo");
- const answerVideo=$("answerVideo");
- const answerMessage=$("answerVideoMessage");
-
- questionVideo.pause();
- questionVideo.classList.add("hidden");
+ const video=$("questionVideo");
+ video.pause();
+ video.classList.add("hidden");
  $("videoMessage").classList.add("hidden");
 
- questionVideo.onloadedmetadata=null;
- questionVideo.ontimeupdate=null;
- questionVideo.onerror=null;
-
  displayPicture("resultsImage","resultsImageCredit",q);
-
- /*
-  * New paired answer videos:
-  * The filename is loaded from media/video-questions/.
-  * The dataset check prevents restarting the video when
-  * Supabase refreshes the screen or the host resumes the game.
-  */
- if(q.answerVideo){
-  const sourceKey="answer:"+q.answerVideo;
-  const sourceChanged=answerVideo.dataset.videoFile!==sourceKey;
-
-  answerVideo.classList.remove("hidden");
-  answerMessage.classList.remove("hidden");
-  answerMessage.textContent="▶ Full answer video — enjoy the music!";
-
-  answerVideo.controls=false;
-  answerVideo.onloadedmetadata=null;
-  answerVideo.onerror=null;
-
-  if(sourceChanged){
-   answerVideo.pause();
-   answerVideo.src=videoQuestionUrl(q.answerVideo);
-   answerVideo.dataset.videoFile=sourceKey;
-   answerVideo.load();
-
-   answerVideo.onloadedmetadata=()=>{
-    if(game&&game.phase==="results"&&!game.is_paused){
-     playVideoSafely(
-      answerVideo,
-      answerMessage,
-      "Tap to play the full answer clip."
-     );
-    }
-   };
-
-   answerVideo.onerror=()=>{
-    answerMessage.textContent=
-     "Answer video unavailable — check the filename and media/video-questions folder.";
-    answerMessage.classList.remove("hidden");
-   };
-
-  }else if(!game.is_paused){
-   playVideoSafely(
-    answerVideo,
-    answerMessage,
-    "Tap to play the full answer clip."
-   );
-  }
-
-  if(game.is_paused){
-   answerVideo.pause();
-  }
-
- }else{
-  answerVideo.pause();
-  answerVideo.classList.add("hidden");
-  answerMessage.classList.add("hidden");
-  answerVideo.onloadedmetadata=null;
-  answerVideo.onerror=null;
- }
 
  $("correctAnswer").textContent="CORRECT ANSWER: "+q.o[q.a];
 
@@ -1992,7 +1929,7 @@ function renderResults(){
   ?"PAUSED":"NEXT QUESTION: "+Math.ceil(remaining());
 }
 
-/* NEXT QUESTION */
+ /* NEXT QUESTION */
 async function nextQuestion(){
  if(!isHost||game.status!=="playing"||
     game.phase!=="results"||game.is_paused)return;
@@ -2035,13 +1972,15 @@ async function togglePause(){
 
  if(!game.is_paused){
 
+  // Store the exact remaining time, including fractions of a second.
   patch={
    is_paused:true,
-   paused_remaining_seconds:Math.ceil(remaining())
+  paused_remaining_seconds:Math.ceil(remaining())
   };
 
  }else{
 
+  // Calculate how long the game was paused.
   const rem=Number(game.paused_remaining_seconds||0);
   const oldPhaseStart=new Date(game.phase_started_at).getTime();
 
@@ -2053,6 +1992,7 @@ async function togglePause(){
    Date.now()-pauseStartedAt
   );
 
+  // Resume the phase without losing the time already played.
   const newPhaseStart=new Date(
    Date.now()-(duration()-rem)*1000
   ).toISOString();
@@ -2063,6 +2003,7 @@ async function togglePause(){
    phase_started_at:newPhaseStart
   };
 
+  // Preserve the original answer timing when resuming a question.
   if(game.phase==="question"&&game.question_started_at){
    patch.question_started_at=new Date(
     new Date(game.question_started_at).getTime()+pausedDuration
@@ -2094,23 +2035,23 @@ async function endGame(){
 
 /* RETURN HOME */
 function returnHome(m){
- stopTimer();
- stopBackgroundMusic();
- stopGameVideos(true);
+stopTimer();
+stopBackgroundMusic();
 
-radioEnabled=false;
-radioStarted=false;
-backgroundMusic.muted=false;
+radioEnabled = false;
+radioStarted = false;
+radioFading = false;
+radioSessionStarted = false;
+radioFinished = false;
 
- const radioButton=$("radioButton");
- if(radioButton){
-  radioButton.disabled=false;
-  radioButton.textContent="📻 TURN ON RADIO";
- }
-
+const radioButton = $("radioButton");
+if(radioButton){
+ radioButton.disabled = false;
+ radioButton.textContent = "📻 TURN ON RADIO";
+}
  document.body.classList.remove("in-game");
  $("gameHeaderTitle").textContent="🎵 BAKGAT VIBES 🎵";
-
+ 
  if(channel){
   db.removeChannel(channel);
   channel=null;
@@ -2127,13 +2068,13 @@ backgroundMusic.muted=false;
  fastForward=false;
 
  hide("lobby");
- hide("battle");
- hide("finished");
- hide("hostScreen");
- hide("home");
- show("welcomeScreen");
+hide("battle");
+hide("finished");
+hide("hostScreen");
+hide("home");
+show("welcomeScreen");
 
- say(m);
+say(m);
 }
 
 function stopTimer(){
@@ -2298,7 +2239,6 @@ function toggleBig(){
 
 function toggleMute(){
  muted=!muted;
- backgroundMusic.muted=muted;
  $("muteButton").textContent=muted?"🔇 SOUND OFF":"🔊 SOUND ON";
 }
 
@@ -2340,7 +2280,6 @@ window.addEventListener("beforeunload",()=>{
  if(channel)db.removeChannel(channel);
  stopTimer();
  stopBackgroundMusic();
- stopGameVideos(true);
 });
 
 /* QUESTION FILE DIAGNOSTICS */
