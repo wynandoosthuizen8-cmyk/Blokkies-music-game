@@ -1876,7 +1876,10 @@ async function showRoundResults(){
 function renderResults(){
  const q=currentQuestion();
  if(!q)return;
-
+ 
+ if(timerInterval)clearInterval(timerInterval);
+ timerInterval=setInterval(updateTimer,100);
+ 
  questionRendered=
   game.current_question+"-results-"+game.is_paused;
 
