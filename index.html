@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BAKGAT VIBES</title>
-
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+ 
 <style>
 *{box-sizing:border-box}
 body{
@@ -300,6 +301,31 @@ body.in-game #liveScoreboardPanel .player{
 }
 body.in-game #liveScoreboardPanel .player .small{font-size:8px}
 body.in-game #liveScoreboardPanel .score-value{font-size:10px}
+ /* BAKGAT VIBES — NEON ARCADE QUESTION */
+#question{
+  font-family:'Orbitron', sans-serif;
+  font-weight:900;
+  font-size:30.2px;
+  line-height:1.35;
+  color:#00f7ff;
+  text-shadow:
+    0 0 5px #00f7ff,
+    0 0 12px #00eaff,
+    0 0 22px #ff00de,
+    0 0 35px #ff00de;
+}
+
+/* BIG SCREEN */
+body.big #question{
+  font-size:47.25px;
+}
+
+/* MOBILE GAME SCREEN */
+body.in-game #question{
+  font-size:21.25px;
+  line-height:1.3;
+  margin:6px 0;
+}
 </style>
 </head>
 
