@@ -44,8 +44,18 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .small{font-size:13px;color:#c5b9e8}
 #message{color:#48f5ff;min-height:24px;overflow-wrap:anywhere}
 #timer{font-size:58px;color:#ff39dc;font-weight:bold}
-#question{font-size:24.15px;line-height:1.4}
+#question{
+ font-size:28.98px;
+ line-height:1.4;
+ font-family:"Trebuchet MS","Arial Rounded MT Bold",Arial,sans-serif;
+ font-weight:700;
+}
 #gameCode{font-size:38px;letter-spacing:7px;color:#48f5ff;font-weight:bold}
+#questionNumber,
+#phaseMessage,
+#answerMessage{
+ font-size:90%;
+}
 .player,.finalPlayer{
  background:#25164d;padding:12px;border-radius:9px;margin:7px;
  border:1px solid #8d35ff;display:flex;justify-content:space-between;
@@ -74,7 +84,11 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .teamB{border-color:#ff39d9}
 .avatar{font-size:24px;margin-right:7px}
 body.big main{max-width:1100px}
-body.big #question{font-size:37.8px}
+body.big #question{
+ font-size:45.36px;
+ font-family:"Trebuchet MS","Arial Rounded MT Bold",Arial,sans-serif;
+ font-weight:700;
+}
 body.big #timer{font-size:90px}
 body.big .answer{font-size:23px;padding:20px}
 body.big h1{font-size:48px}
@@ -1369,48 +1383,8 @@ async function startGame(){
   ).slice(0,20);
  }
 
- const order=game.question_order;
- const now=new Date().toISOString();
-
- const reset=await db.from("players").update({
-  score:0,
-  answer_index:-1,
-  answer_question:-1,
-  answer_submitted_at:null,
-  total_answer_time_ms:0,
-  total_answer_count:0
- }).eq("game_id",game.id);
-
- if(reset.error){
-  say(reset.error.message);
-  return;
- }
-
- const r=await db.from("games").update({
-  status:"playing",
-  current_question:0,
-  question_order:order,
-  phase:"ready",
-  phase_started_at:now,
-  question_started_at:null,
-  is_paused:false,
-  paused_remaining_seconds:null
- }).eq("id",game.id);
-
- if(r.error){
-  say(r.error.message);
-  return;
- }
-
- questionRendered="";
- lastPhase="";
- fastForward=false;
- picturePreloadKey="";
-
- await refreshGame();
-}
-
-/* READY SCREEN */
+ 
+ 
 function renderReady(){
  stopGameVideos();
 
