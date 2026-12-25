@@ -612,97 +612,90 @@ const say=m=>$("message").textContent=m;
 
 /* RADIO */
 const RADIO_VOLUME=0.10;
-const RADIO_TRACK="./Disco_Snails_Radio%20(1).mp3";
+const RADIO_TRACK="./media/audio/paoloargento-quiz-countdown-194417.mp3";
 
 let radioEnabled=false;
 let radioStarted=false;
-let radioFading=false;
-let radioSessionStarted=false;
-let radioFinished=false;
-let radioFadeTimer=null;
 
 const backgroundMusic=$("backgroundMusic");
 backgroundMusic.volume=RADIO_VOLUME;
+backgroundMusic.loop=true;
 
 function enableBackgroundMusic(){
  if(radioEnabled)return;
 
  radioEnabled=true;
- radioSessionStarted=true;
- radioFinished=false;
 
  const button=$("radioButton");
 
  if(button){
-  button.textContent="✓ DISCO SNAILS RADIO PLAYING";
+  button.textContent="✓ QUIZ RADIO ENABLED";
   button.disabled=true;
  }
 
- backgroundMusic.pause();
  backgroundMusic.src=RADIO_TRACK;
  backgroundMusic.currentTime=0;
  backgroundMusic.volume=RADIO_VOLUME;
- backgroundMusic.muted=false;
- backgroundMusic.loop=false;
+ backgroundMusic.muted=muted;
 
- say("DISCO SNAILS RADIO IS PLAYING! 🎵");
- radioStarted=true;
-
- backgroundMusic.play().catch(error=>{
+ backgroundMusic.play().then(()=>{
+  radioStarted=true;
+  say("QUIZ RADIO IS READY! 🎵");
+  syncBackgroundMusic();
+ }).catch(error=>{
   console.log("Radio playback error:",error);
-
-  radioStarted=false;
-  radioSessionStarted=false;
   radioEnabled=false;
+  radioStarted=false;
 
   if(button){
    button.disabled=false;
    button.textContent="📻 TURN ON RADIO";
   }
-
-  say("Radio could not play. Please press TURN ON RADIO again.");
  });
 }
 
 function startBackgroundMusic(){
- // Radio starts when TURN ON RADIO is pressed.
+ syncBackgroundMusic();
 }
 
-function fadeBackgroundMusic(){
- if(!radioStarted||radioFading||radioFinished)return;
+function syncBackgroundMusic(){
+ if(!radioEnabled)return;
 
- radioFading=true;
-
- if(radioFadeTimer){
-  clearInterval(radioFadeTimer);
-  radioFadeTimer=null;
+ if(game && game.status==="playing" && game.is_paused){
+  backgroundMusic.pause();
+  return;
  }
 
- const startingVolume=backgroundMusic.volume;
- const steps=25;
- let step=0;
+ const q=currentQuestion();
 
- radioFadeTimer=setInterval(()=>{
-  step++;
-
-  backgroundMusic.volume=Math.max(
-   0,
-   startingVolume*(1-step/steps)
+ const videoPlaying=
+  game &&
+  game.status==="playing" &&
+  (
+   (game.phase==="question" && q && (q.questionVideo||q.video)) ||
+   (game.phase==="results" && q && q.answerVideo)
   );
 
-  if(step>=steps){
-   clearInterval(radioFadeTimer);
-   radioFadeTimer=null;
+ if(videoPlaying){
+  backgroundMusic.pause();
+  return;
+ }
 
-   backgroundMusic.pause();
-   backgroundMusic.currentTime=0;
-   backgroundMusic.volume=RADIO_VOLUME;
+ if(backgroundMusic.paused){
+  backgroundMusic.play().then(()=>{
+   radioStarted=true;
+  }).catch(error=>{
+   console.log("Radio resume error:",error);
+  });
+ }
+}
 
-   radioStarted=false;
-   radioFading=false;
-   radioFinished=true;
-  }
- },100);
+function fadeBackgroundMusic(){}
+
+function stopBackgroundMusic(){
+ backgroundMusic.pause();
+ backgroundMusic.currentTime=0;
+ radioStarted=false;
 }
 
 function stopBackgroundMusic(){
@@ -1257,13 +1250,9 @@ function render(){
 
  if(game.status==="playing"){
 
-  if(game.phase==="ready"&&game.current_question===0){
-   startBackgroundMusic();
-  }
-
-  if(game.current_question>0){
-   stopBackgroundMusic();
-  }
+if(game.phase==="ready"&&game.current_question===0){
+ startBackgroundMusic();
+}
 
   hide("lobby");
   show("battle");
@@ -1306,8 +1295,9 @@ function render(){
    }
   }
 
-  renderScoreboard();
-  updateTimer();
+renderScoreboard();
+syncBackgroundMusic();
+updateTimer()
 
   if(isHost){
    $("pauseButton").textContent=
@@ -2144,11 +2134,9 @@ function returnHome(m){
  stopBackgroundMusic();
  stopGameVideos(true);
 
- radioEnabled=false;
- radioStarted=false;
- radioFading=false;
- radioSessionStarted=false;
- radioFinished=false;
+radioEnabled=false;
+radioStarted=false;
+backgroundMusic.muted=false;
 
  const radioButton=$("radioButton");
  if(radioButton){
@@ -2346,6 +2334,7 @@ function toggleBig(){
 
 function toggleMute(){
  muted=!muted;
+ backgroundMusic.muted=muted;
  $("muteButton").textContent=muted?"🔇 SOUND OFF":"🔊 SOUND ON";
 }
 
