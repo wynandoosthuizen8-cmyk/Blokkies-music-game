@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BAKGAT VIBES</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
- 
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -301,7 +301,8 @@ body.in-game #liveScoreboardPanel .player{
 }
 body.in-game #liveScoreboardPanel .player .small{font-size:8px}
 body.in-game #liveScoreboardPanel .score-value{font-size:10px}
- /* BAKGAT VIBES — NEON ARCADE QUESTION */
+
+/* BAKGAT VIBES — NEON ARCADE QUESTION */
 #question{
   font-family:'Orbitron', sans-serif;
   font-weight:900;
@@ -316,9 +317,7 @@ body.in-game #liveScoreboardPanel .score-value{font-size:10px}
 }
 
 /* BIG SCREEN */
-body.big #question{
-  font-size:47.25px;
-}
+body.big #question{font-size:47.25px}
 
 /* MOBILE GAME SCREEN */
 body.in-game #question{
@@ -354,8 +353,6 @@ body.in-game #question{
    <div class="cassette-tagline">BRANDEWYN · BOUDE!</div>
   </div>
   <button class="hero-start" onclick="startWelcomeScreen()">🚀 START</button>
- 
- 
  </div>
 </section>
 
@@ -364,9 +361,7 @@ body.in-game #question{
   <div class="panel">
    <h2>🎵 JOIN THE MUSIC BATTLE</h2>
    <input id="joinCode" placeholder="6-character game code" maxlength="6">
-<input id="joinName" type="text"
- placeholder="Enter your player name"
- maxlength="25">
+   <input id="joinName" type="text" placeholder="Enter your player name" maxlength="25">
    <div id="joinTeamChoice" class="hidden">
     <label>Choose your team</label>
     <select id="joinTeam">
@@ -388,18 +383,15 @@ body.in-game #question{
  <div class="panel">
   <h2 class="host-heading">🎛️ HOST CONTROL ROOM</h2>
   <p class="small">Set up your next legendary music battle!</p>
-<label>Hosting option</label>
-<select id="hostRole">
- <option value="host_only">HOST ONLY</option>
- <option value="host_play">HOST & PLAY</option>
-</select>
-
-<div id="hostPlayerName" class="hidden">
- <label>Your player name</label>
- <input id="hostName" type="text"
-  placeholder="Enter your player name"
-  maxlength="25">
-</div>
+  <label>Hosting option</label>
+  <select id="hostRole">
+   <option value="host_only">HOST ONLY</option>
+   <option value="host_play">HOST & PLAY</option>
+  </select>
+  <div id="hostPlayerName" class="hidden">
+   <label>Your player name</label>
+   <input id="hostName" type="text" placeholder="Enter your player name" maxlength="25">
+  </div>
   <label>Game mode</label>
   <select id="gameMode">
    <option value="individual">Individual battle</option>
@@ -537,13 +529,12 @@ window.__BAKGAT_VIDEOS = typeof questions80sVideos !== "undefined" ? questions80
 <script>
 "use strict";
 
- /* SUPABASE */
+/* SUPABASE */
 const SUPABASE_URL="https://cqosxadbwyrwouuzdmap.supabase.co";
 const SUPABASE_KEY="sb_publishable_6ig8DBv0FrIOezVdKv-BWw_E_L5DcLo";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const HOST_PIN="8706";
-
 
 const TEAM_NAMES=[
  "Disco Legends","Boogie Bandits","The Rock Stars","Vinyl Villains",
@@ -620,32 +611,27 @@ let lastCountdownTick=-1;
 let lastDisplayedScores={};
 const picturePreloadImages=new Map();
 const picturePreloadVideos=new Map();
+let hostAccessToken=null;
+let playerAccessToken=null;
 
 const $=id=>document.getElementById(id);
 const show=id=>$(id).classList.remove("hidden");
 const hide=id=>$(id).classList.add("hidden");
 const say=m=>$("message").textContent=m;
+
 function updateHostRoleUI(){
  const hostPlays=$("hostRole").value==="host_play";
-
- $("hostPlayerName").classList.toggle(
-  "hidden",
-  !hostPlays
- );
-
+ $("hostPlayerName").classList.toggle("hidden",!hostPlays);
  $("hostTeamChoice").classList.toggle(
-  "hidden",
-  !hostPlays || $("gameMode").value!=="teams"
+  "hidden",!hostPlays||$("gameMode").value!=="teams"
  );
 }
 
 $("hostRole").addEventListener("change",updateHostRoleUI);
 $("gameMode").addEventListener("change",updateHostRoleUI);
-
 updateHostRoleUI();
 
 /* GAME MUSIC */
-
 const quizMusic=$("quizMusic");
 const QUIZ_MUSIC_TRACK="./media/audio/paoloargento-quiz-countdown-194417.mp3";
 const QUIZ_MUSIC_VOLUME=0.15;
@@ -653,13 +639,8 @@ const QUIZ_MUSIC_VOLUME=0.15;
 quizMusic.volume=QUIZ_MUSIC_VOLUME;
 quizMusic.loop=true;
 
-
 function startQuizMusic(){
- if(!quizMusic.src){
-  quizMusic.src=QUIZ_MUSIC_TRACK;
- }
-
- // Respect the mute button
+ if(!quizMusic.src)quizMusic.src=QUIZ_MUSIC_TRACK;
  quizMusic.muted=muted;
 
  if(muted){
@@ -674,59 +655,40 @@ function startQuizMusic(){
  }
 }
 
-
 function pauseQuizMusic(){
- if(!quizMusic.paused){
-  quizMusic.pause();
- }
- 
+ if(!quizMusic.paused)quizMusic.pause();
 }
+
 function stopBackgroundMusic(){
  if(quizMusic){
   quizMusic.pause();
   quizMusic.currentTime=0;
  }
- 
 }
+
 function syncQuizMusic(){
- if(!game || game.status!=="playing" || game.is_paused){
+ if(!game||game.status!=="playing"||game.is_paused){
   pauseQuizMusic();
   return;
  }
 
  const q=currentQuestion();
+ const videoQuestion=game.phase==="question"&&q&&(q.questionVideo||q.video);
+ const videoAnswer=game.phase==="results"&&q&&q.answerVideo;
 
- const videoQuestion=
-  game.phase==="question" &&
-  q &&
-  (q.questionVideo||q.video);
-
- const videoAnswer=
-  game.phase==="results" &&
-  q &&
-  q.answerVideo;
-
- if(videoQuestion||videoAnswer){
-  pauseQuizMusic();
- }else{
-  startQuizMusic();
- }
+ if(videoQuestion||videoAnswer)pauseQuizMusic();
+ else startQuizMusic();
 }
 
-function startBackgroundMusic(){
- startQuizMusic();
-}
-
+function startBackgroundMusic(){startQuizMusic();}
 
 function fill(sel,arr){
  arr.forEach(v=>$(sel).add(new Option(v,v)));
 }
 
-
 fill("teamA",TEAM_NAMES);
 fill("teamB",TEAM_NAMES);
 $("teamB").value="Boogie Bandits";
-
 
 /* WELCOME SCREEN */
 function startWelcomeScreen(){
@@ -757,11 +719,9 @@ function closeHostScreen(){
 }
 
 $("gameMode").onchange=()=>{
- const t=$("gameMode").value==="teams";
-
- $("teamSetup").classList.toggle("hidden",!t);
- $("joinTeamChoice").classList.toggle("hidden",!t);
-
+ const teams=$("gameMode").value==="teams";
+ $("teamSetup").classList.toggle("hidden",!teams);
+ $("joinTeamChoice").classList.toggle("hidden",!teams);
  updateHostRoleUI();
 };
 
@@ -780,7 +740,7 @@ function esc(s){
 function shuffle(a){
  a=[...a];
  for(let i=a.length-1;i>0;i--){
-  let j=Math.floor(Math.random()*(i+1));
+  const j=Math.floor(Math.random()*(i+1));
   [a[i],a[j]]=[a[j],a[i]];
  }
  return a;
@@ -804,9 +764,7 @@ function get80sQuestionFiles(){
  }
 
  console.log("BAKGAT VIBES question banks loaded:",{
-  normal:normal.length,
-  pictures:pictures.length,
-  videos:videos.length
+  normal:normal.length,pictures:pictures.length,videos:videos.length
  });
 
  return {normal,pictures,videos};
@@ -817,20 +775,13 @@ function questionBank(){
  if(game&&game.music_decade==="80s"){
   const files=get80sQuestionFiles();
   if(!files)return null;
-
-  return [
-   ...files.normal,
-   ...files.pictures,
-   ...files.videos
-  ];
+  return [...files.normal,...files.pictures,...files.videos];
  }
-
  return QUESTIONS;
 }
 
 function currentQuestion(){
  const bank=questionBank();
-
  return game&&game.question_order&&bank
   ?bank[game.question_order[game.current_question]]
   :null;
@@ -847,8 +798,7 @@ function legacyVideoUrl(filename){
 
 /* PRELOAD SELECTED PICTURE AND VIDEO QUESTIONS */
 function preloadPictureQuestions(){
- if(!game||game.music_decade!=="80s"||
-    !Array.isArray(game.question_order))return;
+ if(!game||game.music_decade!=="80s"||!Array.isArray(game.question_order))return;
 
  const bank=questionBank();
  if(!Array.isArray(bank))return;
@@ -870,7 +820,6 @@ function preloadPictureQuestions(){
    preload.src=q.image;
   }
 
-  // Legacy video-question files remain supported.
   if(q.video&&!picturePreloadVideos.has("legacy:"+q.video)){
    const preload=document.createElement("video");
    preload.preload="metadata";
@@ -880,9 +829,7 @@ function preloadPictureQuestions(){
    preload.load();
   }
 
-  // Preload the new paired question and answer videos.
-  if(q.questionVideo&&
-     !picturePreloadVideos.has("question:"+q.questionVideo)){
+  if(q.questionVideo&&!picturePreloadVideos.has("question:"+q.questionVideo)){
    const preload=document.createElement("video");
    preload.preload="metadata";
    preload.muted=true;
@@ -891,8 +838,7 @@ function preloadPictureQuestions(){
    preload.load();
   }
 
-  if(q.answerVideo&&
-     !picturePreloadVideos.has("answer:"+q.answerVideo)){
+  if(q.answerVideo&&!picturePreloadVideos.has("answer:"+q.answerVideo)){
    const preload=document.createElement("video");
    preload.preload="metadata";
    preload.muted=true;
@@ -944,7 +890,6 @@ function displayPicture(imageId,creditId,q){
   details.appendChild(info);
   credit.appendChild(details);
   credit.classList.remove("hidden");
-
  }else{
   img.removeAttribute("src");
   img.classList.add("hidden");
@@ -953,19 +898,16 @@ function displayPicture(imageId,creditId,q){
  }
 }
 
- function teamForChoice(choice){
+function teamForChoice(choice){
  return choice==="A"?game.team_a_name:game.team_b_name;
 }
-
-
 
 function busy(v){
  $("hostButton").disabled=v;
  $("joinButton").disabled=v;
 }
 
-
-/* CREATE GAME */
+/* CREATE GAME — SECURE VERSION */
 async function hostGame(){
  say("Creating your game...");
  busy(true);
@@ -975,96 +917,60 @@ async function hostGame(){
   const role=$("hostRole").value;
   const hostPlays=role==="host_play";
 
-  const hostName=hostPlays
-   ?$("hostName").value.trim()
-   :"Game Host";
-
+  const hostName=hostPlays?$("hostName").value.trim():"Game Host";
   const ta=$("teamA").value;
   const tb=$("teamB").value;
+  const decade=$("decade").value;
 
-  if(hostPlays&&!hostName)
-   throw Error("Enter your player name.");
+  if(hostPlays&&!hostName)throw Error("Enter your player name.");
+  if(mode==="teams"&&ta===tb)throw Error("Choose two different team names.");
 
-  if(mode==="teams"&&ta===tb)
-   throw Error("Choose two different team names.");
+  const hostTeam=hostPlays&&mode==="teams"
+   ?($("hostTeam").value==="A"?ta:tb)
+   :null;
 
-  let created=null,err="";
+  const {data,error}=await db.rpc("create_secure_game",{
+   p_host_name:hostName,
+   p_game_mode:mode,
+   p_team_a_name:ta,
+   p_team_b_name:tb,
+   p_music_decade:decade,
+   p_host_plays:hostPlays,
+   p_host_player_name:hostPlays?hostName:null,
+   p_host_team_name:hostTeam
+  });
 
-  for(let i=0;i<5&&!created;i++){
-   const r=await db.from("games").insert({
-    game_code:randomCode(),
-    host_name:hostName,
-    status:"lobby",
-    current_question:0,
-    question_started_at:null,
-    question_order:null,
-    phase:"question",
-    phase_started_at:null,
-    is_paused:false,
-    paused_remaining_seconds:null,
-    game_mode:mode,
-    team_a_name:ta,
-    team_b_name:tb,
-    music_decade:$("decade").value
-   }).select().single();
-
-   if(r.error)err=r.error.message;
-   else created=r.data;
+  if(error)throw error;
+  if(!data||!data.game||!data.host_token){
+   throw Error("Secure game creation returned incomplete data.");
   }
 
-  if(!created)
-   throw Error("Could not create game: "+err);
-
-  game=created;
+  game=data.game;
+  myPlayer=data.player||null;
+  hostAccessToken=data.host_token;
+  playerAccessToken=data.player_token||null;
   isHost=true;
-  myPlayer=null;
-
-  /* HOST JOINS ONLY WHEN HOST & PLAY */
-  if(hostPlays){
-
-   const team=mode==="teams"
-    ?teamForChoice($("hostTeam").value)
-    :null;
-
-   const r=await db.from("players").insert({
-    game_id:game.id,
-    player_name:hostName,
-    score:0,
-    answer_index:-1,
-    answer_question:-1,
-    answer_submitted_at:null,
-    team_name:team
-   }).select().single();
-
-   if(r.error){
-    await db.from("games").delete().eq("id",game.id);
-    throw Error(r.error.message);
-   }
-
-   myPlayer=r.data;
-  }
-
   fastForward=false;
+
   saveSession();
   await enterGame();
 
  }catch(e){
-  say("ERROR: "+e.message);
+  say("ERROR: "+(e.message||e));
  }finally{
   busy(false);
  }
 }
- 
+
 function saveSession(){
- localStorage.setItem("blokkies_game_id",game.id);
- localStorage.setItem(
-  "blokkies_player_id",
-  myPlayer?myPlayer.id:""
- );
+ localStorage.setItem("blokkies_game_id",game?.id||"");
+ localStorage.setItem("blokkies_player_id",myPlayer?.id||"");
  localStorage.setItem("blokkies_host",isHost?"yes":"no");
+ sessionStorage.setItem("blokkies_host_token",hostAccessToken||"");
+ sessionStorage.setItem("blokkies_player_token",playerAccessToken||"");
 }
- 
-/* JOIN GAME */
+
+/* JOIN GAME — SECURE VERSION */
 async function joinGame(){
  say("Looking for your game...");
  busy(true);
@@ -1073,86 +979,77 @@ async function joinGame(){
   const code=$("joinCode").value.trim().toUpperCase();
   const name=$("joinName").value.trim();
 
-  if(code.length!==6)
-   throw Error("Enter the 6-character game code.");
-
-  if(!name)
-   throw Error("Enter your player name.");
+  if(code.length!==6)throw Error("Enter the 6-character game code.");
+  if(!name)throw Error("Enter your player name.");
 
   const f=await db.from("games")
-   .select("*")
+   .select("id,game_code,status,game_mode,team_a_name,team_b_name,music_decade")
    .eq("game_code",code)
    .single();
 
-  if(f.error)throw Error(f.error.message);
+  if(f.error)throw f.error;
 
   game=f.data;
 
-  $("joinTeamChoice").classList.toggle(
-   "hidden",
-   game.game_mode!=="teams"
-  );
+  $("joinTeamChoice").classList.toggle("hidden",game.game_mode!=="teams");
 
-  if(game.status!=="lobby")
-   throw Error("This game has already started.");
-
-  const ex=await db.from("players")
-   .select("*")
-   .eq("game_id",game.id);
-
-  if(ex.error)throw Error(ex.error.message);
-
-  if(ex.data.length>=5)
-   throw Error("This game already has 5 players.");
-
-  if(ex.data.some(p=>
-   p.player_name.trim().toLowerCase()===name.toLowerCase()
-  )){
-   throw Error("That name is already taken.");
-  }
-
-  isHost=false;
-  fastForward=false;
+  if(game.status!=="lobby")throw Error("This game has already started.");
 
   const team=game.game_mode==="teams"
    ?teamForChoice($("joinTeam").value)
    :null;
 
-  const r=await db.from("players").insert({
-   game_id:game.id,
-   player_name:name,
-   score:0,
-   answer_index:-1,
-   answer_question:-1,
-   answer_submitted_at:null,
-   team_name:team
-  }).select().single();
+  const {data,error}=await db.rpc("join_secure_game",{
+   p_game_code:code,
+   p_player_name:name,
+   p_team_name:team,
+   p_avatar:"🎵"
+  });
 
-  if(r.error)throw Error(r.error.message);
+  if(error)throw error;
+  if(!data||!data.game||!data.player||!data.player_token){
+   throw Error("Secure joining returned incomplete data.");
+  }
 
-  myPlayer=r.data;
+  game=data.game;
+  myPlayer=data.player;
+  hostAccessToken=null;
+  playerAccessToken=data.player_token;
+  isHost=false;
+  fastForward=false;
+
   saveSession();
   await enterGame();
 
  }catch(e){
-  say("ERROR: "+e.message);
+  say("ERROR: "+(e.message||e));
  }finally{
   busy(false);
  }
 }
-/* REFRESH GAME AND PLAYERS */
+
+/* REFRESH GAME AND PLAYERS — SAFE VERSION */
 async function refreshGame(){
  if(!game||!game.id)return false;
 
  try{
   const [gameResult,playersResult]=await Promise.all([
    db.from("games")
-    .select("*")
+    .select(`
+     id,game_code,host_name,status,current_question,
+     question_started_at,question_order,phase,phase_started_at,
+     is_paused,paused_remaining_seconds,game_mode,
+     team_a_name,team_b_name,music_decade
+    `)
     .eq("id",game.id)
     .single(),
 
    db.from("players")
-    .select("*")
+    .select(`
+     id,game_id,player_name,score,joined_at,answer_index,
+     answer_question,answer_submitted_at,total_answer_time_ms,
+     total_answer_count,avatar,team_name
+    `)
     .eq("game_id",game.id)
     .order("joined_at",{ascending:true})
   ]);
@@ -1163,9 +1060,7 @@ async function refreshGame(){
   game=gameResult.data;
   players=playersResult.data||[];
 
-  if(myPlayer){
-   myPlayer=players.find(p=>p.id===myPlayer.id)||null;
-  }
+  if(myPlayer)myPlayer=players.find(p=>p.id===myPlayer.id)||null;
 
   return true;
 
@@ -1174,7 +1069,6 @@ async function refreshGame(){
   return false;
  }
 }
-
 
 /* LIVE SUPABASE UPDATES */
 function subscribe(){
@@ -1186,34 +1080,24 @@ function subscribe(){
  }
 
  channel=db.channel("bakgat-game-"+game.id)
-
   .on("postgres_changes",{
-   event:"*",
-   schema:"public",
-   table:"games",
-   filter:"id=eq."+game.id
+   event:"*",schema:"public",table:"games",filter:"id=eq."+game.id
   },async()=>{
    if(await refreshGame())render();
   })
-
   .on("postgres_changes",{
-   event:"*",
-   schema:"public",
-   table:"players",
-   filter:"game_id=eq."+game.id
+   event:"*",schema:"public",table:"players",filter:"game_id=eq."+game.id
   },async()=>{
    if(await refreshGame())render();
   })
-
   .subscribe();
 }
- 
+
 /* ENTER GAME */
 async function enterGame(){
  hide("home");
  hide("hostScreen");
  say("");
-
  await refreshGame();
  subscribe();
  render();
@@ -1224,10 +1108,8 @@ function updateHostDashboard(){
  if(!isHost||!game)return;
 
  const phaseNames={
-  ready:"GET READY",
-  question:"PLAYING",
-  reveal_wait:"CHECKING",
-  results:"RESULTS"
+  ready:"GET READY",question:"PLAYING",
+  reveal_wait:"CHECKING",results:"RESULTS"
  };
 
  const phase=phaseNames[game.phase]||String(game.phase||"LIVE").toUpperCase();
@@ -1243,13 +1125,10 @@ function updateHostDashboard(){
   :game.music_decade+" MUSIC BATTLE · KEEP THE VIBES ALIVE";
 }
 
-
-
-/* VIDEO PLAYBACK HELPERS */
+ /* VIDEO PLAYBACK HELPERS */
 function playVideoSafely(video,message,fallbackText){
  if(!video||!game)return;
 
- // Always apply the current sound setting
  video.muted=muted;
 
  if(game.is_paused){
@@ -1291,6 +1170,61 @@ function stopGameVideos(clearSources=false){
 
  $("videoMessage").classList.add("hidden");
  $("answerVideoMessage").classList.add("hidden");
+}
+
+/* FAST-FORWARD BUTTON DISPLAY */
+function updateFastForwardButton(){
+ const button=$("fastForwardButton");
+ if(!button)return;
+
+ button.textContent=fastForward
+  ?"⚡ FAST-FORWARD: ON"
+  :"⚡ FAST-FORWARD: OFF";
+
+ button.classList.toggle("active",fastForward);
+ button.disabled=!isHost||!game||game.status!=="playing"||game.is_paused;
+}
+
+/* ANSWER TIME — SERVER TIMESTAMP CALCULATION */
+function answerTime(p){
+ if(!p||!game)return null;
+
+ if(p.answer_question!==game.current_question)return null;
+ if(p.answer_index===null||p.answer_index===undefined)return null;
+ if(!p.answer_submitted_at||!game.question_started_at)return null;
+
+ const submitted=Date.parse(p.answer_submitted_at);
+ const started=Date.parse(game.question_started_at);
+
+ if(!Number.isFinite(submitted)||!Number.isFinite(started))return null;
+
+ const elapsed=submitted-started;
+
+ return elapsed>=0?elapsed:null;
+}
+
+/* FASTEST CORRECT ANSWER */
+function roundWinner(){
+ const q=currentQuestion();
+
+ if(!q||!Array.isArray(players))return null;
+
+ const correctPlayers=players
+  .filter(p=>
+   p.answer_question===game.current_question&&
+   Number(p.answer_index)===Number(q.a)
+  )
+  .map(p=>({
+   ...p,
+   answerMilliseconds:answerTime(p)
+  }))
+  .filter(p=>p.answerMilliseconds!==null)
+  .sort((a,b)=>
+   a.answerMilliseconds-b.answerMilliseconds||
+   String(a.joined_at||"").localeCompare(String(b.joined_at||""))
+  );
+
+ return correctPlayers.length?correctPlayers[0]:null;
 }
 
 /* MAIN GAME DISPLAY */
@@ -1337,13 +1271,11 @@ function render(){
  }
 
  if(game.status==="playing"){
-  
-    syncQuizMusic();
+  syncQuizMusic();
 
   if(game.phase==="ready"&&game.current_question===0){
    startBackgroundMusic();
   }
-
 
   hide("lobby");
   show("battle");
@@ -1408,106 +1340,111 @@ function render(){
  }
 }
 
-/* START GAME — EXACTLY 7 NORMAL + 5 PICTURE + 8 VIDEO */
+/* START GAME — SECURE VERSION */
 async function startGame(){
  if(!isHost||!players.length)return;
 
- if(game.music_decade==="80s"){
-  const files=get80sQuestionFiles();
+ try{
+  let order=[];
 
-  if(!files){
-   say("QUESTION FILE ERROR: One or more 80s question files did not load. Check the browser console for details.");
+  if(game.music_decade==="80s"){
+   const files=get80sQuestionFiles();
+
+   if(!files){
+    say("QUESTION FILE ERROR: One or more 80s question files did not load.");
+    return;
+   }
+
+   const normal=files.normal;
+   const pictures=files.pictures;
+   const videos=files.videos;
+
+   if(normal.length<7||pictures.length<5||videos.length<8){
+    say(
+     "NOT ENOUGH QUESTIONS: Normal "+normal.length+
+     ", pictures "+pictures.length+
+     ", videos "+videos.length+
+     ". You need at least 7, 5 and 8."
+    );
+    return;
+   }
+
+   const normalOrder=shuffle(
+    Array.from({length:normal.length},(_,i)=>i)
+   ).slice(0,7);
+
+   const pictureStart=normal.length;
+
+   const pictureOrder=shuffle(
+    Array.from({length:pictures.length},(_,i)=>pictureStart+i)
+   ).slice(0,5);
+
+   const videoStart=normal.length+pictures.length;
+
+   const videoOrder=shuffle(
+    Array.from({length:videos.length},(_,i)=>videoStart+i)
+   ).slice(0,8);
+
+   order=shuffle([
+    ...normalOrder,
+    ...pictureOrder,
+    ...videoOrder
+   ]);
+
+  }else{
+   if(QUESTIONS.length<20){
+    say("Not enough questions available.");
+    return;
+   }
+
+   order=shuffle(
+    Array.from({length:QUESTIONS.length},(_,i)=>i)
+   ).slice(0,20);
+  }
+
+  const bank=questionBank();
+
+  if(!bank){
+   say("Could not load the question bank.");
    return;
   }
 
-  const normal=files.normal;
-  const pictures=files.pictures;
-  const videos=files.videos;
+  const correctIndices=order.map(index=>{
+   const q=bank[index];
+   return Number(q?.a);
+  });
 
-  if(normal.length<7||pictures.length<5||videos.length<8){
-   say(
-    "NOT ENOUGH QUESTIONS: Normal "+normal.length+
-    ", pictures "+pictures.length+
-    ", videos "+videos.length+
-    ". You need at least 7, 5 and 8."
-   );
+  if(
+   order.length!==20||
+   correctIndices.length!==20||
+   correctIndices.some(a=>!Number.isInteger(a)||a<0||a>3)
+  ){
+   say("QUESTION ERROR: Invalid question order or correct answer index.");
    return;
   }
 
-  const normalOrder=shuffle(
-   Array.from({length:normal.length},(_,i)=>i)
-  ).slice(0,7);
+  const {data,error}=await db.rpc("start_secure_game",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken,
+   p_question_order:order,
+   p_correct_indices:correctIndices
+  });
 
-  const pictureStart=normal.length;
+  if(error)throw error;
 
-  const pictureOrder=shuffle(
-   Array.from({length:pictures.length},(_,i)=>pictureStart+i)
-  ).slice(0,5);
+  questionRendered="";
+  lastPhase="";
+  fastForward=false;
+  picturePreloadKey="";
 
-  const videoStart=normal.length+pictures.length;
+  updateFastForwardButton();
 
-  const videoOrder=shuffle(
-   Array.from({length:videos.length},(_,i)=>videoStart+i)
-  ).slice(0,8);
+  await refreshGame();
+  render();
 
-  game.question_order=shuffle([
-   ...normalOrder,
-   ...pictureOrder,
-   ...videoOrder
-  ]);
-
- }else{
-  const bank=QUESTIONS;
-
-  if(bank.length<20){
-   say("Not enough questions available.");
-   return;
-  }
-
-  game.question_order=shuffle(
-   Array.from({length:bank.length},(_,i)=>i)
-  ).slice(0,20);
+ }catch(e){
+  say("START GAME ERROR: "+(e.message||e));
  }
-
- const order=game.question_order;
- const now=new Date().toISOString();
-
- const reset=await db.from("players").update({
-  score:0,
-  answer_index:-1,
-  answer_question:-1,
-  answer_submitted_at:null,
-  total_answer_time_ms:0,
-  total_answer_count:0
- }).eq("game_id",game.id);
-
- if(reset.error){
-  say(reset.error.message);
-  return;
- }
-
- const r=await db.from("games").update({
-  status:"playing",
-  current_question:0,
-  question_order:order,
-  phase:"ready",
-  phase_started_at:now,
-  question_started_at:null,
-  is_paused:false,
-  paused_remaining_seconds:null
- }).eq("id",game.id);
-
- if(r.error){
-  say(r.error.message);
-  return;
- }
-
- questionRendered="";
- lastPhase="";
- fastForward=false;
- picturePreloadKey="";
-
- await refreshGame();
 }
 
 /* READY SCREEN */
@@ -1633,9 +1570,7 @@ function renderQuestion(){
    };
   }
 
-  if(game.is_paused){
-   video.pause();
-  }
+  if(game.is_paused)video.pause();
 
  }else{
   video.pause();
@@ -1686,7 +1621,7 @@ function renderQuestion(){
  updateTimer();
 }
 
- /* SUBMIT ANSWER */
+/* SUBMIT ANSWER — SECURE VERSION */
 async function submitAnswer(i){
  if(selectedAnswer||!myPlayer||!game||
     game.phase!=="question"||game.is_paused||remaining()<=0)return;
@@ -1701,15 +1636,14 @@ async function submitAnswer(i){
  $("answerMessage").textContent="Submitting answer...";
 
  try{
-  const r=await db.from("players").update({
-   answer_index:i,
-   answer_question:game.current_question,
-   answer_submitted_at:new Date().toISOString()
-  }).eq("id",myPlayer.id).select().single();
+  const {data,error}=await db.rpc("submit_secure_answer",{
+   p_game_id:game.id,
+   p_player_id:myPlayer.id,
+   p_player_token:playerAccessToken,
+   p_answer_index:i
+  });
 
-  if(r.error)throw r.error;
-
-  myPlayer=r.data;
+  if(error)throw error;
 
   const isCorrect=i===q.a;
 
@@ -1738,50 +1672,81 @@ async function submitAnswer(i){
  }
 }
 
-/* FAST-FORWARD TEST MODE */
+/* FAST-FORWARD TEST MODE — SECURE VERSION */
 async function toggleFastForward(){
  if(!isHost||!game||game.status!=="playing"||game.is_paused)return;
 
+ const previous=fastForward;
  fastForward=!fastForward;
+ updateFastForwardButton();
 
- const now=new Date().toISOString();
- const patch={phase_started_at:now};
+ try{
+  const {data,error}=await db.rpc("fast_forward_secure_game",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  });
 
- if(game.phase==="question"){
-  patch.question_started_at=now;
- }
+  if(error)throw error;
 
- const r=await db.from("games").update(patch).eq("id",game.id);
-
- if(r.error){
-  fastForward=!fastForward;
-  say("Could not change test mode: "+r.error.message);
-  updateFastForwardButton();
-  return;
- }
-
-  updateFastForwardButton();
+  if(!data)throw Error("Supabase did not update the game.");
 
   say(fastForward
    ?"FAST-FORWARD TEST MODE ON"
    :"NORMAL GAME SPEED RESTORED");
 
- await refreshGame();
+  await refreshGame();
+
+ }catch(e){
+  fastForward=previous;
+  updateFastForwardButton();
+  say("Could not change test mode: "+(e.message||e));
+ }
 }
 
-function updateFastForwardButton(){
- const b=$("fastForwardButton");
- if(!b)return;
+/* BEGIN REVEAL — SECURE VERSION */
+async function beginRevealWait(){
+ if(!isHost||game.phase!=="question"||game.is_paused)return;
 
- b.textContent=fastForward
-  ?"⚡ FAST-FORWARD: ON"
-  :"⚡ FAST-FORWARD: OFF";
+ try{
+  const {data,error}=await db.rpc("begin_secure_reveal",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  });
 
- b.classList.toggle("active",fastForward);
+  if(error)throw error;
+
+  questionRendered="";
+  await refreshGame();
+
+ }catch(e){
+  say("REVEAL ERROR: "+(e.message||e));
+ }
 }
 
+/* SCORE ROUND — SECURE VERSION */
+async function showRoundResults(){
+ if(!isHost||game.phase!=="reveal_wait"||game.is_paused)return;
 
-/* TIMER */
+ try{
+  const {data,error}=await db.rpc("score_secure_round",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  });
+
+  if(error)throw error;
+
+  questionRendered="";
+  await refreshGame();
+
+  const winner=roundWinner();
+  beep(winner?"correct":"wrong");
+
+ }catch(e){
+  say("SCORING ERROR: "+(e.message||e));
+ }
+}
+
+/* TIMER DURATIONS */
 function duration(){
  if(isHost&&fastForward){
   return game.phase==="ready"
@@ -1820,7 +1785,6 @@ function duration(){
   :game.phase==="reveal_wait"?2:8;
 }
 
-
 function remaining(){
  if(game.is_paused){
   return Math.max(0,Number(game.paused_remaining_seconds||0));
@@ -1841,8 +1805,6 @@ function updateTimer(){
 
  const left=remaining();
 
-
-
  if(game.is_paused){
   $("phaseMessage").textContent="GAME PAUSED";
 
@@ -1855,7 +1817,6 @@ function updateTimer(){
 
  if(game.phase==="ready"){
   const count=Math.ceil(left);
-
   $("readyTimer").textContent=count;
 
   const dramatic=count<=3;
@@ -1888,130 +1849,37 @@ function updateTimer(){
  }
 }
 
-/* GAME PHASES */
+/* BEGIN QUESTION — SECURE VERSION */
 async function beginQuestion(){
  if(!isHost||game.phase!=="ready"||game.is_paused)return;
 
- const r=await db.from("players").update({
-  answer_index:-1,
-  answer_question:-1,
-  answer_submitted_at:null
- }).eq("game_id",game.id);
+ try{
+  const {data,error}=await db.rpc("begin_secure_question",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  });
 
- if(r.error){
-  say(r.error.message);
-  return;
+  if(error)throw error;
+
+  if(data){
+   questionRendered="";
+   beep("start");
+   await refreshGame();
+  }
+
+ }catch(e){
+  say("QUESTION START ERROR: "+(e.message||e));
  }
-
- const now=new Date().toISOString();
-
- const u=await db.from("games").update({
-  phase:"question",
-  phase_started_at:now,
-  question_started_at:now
- }).eq("id",game.id).eq("phase","ready").select().maybeSingle();
-
- if(u.error)say(u.error.message);
-
- if(u.data){
-  questionRendered="";
-  beep("start");
-  await refreshGame();
- }
-}
-
-async function beginRevealWait(){
- if(!isHost||game.phase!=="question"||game.is_paused)return;
-
- const u=await db.from("games").update({
-  phase:"reveal_wait",
-  phase_started_at:new Date().toISOString()
- }).eq("id",game.id).eq("phase","question").select().maybeSingle();
-
- if(u.error)say(u.error.message);
-
- if(u.data){
-  questionRendered="";
-  await refreshGame();
- }
-}
-
-function answerTime(p){
- if(!p.answer_submitted_at||!game.question_started_at){
-  return Infinity;
- }
-
- return Math.max(
-  0,
-  new Date(p.answer_submitted_at).getTime()-
-  new Date(game.question_started_at).getTime()
- );
-}
-
-function roundWinner(){
- const q=currentQuestion();
-
- return q?players.filter(p=>
-  p.answer_question===game.current_question&&
-  p.answer_index===q.a&&p.answer_submitted_at
- ).sort((a,b)=>answerTime(a)-answerTime(b))[0]||null:null;
-}
-
-async function showRoundResults(){
- if(!isHost||game.phase!=="reveal_wait"||game.is_paused)return;
-
- const f=await db.from("players").select("*").eq("game_id",game.id);
-
- if(f.error){
-  say(f.error.message);
-  return;
- }
-
- players=f.data;
-
- const w=roundWinner();
-
- const u=await db.from("games").update({
-  phase:"results",
-  phase_started_at:new Date().toISOString()
- }).eq("id",game.id).eq("phase","reveal_wait").select().maybeSingle();
-
- if(u.error){
-  say(u.error.message);
-  return;
- }
-
- if(!u.data)return;
-
- for(const p of players){
-  if(p.answer_question!==game.current_question||
-     p.answer_index<0||!p.answer_submitted_at)continue;
-
-  const ms=answerTime(p);
-
-  const r=await db.from("players").update({
-   score:Number(p.score||0)+(w&&p.id===w.id?10:0),
-   total_answer_time_ms:Number(p.total_answer_time_ms||0)+ms,
-   total_answer_count:Number(p.total_answer_count||0)+1
-  }).eq("id",p.id);
-
-  if(r.error)say(r.error.message);
- }
-
- questionRendered="";
- beep(w?"correct":"wrong");
-
- await refreshGame();
 }
 
 /* RESULTS SCREEN WITH FULL ANSWER VIDEO */
 function renderResults(){
  const q=currentQuestion();
  if(!q)return;
- 
+
  if(timerInterval)clearInterval(timerInterval);
  timerInterval=setInterval(updateTimer,100);
- 
+
  questionRendered=
   game.current_question+"-results-"+game.is_paused;
 
@@ -2029,12 +1897,6 @@ function renderResults(){
 
  displayPicture("resultsImage","resultsImageCredit",q);
 
- /*
-  * New paired answer videos:
-  * The filename is loaded from media/video-questions/.
-  * The dataset check prevents restarting the video when
-  * Supabase refreshes the screen or the host resumes the game.
-  */
  if(q.answerVideo){
   const sourceKey="answer:"+q.answerVideo;
   const sourceChanged=answerVideo.dataset.videoFile!==sourceKey;
@@ -2077,9 +1939,7 @@ function renderResults(){
    );
   }
 
-  if(game.is_paused){
-   answerVideo.pause();
-  }
+  if(game.is_paused)answerVideo.pause();
 
  }else{
   answerVideo.pause();
@@ -2102,9 +1962,12 @@ function renderResults(){
  );
 
  $("roundResults").innerHTML=sorted.map(p=>{
-  const answered=p.answer_question===game.current_question&&p.answer_index>=0;
+  const answered=
+   p.answer_question===game.current_question&&
+   p.answer_index!==null&&p.answer_index!==undefined;
+
   const ms=answered?answerTime(p):null;
-  const correct=answered&&p.answer_index===q.a;
+  const correct=answered&&Number(p.answer_index)===Number(q.a);
 
   return `<div class="player">
    <span>${esc(p.player_name)}
@@ -2119,124 +1982,77 @@ function renderResults(){
   ?"PAUSED":"NEXT QUESTION: "+Math.ceil(remaining());
 }
 
-
-/* NEXT QUESTION */
+/* NEXT QUESTION — SECURE VERSION */
 async function nextQuestion(){
  if(!isHost||!game||game.status!=="playing"||
     game.phase!=="results"||game.is_paused)return;
 
- const n=game.current_question+1;
+ try{
+  const {data,error}=await db.rpc("advance_secure_game",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  });
 
- let r;
+  if(error)throw error;
 
- if(n>=20){
-  r=await db.from("games")
-   .update({
-    status:"finished",
-    is_paused:false,
-    paused_remaining_seconds:null
-   })
-   .eq("id",game.id)
-   .eq("phase","results")
-   .select()
-   .maybeSingle();
+  questionRendered="";
+  lastPhase="";
+  lastCountdownTick=-1;
 
- }else{
-  r=await db.from("games")
-   .update({
-    current_question:n,
-    phase:"ready",
-    phase_started_at:new Date().toISOString(),
-    question_started_at:null
-   })
-   .eq("id",game.id)
-   .eq("phase","results")
-   .select()
-   .maybeSingle();
- }
-
- if(r.error){
-  say("NEXT QUESTION ERROR: "+r.error.message);
-  return;
- }
-
- if(!r.data){
-  say("NEXT QUESTION ERROR: Supabase updated zero rows. Check game phase.");
   await refreshGame();
-  return;
+
+ }catch(e){
+  say("NEXT QUESTION ERROR: "+(e.message||e));
  }
-
- questionRendered="";
- lastPhase="";
- lastCountdownTick=-1;
-
- await refreshGame();
 }
 
-
-/* PAUSE AND END */
+/* PAUSE / RESUME — SECURE VERSION */
 async function togglePause(){
  if(!isHost||!game||game.status!=="playing")return;
 
- let patch;
+ try{
+  let result;
 
- if(!game.is_paused){
-
-  patch={
-   is_paused:true,
-   paused_remaining_seconds:Math.ceil(remaining())
-  };
-
- }else{
-
-  const rem=Number(game.paused_remaining_seconds||0);
-  const oldPhaseStart=new Date(game.phase_started_at).getTime();
-
-  const pauseStartedAt=
-   oldPhaseStart+(duration()-rem)*1000;
-
-  const pausedDuration=Math.max(
-   0,
-   Date.now()-pauseStartedAt
-  );
-
-  const newPhaseStart=new Date(
-   Date.now()-(duration()-rem)*1000
-  ).toISOString();
-
-  patch={
-   is_paused:false,
-   paused_remaining_seconds:null,
-   phase_started_at:newPhaseStart
-  };
-
-  if(game.phase==="question"&&game.question_started_at){
-   patch.question_started_at=new Date(
-    new Date(game.question_started_at).getTime()+pausedDuration
-   ).toISOString();
+  if(!game.is_paused){
+   result=await db.rpc("pause_secure_game",{
+    p_game_id:game.id,
+    p_host_token:hostAccessToken,
+    p_remaining_seconds:remaining(),
+    p_phase_duration_seconds:duration()
+   });
+  }else{
+   result=await db.rpc("resume_secure_game",{
+    p_game_id:game.id,
+    p_host_token:hostAccessToken
+   });
   }
- }
 
- const r=await db.from("games").update(patch).eq("id",game.id);
+  if(result.error)throw result.error;
 
- if(r.error){
-  say("Could not change pause status: "+r.error.message);
- }else{
   await refreshGame();
+
+ }catch(e){
+  say("PAUSE / RESUME ERROR: "+(e.message||e));
  }
 }
 
+/* END GAME — SECURE VERSION */
 async function endGame(){
- if(!isHost||!confirm("End this game for everyone?"))return;
+ if(!isHost||!game||!confirm("End this game for everyone?"))return;
 
- const r=await db.from("games").update({
-  status:"ended",
-  is_paused:false,
-  paused_remaining_seconds:null
- }).eq("id",game.id);
+ try{
+  const {data,error}=await db.rpc("end_secure_game",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  });
 
- if(r.error)say(r.error.message);
- else await refreshGame();
+  if(error)throw error;
+
+  await refreshGame();
+
+ }catch(e){
+  say("END GAME ERROR: "+(e.message||e));
+ }
 }
 
 /* RETURN HOME */
@@ -2245,8 +2061,8 @@ function returnHome(m){
  stopBackgroundMusic();
  stopGameVideos(true);
 
- 
  document.body.classList.remove("in-game");
+ document.body.classList.remove("big");
  $("gameHeaderTitle").textContent="🎵 BAKGAT VIBES 🎵";
 
  if(channel){
@@ -2258,11 +2074,20 @@ function returnHome(m){
  localStorage.removeItem("blokkies_player_id");
  localStorage.removeItem("blokkies_host");
 
+ sessionStorage.removeItem("blokkies_host_token");
+ sessionStorage.removeItem("blokkies_player_token");
+
+ hostAccessToken=null;
+ playerAccessToken=null;
+
  game=null;
  players=[];
  myPlayer=null;
  isHost=false;
  fastForward=false;
+ lastDisplayedScores={};
+ questionRendered="";
+ lastPhase="";
 
  hide("lobby");
  hide("battle");
@@ -2279,7 +2104,7 @@ function stopTimer(){
  timerInterval=null;
 }
 
-/* SCOREBOARD */
+/* TEAM SCORES */
 function teamTotals(){
  const a=players.filter(p=>p.team_name===game.team_a_name)
   .reduce((s,p)=>s+Number(p.score||0),0);
@@ -2290,6 +2115,7 @@ function teamTotals(){
  return {a,b};
 }
 
+/* LIVE SCOREBOARD */
 function renderScoreboard(){
  if(game.game_mode==="teams"){
   const t=teamTotals();
@@ -2309,10 +2135,13 @@ function renderScoreboard(){
  }
 
  $("scoreboard").innerHTML=[...players]
-  .sort((a,b)=>b.score-a.score)
+  .sort((a,b)=>Number(b.score||0)-Number(a.score||0))
   .map((p,i)=>{
    const mine=!!myPlayer&&p.id===myPlayer.id;
-   const answered=p.answer_question===game.current_question&&p.answer_index>=0;
+   const answered=
+    p.answer_question===game.current_question&&
+    p.answer_index!==null&&p.answer_index!==undefined;
+
    const score=Number(p.score||0);
    const previous=lastDisplayedScores[p.id];
    const scoreIncreased=previous!==undefined&&score>previous;
@@ -2384,7 +2213,7 @@ function renderFinal(){
    ?`<div class="${pos===1?"first":pos===0?"second":"third"}">
      <div>${["🥈","🥇","🥉"][pos]}</div>
      <b>${esc(p.player_name)}</b>
-     <br>${p.score||0} pts
+     <br>${Number(p.score||0)} pts
     </div>`:"";
  }).join("");
 
@@ -2392,26 +2221,19 @@ function renderFinal(){
   <div class="finalPlayer">
    <b>${["🥇","🥈","🥉"][i]||((i+1)+".")}
    ${esc(p.player_name)}</b>
-   <span>${p.score||0} points<br>
+   <span>${Number(p.score||0)} points<br>
    <small>${average(p)===null
     ?"No answers":(average(p)/1000).toFixed(3)+" sec average"}
    </small></span>
   </div>`
  ).join("");
 
- if(isHost&&sorted.length){
-  db.from("hall_of_fame").upsert({
-   game_code:game.game_code,
-   winner_name:sorted[0].player_name,
-   winning_score:Number(sorted[0].score||0),
-   decade:game.music_decade||"80s",
-   player_count:players.length,
-   played_at:new Date().toISOString()
-  },{
-   onConflict:"game_code",
-   ignoreDuplicates:true
-  }).then(r=>{
-   if(r.error)say("Hall of Fame save: "+r.error.message);
+ if(isHost&&sorted.length&&hostAccessToken){
+  db.rpc("save_secure_hall_of_fame",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  }).then(({error})=>{
+   if(error)say("Hall of Fame save: "+error.message);
   });
  }
 
@@ -2428,6 +2250,7 @@ function renderFinal(){
 
  beep("winner");
 }
+
 /* SOUND EFFECTS */
 function beep(type){
  if(muted)return;
@@ -2467,17 +2290,13 @@ function beep(type){
  oscillator.start();
  oscillator.stop(audioContext.currentTime+sound[1]);
 
- oscillator.onended=()=>{
-  audioContext.close();
- };
+ oscillator.onended=()=>audioContext.close();
 }
- 
+
 /* DISPLAY AND SOUND */
 function toggleBig(){
  document.body.classList.toggle("big");
 }
-
-
 
 function toggleMute(){
  muted=!muted;
@@ -2495,7 +2314,6 @@ function toggleMute(){
   syncQuizMusic();
  }
 }
-
 
 /* CLEAN UP */
 window.addEventListener("beforeunload",()=>{
