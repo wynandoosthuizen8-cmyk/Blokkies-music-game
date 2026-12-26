@@ -474,6 +474,55 @@ body.in-game #question{
 .new-game-button:active{
   transform:scale(.97);
 }
+
+ /* INTRO SCREEN SHORTCUT BUTTONS */
+
+.intro-shortcuts{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:12px;
+ max-width:430px;
+ margin:12px auto 5px;
+ position:relative;
+ z-index:2;
+}
+
+.intro-shortcut{
+ flex:1;
+ min-width:0;
+ padding:11px 7px;
+ margin:3px;
+ border-radius:11px;
+ font-size:12px;
+ font-weight:900;
+ letter-spacing:.5px;
+ background:#100b29;
+}
+
+.qr-shortcut{
+ color:#48f5ff;
+ border:2px solid #48f5ff;
+ box-shadow:0 0 12px #48f5ff88;
+}
+
+.hof-shortcut{
+ color:#ffdb55;
+ border:2px solid #ff29d9;
+ box-shadow:0 0 12px #ff29d988;
+}
+
+.intro-shortcut:active{
+ transform:scale(.96);
+}
+
+@media(max-width:400px){
+ .intro-shortcut{
+  font-size:10px;
+  padding:10px 4px;
+ }
+}
+ 
 </style>
 </head>
 
@@ -490,19 +539,116 @@ body.in-game #question{
 
 <section id="welcomeScreen">
  <div class="home-hero">
+
   <div class="retro-cassette">
    <div class="cassette-label">
     <h1>Wynand`s mix</h1>
    </div>
+
    <div class="cassette-reels">
     <div class="cassette-reel"></div>
     <div class="cassette-window"></div>
     <div class="cassette-reel"></div>
    </div>
-   <div class="cassette-tagline">BRANDEWYN · BOUDE!</div>
+
+   <div class="cassette-tagline">
+    BRANDEWYN · BOUDE!
+   </div>
   </div>
-  <button class="hero-start" onclick="startWelcomeScreen()">🚀 START</button>
+
+  <button class="hero-start"
+   onclick="startWelcomeScreen()">
+   🚀 START
+  </button>
+
+  <div class="intro-shortcuts">
+
+   <button class="intro-shortcut qr-shortcut"
+    onclick="openGameQR()">
+    📱 QR CODE
+   </button>
+
+   <button class="intro-shortcut hof-shortcut"
+    onclick="openHallOfFameScreen()">
+    🏆 HALL OF FAME
+   </button>
+
+  </div>
+
  </div>
+</section>
+
+ <!-- QR CODE SCREEN -->
+<section id="qrScreen" class="hidden">
+
+ <div class="panel" style="text-align:center;">
+
+  <h2>📱 SCAN TO JOIN BAKGAT VIBES</h2>
+
+  <p class="small">
+   Scan this code with your phone camera to open the game.
+  </p>
+
+  <img
+   id="gameQrImage"
+   alt="BAKGAT VIBES QR Code"
+   style="
+    display:block;
+    width: min(80vw, 350px);
+    height:auto;
+    margin:20px auto;
+    padding:10px;
+    background:white;
+    border-radius:12px;
+   "
+  >
+
+  <p style="font-size:12px;overflow-wrap:anywhere;">
+   https://wynandoosthuizen8-cmyk.github.io/Blokkies-music-game/
+  </p>
+
+  <button onclick="closeIntroPanel()">
+   🏠 BACK TO MAIN SCREEN
+  </button>
+
+ </div>
+
+</section>
+
+ <!-- INTRO HALL OF FAME SCREEN -->
+<section id="hallOfFameScreen" class="hidden">
+
+ <div class="panel">
+
+  <div class="hof-panel">
+
+   <div class="hof-title">🏆 ALL-TIME LEGENDS 🏆</div>
+   <div class="hof-subtitle">BAKGAT VIBES · TOP 10 PLAYERS</div>
+
+   <div class="hof-head">
+    <span>RANK</span>
+    <span>PLAYER</span>
+    <span>PTS</span>
+    <span>WINS</span>
+    <span>AVG</span>
+   </div>
+
+   <div id="hallOfFameHomeList">
+    <div class="hof-loading">LOADING LEGENDS...</div>
+   </div>
+
+   <div class="hof-footer">
+    THE LEGENDS NEVER STOP PLAYING
+   </div>
+
+  </div>
+
+  <button class="new-game-button" onclick="closeIntroPanel()">
+   🏠 BACK TO MAIN SCREEN
+  </button>
+
+ </div>
+
 </section>
 
 <section id="home" class="hidden">
@@ -868,6 +1014,41 @@ function startWelcomeScreen(){
  hide("welcomeScreen");
  show("home");
  say("");
+}
+
+ /* INTRO SCREEN SHORTCUTS */
+
+function openGameQR(){
+
+ hide("welcomeScreen");
+
+ const qr=$("gameQrImage");
+
+ if(qr&&!qr.src){
+  const gameURL="https://wynandoosthuizen8-cmyk.github.io/Blokkies-music-game/";
+
+  qr.src="https://api.qrserver.com/v1/create-qr-code/?size=500x500&data="+
+   encodeURIComponent(gameURL);
+ }
+
+ show("qrScreen");
+}
+
+function openHallOfFameScreen(){
+
+ hide("welcomeScreen");
+
+ show("hallOfFameScreen");
+
+ loadHallOfFame("hallOfFameHomeList");
+}
+
+function closeIntroPanel(){
+
+ hide("qrScreen");
+ hide("hallOfFameScreen");
+
+ show("welcomeScreen");
 }
 
 /* HOST SCREEN AND PIN */
@@ -2385,9 +2566,9 @@ function launchConfetti(){
 }
 /* ALL-TIME HALL OF FAME */
 
-async function loadHallOfFame(){
+async function loadHallOfFame(targetId="hallOfFameList"){
 
- const target=$("hallOfFameList");
+ const target=$(targetId);
  if(!target)return;
 
  target.innerHTML=
