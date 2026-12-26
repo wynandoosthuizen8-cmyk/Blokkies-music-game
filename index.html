@@ -1839,7 +1839,9 @@ function renderQuestion(){
   game.current_question+"-"+game.phase+"-"+game.is_paused;
 
  $("questionNumber").textContent=
-  "QUESTION "+(game.current_question+1)+" OF 20 · "+game.music_decade;
+ game.current_question===19
+  ?"🏁 FINAL QUESTION · "+game.music_decade
+  :"QUESTION "+(game.current_question+1)+" OF 20 · "+game.music_decade;
 
  $("question").textContent=q.q;
 
