@@ -605,7 +605,6 @@ const QUESTIONS=[
 let game=null,players=[],myPlayer=null,isHost=false,channel=null;
 let timerInterval=null,advancing=false,selectedAnswer=false;
 let questionRendered="",lastPhase="",muted=false;
-let fastForward=false;
 let picturePreloadKey="";
 let lastCountdownTick=-1;
 let lastDisplayedScores={};
@@ -950,7 +949,6 @@ async function hostGame(){
   hostAccessToken=data.host_token;
   playerAccessToken=data.player_token||null;
   isHost=true;
-  fastForward=false;
 
   saveSession();
   await enterGame();
@@ -1016,7 +1014,6 @@ async function joinGame(){
   hostAccessToken=null;
   playerAccessToken=data.player_token;
   isHost=false;
-  fastForward=false;
 
   saveSession();
   await enterGame();
@@ -1038,7 +1035,7 @@ async function refreshGame(){
     .select(`
      id,game_code,host_name,status,current_question,
      question_started_at,question_order,phase,phase_started_at,
-     is_paused,paused_remaining_seconds,game_mode,
+     is_paused,paused_remaining_seconds,fast_forward,game_mode,
      team_a_name,team_b_name,music_decade
     `)
     .eq("id",game.id)
@@ -1125,7 +1122,7 @@ function updateHostDashboard(){
   :game.music_decade+" MUSIC BATTLE · KEEP THE VIBES ALIVE";
 }
 
- /* VIDEO PLAYBACK HELPERS */
+  /* VIDEO PLAYBACK HELPERS */
 function playVideoSafely(video,message,fallbackText){
  if(!video||!game)return;
 
@@ -1172,17 +1169,20 @@ function stopGameVideos(clearSources=false){
  $("answerVideoMessage").classList.add("hidden");
 }
 
-/* FAST-FORWARD BUTTON DISPLAY */
+/* FAST-FORWARD BUTTON DISPLAY — SHARED SUPABASE VERSION */
 function updateFastForwardButton(){
  const button=$("fastForwardButton");
  if(!button)return;
 
- button.textContent=fastForward
+ const enabled=!!game?.fast_forward;
+
+ button.textContent=enabled
   ?"⚡ FAST-FORWARD: ON"
   :"⚡ FAST-FORWARD: OFF";
 
- button.classList.toggle("active",fastForward);
- button.disabled=!isHost||!game||game.status!=="playing"||game.is_paused;
+ button.classList.toggle("active",enabled);
+ button.disabled=
+  !isHost||!game||game.status!=="playing"||game.is_paused;
 }
 
 /* ANSWER TIME — SERVER TIMESTAMP CALCULATION */
@@ -1434,7 +1434,6 @@ async function startGame(){
 
   questionRendered="";
   lastPhase="";
-  fastForward=false;
   picturePreloadKey="";
 
   updateFastForwardButton();
@@ -1672,13 +1671,13 @@ async function submitAnswer(i){
  }
 }
 
-/* FAST-FORWARD TEST MODE — SECURE VERSION */
+/* FAST-FORWARD TEST MODE — SHARED SUPABASE VERSION */
 async function toggleFastForward(){
  if(!isHost||!game||game.status!=="playing"||game.is_paused)return;
 
- const previous=fastForward;
- fastForward=!fastForward;
- updateFastForwardButton();
+ const button=$("fastForwardButton");
+ button.disabled=true;
+ say("Updating game speed...");
 
  try{
   const {data,error}=await db.rpc("fast_forward_secure_game",{
@@ -1687,19 +1686,23 @@ async function toggleFastForward(){
   });
 
   if(error)throw error;
-
   if(!data)throw Error("Supabase did not update the game.");
 
-  say(fastForward
+  const refreshed=await refreshGame();
+
+  if(!refreshed)throw Error("Could not refresh the game after changing speed.");
+
+  updateFastForwardButton();
+  updateTimer();
+
+  say(game.fast_forward
    ?"FAST-FORWARD TEST MODE ON"
    :"NORMAL GAME SPEED RESTORED");
 
-  await refreshGame();
-
  }catch(e){
-  fastForward=previous;
-  updateFastForwardButton();
   say("Could not change test mode: "+(e.message||e));
+  await refreshGame();
+  updateFastForwardButton();
  }
 }
 
@@ -1746,9 +1749,9 @@ async function showRoundResults(){
  }
 }
 
-/* TIMER DURATIONS */
+/* TIMER DURATIONS — SHARED FAST-FORWARD */
 function duration(){
- if(isHost&&fastForward){
+ if(game.fast_forward){
   return game.phase==="ready"
    ?(game.current_question===0?2:1)
    :game.phase==="question"?5
@@ -2084,7 +2087,6 @@ function returnHome(m){
  players=[];
  myPlayer=null;
  isHost=false;
- fastForward=false;
  lastDisplayedScores={};
  questionRendered="";
  lastPhase="";
