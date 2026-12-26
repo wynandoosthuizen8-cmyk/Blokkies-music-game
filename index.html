@@ -1256,6 +1256,28 @@ function playVideoSafely(video,message,fallbackText){
   return;
  }
 
+function stopGameVideos(clearSources=false){
+ const questionVideo=$("questionVideo");
+ const answerVideo=$("answerVideo");
+
+ [questionVideo,answerVideo].forEach(video=>{
+  if(!video)return;
+
+  video.pause();
+
+  if(clearSources){
+   video.removeAttribute("src");
+   video.load();
+   delete video.dataset.videoFile;
+  }
+
+  video.classList.add("hidden");
+ });
+
+ $("videoMessage").classList.add("hidden");
+ $("answerVideoMessage").classList.add("hidden");
+}
+
  const attempt=video.play();
 
  if(attempt&&attempt.catch){
