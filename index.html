@@ -1244,6 +1244,7 @@ function updateHostDashboard(){
 }
 
 
+
 /* VIDEO PLAYBACK HELPERS */
 function playVideoSafely(video,message,fallbackText){
  if(!video||!game)return;
@@ -1255,6 +1256,20 @@ function playVideoSafely(video,message,fallbackText){
   video.pause();
   return;
  }
+
+ const attempt=video.play();
+
+ if(attempt&&attempt.catch){
+  attempt.catch(()=>{
+   video.controls=true;
+
+   if(message){
+    message.textContent=fallbackText;
+    message.classList.remove("hidden");
+   }
+  });
+ }
+}
 
 function stopGameVideos(clearSources=false){
  const questionVideo=$("questionVideo");
@@ -1277,21 +1292,6 @@ function stopGameVideos(clearSources=false){
  $("videoMessage").classList.add("hidden");
  $("answerVideoMessage").classList.add("hidden");
 }
-
- const attempt=video.play();
-
- if(attempt&&attempt.catch){
-  attempt.catch(()=>{
-   video.controls=true;
-
-   if(message){
-    message.textContent=fallbackText;
-    message.classList.remove("hidden");
-   }
-  });
- }
-}
-
 
 /* MAIN GAME DISPLAY */
 function render(){
