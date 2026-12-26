@@ -325,6 +325,155 @@ body.in-game #question{
   line-height:1.3;
   margin:6px 0;
 }
+
+/* =================================
+   NEON HALL OF FAME
+================================= */
+
+.hof-panel{
+  width:100%;
+  max-width:650px;
+  margin:28px auto 20px;
+  padding:20px 12px;
+  background:linear-gradient(145deg,#100b2b,#08051b);
+  border:2px solid #00f7ff;
+  border-radius:18px;
+  box-shadow:0 0 8px #00f7ff,
+    0 0 20px rgba(0,247,255,.45),
+    inset 0 0 18px rgba(0,247,255,.12);
+  overflow:hidden;
+}
+
+.hof-title{
+  color:#ffe66d;
+  font-size:clamp(19px,4vw,27px);
+  font-weight:900;
+  text-align:center;
+  text-shadow:0 0 6px #ffb700,
+    0 0 15px #ff8c00;
+  margin-bottom:7px;
+}
+
+.hof-subtitle{
+  color:#00f7ff;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:3px;
+  text-align:center;
+  margin-bottom:20px;
+  text-shadow:0 0 9px #00f7ff;
+}
+
+.hof-head,
+.hof-row{
+  display:grid;
+  grid-template-columns:38px minmax(0,1fr) 48px 42px 65px;
+  gap:5px;
+  align-items:center;
+  text-align:center;
+}
+
+.hof-head{
+  color:#ff4dff;
+  font-size:10px;
+  font-weight:900;
+  padding:10px 5px;
+  border-bottom:1px solid rgba(255,77,255,.5);
+}
+
+.hof-row{
+  min-height:43px;
+  padding:8px 5px;
+  margin:5px 0;
+  border-radius:8px;
+  background:rgba(255,255,255,.045);
+  color:#fff;
+  font-size:12px;
+  border:1px solid rgba(0,247,255,.13);
+}
+
+.hof-row:nth-child(1){
+  background:rgba(255,215,0,.13);
+  border:1px solid #ffd700;
+}
+
+.hof-row:nth-child(2){
+  border-color:rgba(192,192,192,.6);
+}
+
+.hof-row:nth-child(3){
+  border-color:rgba(205,127,50,.6);
+}
+
+.hof-rank{
+  color:#00f7ff;
+  font-weight:900;
+  font-size:15px;
+}
+
+.hof-name{
+  color:#fff;
+  font-weight:900;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+
+.hof-points{
+  color:#ffe66d;
+  font-weight:900;
+}
+
+.hof-wins{
+  color:#ff4dff;
+  font-weight:900;
+}
+
+.hof-time{
+  color:#00f7ff;
+  font-weight:900;
+  font-size:11px;
+  text-shadow:0 0 6px #00f7ff;
+}
+
+.hof-loading,
+.hof-empty{
+  color:#00f7ff;
+  text-align:center;
+  padding:22px 5px;
+  font-weight:900;
+}
+
+.hof-footer{
+  color:#ff4dff;
+  text-align:center;
+  font-size:10px;
+  letter-spacing:2px;
+  font-weight:900;
+  margin-top:18px;
+  text-shadow:0 0 8px #ff4dff;
+}
+
+.new-game-button{
+  display:block;
+  width:100%;
+  max-width:400px;
+  margin:25px auto 10px;
+  padding:17px 12px;
+  border:2px solid #00f7ff;
+  border-radius:12px;
+  background:linear-gradient(90deg,#15104b,#35105d);
+  color:#fff;
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:1px;
+  box-shadow:0 0 12px #00f7ff;
+  text-shadow:0 0 8px #00f7ff;
+  cursor:pointer;
+}
+
+.new-game-button:active{
+  transform:scale(.97);
+}
 </style>
 </head>
 
@@ -502,8 +651,33 @@ body.in-game #question{
   <h2 id="winner"></h2>
   <div id="podium" class="podium"></div>
   <p class="small">FINAL LEADERBOARD · POINTS AND AVERAGE ANSWER TIME</p>
-  <div id="finalScores"></div>
-  <button onclick="location.reload()">BACK TO HOME</button>
+<div id="finalScores"></div>
+
+<!-- NEON TOP 10 HALL OF FAME -->
+<div class="hof-panel">
+
+  <div class="hof-title">🏆 ALL-TIME LEGENDS 🏆</div>
+  <div class="hof-subtitle">BAKGAT VIBES · TOP 10 PLAYERS</div>
+
+  <div class="hof-head">
+    <span>RANK</span>
+    <span>PLAYER</span>
+    <span>PTS</span>
+    <span>WINS</span>
+    <span>AVG</span>
+  </div>
+
+  <div id="hallOfFameList">
+    <div class="hof-loading">LOADING LEGENDS...</div>
+  </div>
+
+  <div class="hof-footer">THE LEGENDS NEVER STOP PLAYING</div>
+
+</div>
+
+<button class="new-game-button" onclick="location.reload()">
+  🏠 MAIN SCREEN / NEW GAME
+</button>
  </div>
 </section>
 
@@ -2209,7 +2383,110 @@ function launchConfetti(){
 
  setTimeout(()=>layer.replaceChildren(),5500);
 }
+/* ALL-TIME HALL OF FAME */
 
+async function loadHallOfFame(){
+
+ const target=$("hallOfFameList");
+ if(!target)return;
+
+ target.innerHTML=
+  '<div class="hof-loading">LOADING LEGENDS...</div>';
+
+ try{
+
+  const {data,error}=await db
+   .from("hall_of_fame_player_results")
+   .select("player_name,score,total_answer_time_ms,total_answer_count,is_winner")
+   .limit(5000);
+
+  if(error)throw error;
+
+  const totals={};
+
+  (data||[]).forEach(p=>{
+
+   const name=String(p.player_name||"").trim();
+   if(!name)return;
+
+   const key=name.toLowerCase();
+
+   if(!totals[key]){
+    totals[key]={
+     name:name,
+     points:0,
+     wins:0,
+     answerTime:0,
+     answers:0
+    };
+   }
+
+   totals[key].points+=Number(p.score||0);
+
+   if(p.is_winner){
+    totals[key].wins++;
+   }
+
+   totals[key].answerTime+=
+    Number(p.total_answer_time_ms||0);
+
+   totals[key].answers+=
+    Number(p.total_answer_count||0);
+
+  });
+
+  const sorted=Object.values(totals).sort((a,b)=>{
+
+   if(b.points!==a.points)return b.points-a.points;
+   if(b.wins!==a.wins)return b.wins-a.wins;
+
+   const avgA=a.answers
+    ?a.answerTime/a.answers:Infinity;
+
+   const avgB=b.answers
+    ?b.answerTime/b.answers:Infinity;
+
+   return avgA-avgB;
+
+  }).slice(0,10);
+
+  if(!sorted.length){
+   target.innerHTML=
+    '<div class="hof-empty">NO LEGENDS YET — PLAY A GAME!</div>';
+   return;
+  }
+
+  target.innerHTML=sorted.map((p,i)=>{
+
+   const rank=["🥇","🥈","🥉"][i]||(i+1);
+
+   const avg=p.answers
+    ?(p.answerTime/p.answers/1000).toFixed(3)+" s"
+    :"No answers";
+
+   return `
+    <div class="hof-row">
+     <div class="hof-rank">${rank}</div>
+     <div class="hof-name">${esc(p.name)}</div>
+     <div class="hof-points">${p.points}</div>
+     <div class="hof-wins">${p.wins}</div>
+     <div class="hof-time">${avg}</div>
+    </div>
+   `;
+
+  }).join("");
+
+ }catch(e){
+
+  console.error("HALL OF FAME ERROR:",e);
+
+  target.innerHTML=
+   '<div class="hof-empty">COULD NOT LOAD LEGENDS</div>';
+
+ }
+
+}
+ 
 /* FINAL RESULTS */
 function average(p){
  const c=Number(p.total_answer_count||0);
