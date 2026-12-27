@@ -1165,22 +1165,111 @@ function get80sQuestionFiles(){
  return {normal,pictures,videos};
 }
 
-/* QUESTION BANK */
-function questionBank(){
- if(game&&game.music_decade==="80s"){
-  const files=get80sQuestionFiles();
-  if(!files)return null;
-  return [...files.normal,...files.pictures,...files.videos];
+/* SHARED VIDEO QUESTION VARIATION
+   The same game and question always produce the same variant.
+*/
+
+function bakgatHash(value){
+ let hash=2166136261;
+
+ for(let i=0;i<value.length;i++){
+  hash^=value.charCodeAt(i);
+  hash=Math.imul(hash,16777619);
  }
- return QUESTIONS;
+
+ return hash>>>0;
 }
+
+function bakgatShuffleOptions(options,seed){
+ const result=[...options];
+ let state=seed>>>0;
+
+ for(let i=result.length-1;i>0;i--){
+  state=(Math.imul(state,1664525)+1013904223)>>>0;
+  const j=state%(i+1);
+  [result[i],result[j]]=[result[j],result[i]];
+ }
+
+ return result;
+}
+
+function resolve80sVideoQuestion(record,gameId,questionPosition,bankIndex){
+ if(!record||!record.questionVideo)return record;
+
+ const seed=bakgatHash(
+  String(gameId)+"|"+String(questionPosition)+"|"+String(bankIndex)
+ );
+
+ const variants=["song","artist"];
+
+ if(Array.isArray(record.movie)&&record.movie.length>=3){
+  variants.push("movie");
+ }
+
+ const style=variants[seed%variants.length];
+
+ let question="";
+ let correct="";
+ let wrong=[];
+
+ if(style==="song"){
+  question="Which song is playing in this video?";
+  correct=record.title;
+  wrong=record.wrongTitles||[];
+
+ }else if(style==="artist"){
+  question="Who sings this song?";
+  correct=record.artist;
+  wrong=record.wrongArtists||[];
+
+ }else{
+  question="Which movie features this song?";
+  correct=record.movie[0];
+  wrong=[
+   record.movie[1],
+   record.movie[2],
+   "The Breakfast Club"
+  ];
+ }
+
+ const options=bakgatShuffleOptions(
+  [correct,...wrong.slice(0,3)],
+  seed^0x9e3779b9
+ );
+
+ return {
+  ...record,
+  q:question,
+  o:options,
+  a:options.indexOf(correct)
+ };
+}
+
+/* QUESTION BANK */
 
 function currentQuestion(){
  const bank=questionBank();
- return game&&game.question_order&&bank
-  ?bank[game.question_order[game.current_question]]
-  :null;
+
+ if(!game||!game.question_order||!bank)return null;
+
+ const bankIndex=game.question_order[game.current_question];
+
+ if(!Number.isInteger(bankIndex))return null;
+
+ const question=bank[bankIndex];
+
+ if(game.music_decade==="80s"){
+  return resolve80sVideoQuestion(
+   question,
+   game.id,
+   game.current_question,
+   bankIndex
+  );
+ }
+
+ return question;
 }
+
 
 /* VIDEO FILE URL */
 function videoQuestionUrl(filename){
@@ -1809,10 +1898,22 @@ async function startGame(){
    return;
   }
 
-  const correctIndices=order.map(index=>{
-   const q=bank[index];
-   return Number(q?.a);
-  });
+
+const correctIndices=order.map((index,position)=>{
+ let q=bank[index];
+
+ if(game.music_decade==="80s"){
+  q=resolve80sVideoQuestion(
+   q,
+   game.id,
+   position,
+   index
+  );
+ }
+
+ return Number(q?.a);
+});
+
 
   if(
    order.length!==20||
