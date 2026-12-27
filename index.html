@@ -1736,7 +1736,11 @@ function render(){
  }
 }
 
-/* START GAME — SECURE VERSION */
+
+/* START GAME — SECURE VERSION
+   80s: 12 video + 6 picture + 2 normal
+   Other decades: existing 20-question selection
+*/
 async function startGame(){
  if(!isHost||!players.length)return;
 
@@ -1755,31 +1759,31 @@ async function startGame(){
    const pictures=files.pictures;
    const videos=files.videos;
 
-   if(normal.length<7||pictures.length<5||videos.length<8){
+   if(normal.length<2||pictures.length<6||videos.length<12){
     say(
-     "NOT ENOUGH QUESTIONS: Normal "+normal.length+
+     "NOT ENOUGH 80s QUESTIONS: Normal "+normal.length+
      ", pictures "+pictures.length+
      ", videos "+videos.length+
-     ". You need at least 7, 5 and 8."
+     ". You need at least 2, 6 and 12."
     );
     return;
    }
 
    const normalOrder=shuffle(
     Array.from({length:normal.length},(_,i)=>i)
-   ).slice(0,7);
+   ).slice(0,2);
 
    const pictureStart=normal.length;
 
    const pictureOrder=shuffle(
     Array.from({length:pictures.length},(_,i)=>pictureStart+i)
-   ).slice(0,5);
+   ).slice(0,6);
 
    const videoStart=normal.length+pictures.length;
 
    const videoOrder=shuffle(
     Array.from({length:videos.length},(_,i)=>videoStart+i)
-   ).slice(0,8);
+   ).slice(0,12);
 
    order=shuffle([
     ...normalOrder,
@@ -1841,6 +1845,7 @@ async function startGame(){
   say("START GAME ERROR: "+(e.message||e));
  }
 }
+
 
 /* READY SCREEN */
 function renderReady(){
