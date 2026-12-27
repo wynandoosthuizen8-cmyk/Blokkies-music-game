@@ -59,6 +59,26 @@ button:disabled{opacity:.35;cursor:not-allowed}
 @keyframes countdownPulse{from{transform:scale(1)}to{transform:scale(1.16)}}
 @keyframes stagePulse{from{box-shadow:0 0 14px #ff29d966}to{box-shadow:0 0 32px #ff29d9,0 0 48px #48f5ff55}}
 #resultsScreen{border:2px solid #48ffad}
+ 
+ /* ROUND RESULTS — NEON ANSWER FEEDBACK */
+
+.round-player.correct-answer{
+ background:rgba(0,255,65,.16);
+ border:2px solid #39ff14;
+ box-shadow:
+  0 0 7px #39ff14,
+  0 0 16px rgba(57,255,20,.65),
+  inset 0 0 10px rgba(57,255,20,.15);
+}
+
+.round-player.wrong-answer{
+ background:rgba(255,35,35,.16);
+ border:2px solid #ff3030;
+ box-shadow:
+  0 0 7px #ff3030,
+  0 0 16px rgba(255,48,48,.65),
+  inset 0 0 10px rgba(255,48,48,.15);
+}
 #nextCounter{float:right;color:#48f5ff;font-weight:bold}
 #winner{color:#ffdb55;font-size:30px}
 #pauseButton{background:linear-gradient(90deg,#ff9d00,#ff29d9)}
@@ -455,7 +475,7 @@ body.in-game #question{
 .hof-name{
   color:#fff;
   font-weight:900;
-  text-align:left;
+  text-align:center;
   overflow-wrap:anywhere;
 }
 
@@ -2494,7 +2514,9 @@ function renderResults(){
   const ms=answered?answerTime(p):null;
   const correct=answered&&Number(p.answer_index)===Number(q.a);
 
-  return `<div class="player">
+  return `<div class="player round-player ${
+   !answered?"":correct?"correct-answer":"wrong-answer"
+  }">
    <span>${esc(p.player_name)}
    <br><span class="small">${
     answered?esc(q.o[p.answer_index])+(correct?" ✓":" ✗"):"No answer"
