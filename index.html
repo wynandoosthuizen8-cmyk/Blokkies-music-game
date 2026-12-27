@@ -1244,9 +1244,27 @@ function resolve80sVideoQuestion(record,gameId,questionPosition,bankIndex){
   a:options.indexOf(correct)
  };
 }
+/* QUESTION BANK — ALL 80s QUESTION TYPES */
 
+function questionBank(){
+
+ if(game && game.music_decade==="80s"){
+
+  const files=get80sQuestionFiles();
+
+  if(!files)return null;
+
+  return [
+   ...files.normal,
+   ...files.pictures,
+   ...files.videos
+  ];
+ }
+
+ return QUESTIONS;
+}
+ 
 /* QUESTION BANK */
-
 function currentQuestion(){
  const bank=questionBank();
 
