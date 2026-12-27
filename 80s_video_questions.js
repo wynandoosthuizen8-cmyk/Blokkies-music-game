@@ -133,7 +133,8 @@ var questions80sVideos = [
  "Bryan Adams - (Everything I Do) I Do It For You (question).mp4",
  "Bryan Adams - (Everything I Do) I Do It For You (answer).mp4",
  ["Heaven","Summer of '69","Please Forgive Me"],
- ["Richard Marx","Roxette","Rod Stewart"]),
+ ["Richard Marx","Roxette","Rod Stewart"],
+ ["Robin Hood: Prince of Thieves","Top Gun","Flashdance"]),
 
  make80sVideo("Died in Your Arms","Cutting Crew",
  "Cutting Crew - Died in Your Arms (question).mp4",
@@ -165,11 +166,11 @@ var questions80sVideos = [
  ["Sometimes","Chains of Love","Blue Savannah"],
  ["Pet Shop Boys","Yazoo","Bronski Beat"]),
 
- make80sVideo("What A Feeling","Flashdance",
+make80sVideo("What A Feeling","Irene Cara",
  "Flashdance - What A Feeling (question).mp4",
  "Flashdance - What A Feeling (answer).mp4",
  ["Maniac","Gloria","Let's Hear It for the Boy"],
- ["Laura Branigan","Irene Cara","Sheena Easton"],
+["Laura Branigan","Sheena Easton","Belinda Carlisle"],
  ["Flashdance","Top Gun","St. Elmo's Fire"]),
 
  make80sVideo("St. Elmo's Fire","John Parr",
