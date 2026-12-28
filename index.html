@@ -769,6 +769,13 @@ body.in-game #question{
    </select>
   </div>
   <button id="hostButton" onclick="hostGame()">🎤 CREATE NEW GAME</button>
+  <button
+ class="new-game-button"
+ onclick="resetHallOfFame()"
+ style="background:#8b1538;color:white;margin-top:12px;"
+>
+ 🗑️ RESET HALL OF FAME
+</button>
   <button class="back-button" onclick="closeHostScreen()">⬅ BACK TO HOME</button>
  </div>
 </section>
@@ -2916,6 +2923,46 @@ async function loadHallOfFame(targetId="hallOfFameList"){
 
  }
 
+}
+ /* SECURE HALL OF FAME RESET */
+async function resetHallOfFame(){
+
+ if(!confirm(
+  "WARNING!\n\nThis will permanently erase ALL Hall of Fame records.\n\nYour active games and player scores will NOT be deleted.\n\nDo you want to continue?"
+ ))return;
+
+ const pin=prompt("Enter your separate OWNER ADMIN PASSPHRASE:");
+
+ if(pin===null || !pin)return;
+
+ try{
+  const {data,error}=await db.functions.invoke(
+   "bakgat-reset-hall-of-fame",
+   {
+    body:{pin:pin}
+   }
+  );
+
+  if(error)throw error;
+
+  if(!data || !data.success){
+   alert(data?.message || "Hall of Fame reset failed.");
+   return;
+  }
+
+  alert(
+   "HALL OF FAME RESET SUCCESSFUL!\n\n"+
+   "Player records deleted: "+data.deleted_player_results+"\n"+
+   "Hall of Fame records deleted: "+data.deleted_hall_of_fame
+  );
+
+  await loadHallOfFame();
+  await loadHallOfFame("hallOfFameHomeList");
+
+ }catch(error){
+  console.error("HALL OF FAME RESET ERROR:",error);
+  alert("Could not reset Hall of Fame. Please try again.");
+ }
 }
  
 /* FINAL RESULTS */
