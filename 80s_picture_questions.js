@@ -126,7 +126,7 @@ const questions80sPictures = [
     imageSource: "https://commons.wikimedia.org/wiki/File:Phil_Collins_1981.jpg"
   },
   {
-    q: "WHO IS THIS ROD STEWART?",
+    q: "WHO IS THIS 80s ROCK LEGEND?",
     o: ["Rod Stewart","Bryan Adams","Mick Jagger","David Bowie"],
     a: 0,
     image: commonsImage("Rod Stewart (1984 Warner publicity photo).jpg"),
