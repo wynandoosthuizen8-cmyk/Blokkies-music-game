@@ -583,7 +583,11 @@ body.in-game #question{
   padding:10px 4px;
  }
 }
- 
+ /* PREVENT ACCIDENTAL MOBILE PULL-TO-REFRESH */
+html,
+body {
+  overscroll-behavior-y: none;
+}
 </style>
 </head>
 
