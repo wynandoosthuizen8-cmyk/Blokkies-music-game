@@ -1264,6 +1264,59 @@ function resolve80sVideoQuestion(record,gameId,questionPosition,bankIndex){
   a:options.indexOf(correct)
  };
 }
+ 
+ /* 80s PICTURE QUESTION VARIATIONS */
+
+function resolve80sPictureQuestion(
+ record,
+ gameId,
+ questionPosition,
+ bankIndex
+){
+ if(
+  !record ||
+  !Array.isArray(record.variants) ||
+  !record.variants.length
+ ){
+  return record;
+ }
+
+ const seed=bakgatHash(
+  String(gameId)+"|"+
+  String(questionPosition)+"|"+
+  String(bankIndex)+"|PICTURE"
+ );
+
+ const variant=
+  record.variants[seed%record.variants.length];
+
+ if(
+  !variant ||
+  typeof variant.q!=="string" ||
+  !Array.isArray(variant.o) ||
+  variant.o.length!==4 ||
+  !Number.isInteger(variant.a) ||
+  variant.a<0 ||
+  variant.a>=4
+ ){
+  return record;
+ }
+
+ const correct=variant.o[variant.a];
+
+ const options=bakgatShuffleOptions(
+  variant.o,
+  seed^0x85ebca6b
+ );
+
+ return {
+  ...record,
+  q:variant.q,
+  o:options,
+  a:options.indexOf(correct)
+ };
+}
+ 
 /* QUESTION BANK — ALL 80s QUESTION TYPES */
 
 function questionBank(){
@@ -1294,10 +1347,18 @@ function currentQuestion(){
 
  if(!Number.isInteger(bankIndex))return null;
 
- const question=bank[bankIndex];
+ let question=bank[bankIndex];
 
  if(game.music_decade==="80s"){
-  return resolve80sVideoQuestion(
+
+  question=resolve80sVideoQuestion(
+   question,
+   game.id,
+   game.current_question,
+   bankIndex
+  );
+
+  question=resolve80sPictureQuestion(
    question,
    game.id,
    game.current_question,
