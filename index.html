@@ -605,6 +605,70 @@ body.player-question-view #answers button{
  font-size:16px;
  padding:12px 8px;
 }
+ /* MAXIMISE PLAYER QUESTION SCREEN */
+@media(max-width:520px){
+ body.player-question-view header{
+  display:none;
+ }
+
+ body.player-question-view main{
+  padding:4px;
+  margin:0;
+ }
+
+ body.player-question-view #questionScreen{
+  margin:0;
+  padding:8px;
+  min-height:calc(100dvh - 16px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+ }
+
+ body.player-question-view #question{
+  font-size:clamp(19px,5vw,25px);
+  line-height:1.2;
+  margin:6px 0;
+ }
+
+ body.player-question-view #timer{
+  font-size:42px;
+  margin:4px 0;
+ }
+}
+
+/* KEEP PLAYER ANSWERS INSIDE THE PHONE SCREEN */
+/* KEEP PLAYER ANSWERS INSIDE THE PHONE SCREEN */
+@media(max-width:520px){
+ body.player-question-view #answers button{
+  min-height:58px;
+  height:100%;
+  font-size:clamp(13px,3.8vw,16px);
+  line-height:1.2;
+ }
+
+ body.player-question-view #phaseMessage{
+  font-size:10px;
+  margin:3px 0;
+ }
+
+ body.player-question-view #questionNumber{
+  font-size:11px;
+  margin:2px 0;
+ }
+
+ body.player-question-view .question-video{
+  max-height:25vh;
+  width:auto;
+  max-width:100%;
+  margin:5px auto;
+ }
+
+ body.player-question-view .question-picture{
+  max-height:22vh;
+  margin:5px auto;
+ }
+}
 </style>
 </head>
 
