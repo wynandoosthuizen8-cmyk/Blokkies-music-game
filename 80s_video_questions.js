@@ -1,6 +1,6 @@
 
 /* BAKGAT VIBES — 80s VIDEO QUESTION BANK
-   37 songs = 37 question clips + 37 answer clips.
+   53 video pairs = 53 question clips + 53 answer clips.
    Question variations are selected by the main game engine.
 */
 
@@ -166,11 +166,11 @@ var questions80sVideos = [
  ["Sometimes","Chains of Love","Blue Savannah"],
  ["Pet Shop Boys","Yazoo","Bronski Beat"]),
 
-make80sVideo("What A Feeling","Irene Cara",
+ make80sVideo("What A Feeling","Irene Cara",
  "Flashdance - What A Feeling (question).mp4",
  "Flashdance - What A Feeling (answer).mp4",
  ["Maniac","Gloria","Let's Hear It for the Boy"],
-["Laura Branigan","Sheena Easton","Belinda Carlisle"],
+ ["Laura Branigan","Sheena Easton","Belinda Carlisle"],
  ["Flashdance","Top Gun","St. Elmo's Fire"]),
 
  make80sVideo("St. Elmo's Fire","John Parr",
@@ -244,6 +244,106 @@ make80sVideo("What A Feeling","Irene Cara",
  "Yazoo - Nobody's Diary (question).mp4",
  "Yazoo - Nobody's Diary (answer).mp4",
  ["Only You","Situation","Don't Go"],
- ["Erasure","Depeche Mode","Pet Shop Boys"])
+ ["Erasure","Depeche Mode","Pet Shop Boys"]),
+
+ // NEW VIDEO PAIRS — 29 DECEMBER 2026
+
+ make80sVideo("Nothing Compares 2 U","Sinéad O'Connor",
+ "Sinéad O'Connor - Nothing Compares 2 U (question).mp4",
+ "Sinéad O'Connor - Nothing Compares 2 U (answer).mp4",
+ ["Stay","The Power of Love","Time After Time"],
+ ["Tori Amos","Alanis Morissette","Cyndi Lauper"]),
+
+ make80sVideo("Rosanna","Toto",
+ "Toto - Rosanna (question).mp4",
+ "Toto - Rosanna (answer).mp4",
+ ["Africa","Hold the Line","I'll Be Over You"],
+ ["Journey","Foreigner","Chicago"]),
+
+ make80sVideo("I Think We're Alone Now","Tiffany",
+ "Tiffany - I Think We're Alone Now (question).mp4",
+ "Tiffany - I Think We're Alone Now (answer).mp4",
+ ["Could've Been","I Saw Him Standing There","Toy Soldiers"],
+ ["Debbie Gibson","Belinda Carlisle","Samantha Fox"]),
+
+ make80sVideo("I'm Gonna Be (500 Miles)","The Proclaimers",
+ "The Proclaimers - I'm Gonna Be (500 Miles) (question).mp4",
+ "The Proclaimers - I'm Gonna Be (500 Miles) (answer).mp4",
+ ["Sunshine on Leith","I'm on My Way","Letter from America"],
+ ["The Beautiful South","The Housemartins","Wet Wet Wet"]),
+
+ make80sVideo("It's A Sin","Pet Shop Boys",
+ "Pet Shop Boys - It's A Sin (question).mp4",
+ "Pet Shop Boys - It's A Sin (answer).mp4",
+ ["West End Girls","Always on My Mind","What Have I Done to Deserve This?"],
+ ["Erasure","Depeche Mode","Bronski Beat"]),
+
+ make80sVideo("Can't Fight This Feeling","REO Speedwagon",
+ "REO Speedwagon - Can't Fight This Feeling (question).mp4",
+ "REO Speedwagon - Can't Fight This Feeling (answer).mp4",
+ ["Keep On Loving You","Take It on the Run","Time for Me to Fly"],
+ ["Foreigner","Journey","Chicago"]),
+
+ make80sVideo("Live Is Life","OPUS",
+ "OPUS - Live Is Life (question).mp4",
+ "OPUS - Live Is Life (answer).mp4",
+ ["Rock Me Amadeus","The Final Countdown","99 Luftballons"],
+ ["Falco","Europe","Nena"]),
+
+ make80sVideo("Broken Wings","Mr. Mister",
+ "Mr. Mister - Broken Wings (question).mp4",
+ "Mr. Mister - Broken Wings (answer).mp4",
+ ["Kyrie","Is It Love","Take These Broken Wings"],
+ ["Toto","Cutting Crew","The Outfield"]),
+
+ make80sVideo("Beds Are Burning","Midnight Oil",
+ "Midnight Oil - Beds Are Burning (question).mp4",
+ "Midnight Oil - Beds Are Burning (answer).mp4",
+ ["The Dead Heart","Blue Sky Mine","Forgotten Years"],
+ ["INXS","Men at Work","Crowded House"]),
+
+ make80sVideo("Kids in America","Kim Wilde",
+ "Kim Wilde - Kids in America (question).mp4",
+ "Kim Wilde - Kids in America (answer).mp4",
+ ["Cambodia","You Keep Me Hangin' On","Chequered Love"],
+ ["Cyndi Lauper","Belinda Carlisle","Samantha Fox"]),
+
+ make80sVideo("I Love Rock 'N Roll","Joan Jett & the Blackhearts",
+ "I Love Rock 'N Roll - Joan Jett & the Blackhearts (question).mp4",
+ "I Love Rock 'N Roll - Joan Jett & the Blackhearts (answer).mp4",
+ ["Bad Reputation","Crimson and Clover","I Hate Myself for Loving You"],
+ ["Pat Benatar","The Runaways","Heart"]),
+
+ make80sVideo("A Good Heart","Feargal Sharkey",
+ "Feargal Sharkey - A Good Heart (question).mp4",
+ "Feargal Sharkey - A Good Heart (answer).mp4",
+ ["You Little Thief","Listen to Your Father","Ain't No Sunshine"],
+ ["Paul Young","Nik Kershaw","Howard Jones"]),
+
+ make80sVideo("Sweet Dreams (Are Made of This)","Eurythmics",
+ "Eurythmics, Annie Lennox, Dave Stewart - Sweet Dreams (question).mp4",
+ "Eurythmics, Annie Lennox, Dave Stewart - Sweet Dreams (answer).mp4",
+ ["Here Comes the Rain Again","Would I Lie to You?","There Must Be an Angel"],
+ ["Tears for Fears","The Human League","Blondie"]),
+
+ make80sVideo("Time After Time","Cyndi Lauper",
+ "Cyndi Lauper - Time After Time (question).mp4",
+ "Cyndi Lauper - Time After Time (answer).mp4",
+ ["Girls Just Want to Have Fun","True Colors","She Bop"],
+ ["Madonna","Belinda Carlisle","Kim Wilde"]),
+
+ // Second Bryan Adams clip pair — filenames kept exactly as supplied.
+
+ make80sVideo("(Everything I Do) I Do It For You","Bryan Adams",
+ "Bryan Adams - (Everything I Do) I Do It For You (question) (2).mp4",
+ "Bryan Adams - (Everything I Do) I Do It For You (answer) (2).mp4",
+ ["Heaven","Summer of '69","Please Forgive Me"],
+ ["Richard Marx","Roxette","Rod Stewart"]),
+
+ make80sVideo("Making Love Out of Nothing At All","Air Supply",
+ "Air Supply - Making Love Out of Nothing At All (question).mp4",
+ "Air Supply - Making Love Out of Nothing At All (answer).mp4",
+ ["All Out of Love","Lost in Love","Even the Nights Are Better"],
+ ["Chicago","Foreigner","REO Speedwagon"])
 
 ];
