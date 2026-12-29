@@ -588,6 +588,10 @@ html,
 body {
   overscroll-behavior-y: none;
 }
+ /* HIDE SCOREBOARD WHILE PLAYERS ARE ANSWERING */
+body.player-question-view #liveScoreboardPanel{
+ display:none!important;
+}
 </style>
 </head>
 
@@ -1825,7 +1829,13 @@ function roundWinner(){
 /* MAIN GAME DISPLAY */
 function render(){
  if(!game)return;
-
+ document.body.classList.toggle(
+  "player-question-view",
+  !isHost &&
+  game.status==="playing" &&
+  game.phase==="question"
+ );
+ 
  document.body.classList.add("in-game");
 
  $("gameHeaderTitle").textContent=
