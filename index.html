@@ -1798,7 +1798,7 @@ async function refreshGame(){
   const [gameResult,playersResult]=await Promise.all([
    db.from("games")
     .select(`
-.select(`
+
  id,game_code,host_name,status,current_question,
  question_started_at,question_order,phase,phase_started_at,
  finished_at,is_paused,paused_remaining_seconds,
