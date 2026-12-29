@@ -1032,34 +1032,43 @@ footer{
   <p class="small">FINAL LEADERBOARD · POINTS AND AVERAGE ANSWER TIME</p>
 <div id="finalScores"></div>
 
-<!-- NEON TOP 10 HALL OF FAME -->
-<div class="hof-panel">
 
-  <div class="hof-title">🏆 ALL-TIME LEGENDS 🏆</div>
-  <div class="hof-subtitle">BAKGAT VIBES · TOP 10 PLAYERS</div>
+  🏠 MAIN SCREEN / NEW GAME
+</button>
+ </div>
+</section>
+<!-- FINAL HALL OF FAME SCREEN -->
+<section id="finalHallOfFame" class="hidden">
+ <div class="panel">
 
-  <div class="hof-head">
+  <h2>🏆 THE LEGENDS LIVE ON! 🏆</h2>
+
+  <div class="hof-panel">
+   <div class="hof-title">🏆 ALL-TIME LEGENDS 🏆</div>
+   <div class="hof-subtitle">BAKGAT VIBES · TOP 10 PLAYERS</div>
+
+   <div class="hof-head">
     <span>RANK</span>
     <span>PLAYER</span>
     <span>PTS</span>
     <span>WINS</span>
     <span>AVG</span>
-  </div>
+   </div>
 
-  <div id="hallOfFameList">
+   <div id="finalHallOfFameList">
     <div class="hof-loading">LOADING LEGENDS...</div>
+   </div>
+
+   <div class="hof-footer">THE LEGENDS NEVER STOP PLAYING</div>
   </div>
 
-  <div class="hof-footer">THE LEGENDS NEVER STOP PLAYING</div>
+  <button class="new-game-button" onclick="location.reload()">
+   🏠 MAIN SCREEN / NEW GAME
+  </button>
 
-</div>
-
-<button class="new-game-button" onclick="location.reload()">
-  🏠 MAIN SCREEN / NEW GAME
-</button>
  </div>
 </section>
-
+ 
 <p id="message"></p>
 </main>
 
@@ -1983,6 +1992,50 @@ function roundWinner(){
 
  return correctPlayers.length?correctPlayers[0]:null;
 }
+/* FINAL WINNER SCREEN — SHARED 10 SECOND TIMER */
+let finalScreenStartedForGame=null;
+let finalScreenTimer=null;
+
+function updateFinalScreen(){
+
+ if(!game||game.status!=="finished")return;
+
+ const finishedAt=Date.parse(
+  game.finished_at||game.phase_started_at
+ );
+
+ if(!Number.isFinite(finishedAt))return;
+
+ const currentGameId=game.id;
+
+ const elapsed=(Date.now()-finishedAt)/1000;
+ const remainingSeconds=Math.max(0,10-elapsed);
+
+ if(remainingSeconds>0){
+
+  show("finished");
+  hide("finalHallOfFame");
+
+  if(!finalScreenTimer){
+   finalScreenTimer=setInterval(updateFinalScreen,250);
+  }
+
+  return;
+ }
+
+ if(finalScreenTimer){
+  clearInterval(finalScreenTimer);
+  finalScreenTimer=null;
+ }
+
+ hide("finished");
+ show("finalHallOfFame");
+
+ if(finalScreenStartedForGame!==currentGameId){
+  finalScreenStartedForGame=currentGameId;
+  loadHallOfFame("finalHallOfFameList");
+ }
+}
 
 /* MAIN GAME DISPLAY */
 function render(){
@@ -2092,15 +2145,18 @@ function render(){
   lastPhase=game.phase;
  }
 
- if(game.status==="finished"){
+if(game.status==="finished"){
   stopTimer();
   stopBackgroundMusic();
   stopGameVideos();
+
   hide("lobby");
   hide("battle");
+
   show("finished");
   renderFinal();
- }
+  updateFinalScreen();
+}
 }
 
 
@@ -3183,27 +3239,32 @@ function renderFinal(){
 
 if(isHost&&sorted.length&&hostAccessToken){
 
- db.rpc("save_secure_hall_of_fame",{
-  p_game_id:game.id,
-  p_host_token:hostAccessToken
- }).then(({data,error})=>{
+ const saveKey="bakgat-hof-saved-"+game.id;
 
-  if(error){
-   say("Hall of Fame save: "+error.message);
-   return;
-  }
+ if(!sessionStorage.getItem(saveKey)){
 
-  console.log("Hall of Fame saved:",data);
-  loadHallOfFame();
+  sessionStorage.setItem(saveKey,"pending");
 
- });
+  db.rpc("save_secure_hall_of_fame",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  }).then(({data,error})=>{
 
-}else{
+   if(error){
+    sessionStorage.removeItem(saveKey);
+    say("Hall of Fame save: "+error.message);
+    return;
+   }
 
- loadHallOfFame();
+   sessionStorage.setItem(saveKey,"yes");
+   console.log("Hall of Fame saved:",data);
+
+  });
+
+ }
 
 }
-
+ 
  if(game.game_mode==="teams"){
   const t=teamTotals();
 
@@ -3215,7 +3276,12 @@ if(isHost&&sorted.length&&hostAccessToken){
    label+" · "+sorted[0].player_name+" is top player";
  }
 
- beep("winner");
+ const winnerSoundKey="bakgat-winner-sound-"+game.id;
+
+ if(!sessionStorage.getItem(winnerSoundKey)){
+  sessionStorage.setItem(winnerSoundKey,"yes");
+  beep("winner");
+ }
 }
 
 /* SOUND EFFECTS */
