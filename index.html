@@ -919,6 +919,71 @@ footer{
 .retro-cassette{
   z-index:1;
 }
+ .disco-ball{
+ position:absolute;
+ top:12px;
+ left:50%;
+ transform:translateX(-50%);
+ width:clamp(48px,8vw,75px);
+ aspect-ratio:1;
+ border-radius:50%;
+ background:
+  repeating-linear-gradient(45deg,transparent 0 7px,#48f5ff99 8px 9px),
+  repeating-linear-gradient(-45deg,#8b35ff 0 7px,#48f5ff 8px 9px);
+ border:2px solid #48f5ff;
+ box-shadow:
+  0 0 12px #48f5ff,
+  0 0 25px #48f5ff,
+  0 0 40px #ff29d9;
+ animation:discoBallSpin 8s linear infinite;
+ z-index:2;
+}
+.disco-ball:after{
+ content:"";
+ position:absolute;
+ top:50%;
+ left:50%;
+ width:220px;
+ height:220px;
+ transform:translate(-50%,-50%);
+ background:conic-gradient(
+  from 0deg,
+  transparent 0deg,
+  #48f5ff55 20deg,
+  transparent 45deg,
+  #ff29d955 90deg,
+  transparent 130deg,
+  #8b35ff55 180deg,
+  transparent 230deg,
+  #48f5ff55 280deg,
+  transparent 360deg
+ );
+ filter:blur(12px);
+ border-radius:50%;
+ animation:discoBeamPulse 3s ease-in-out infinite alternate;
+ pointer-events:none;
+}
+
+@keyframes discoBeamPulse{
+ from{opacity:.25;scale:.8}
+ to{opacity:.9;scale:1.3}
+}
+.disco-ball-shine{
+ position:absolute;
+ top:12%;
+ left:20%;
+ width:25%;
+ height:25%;
+ border-radius:50%;
+ background:#fff;
+ filter:blur(5px);
+ box-shadow:0 0 12px #fff;
+}
+
+@keyframes discoBallSpin{
+ from{rotate:0deg}
+ to{rotate:360deg}
+}
  
 </style>
 </head>
@@ -949,7 +1014,10 @@ footer{
     <span class="speaker-medium"></span>
   </div>
 </div>
-
+<div class="disco-ball" aria-hidden="true">
+ <div class="disco-ball-shine"></div>
+</div>
+  
   <div class="retro-cassette">
    <div class="cassette-label">
     <h1>Wynand`s 80s mix</h1>
