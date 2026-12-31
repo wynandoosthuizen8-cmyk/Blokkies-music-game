@@ -153,11 +153,27 @@ footer{padding:20px;color:#9585b9;font-size:12px}
   inset 0 0 35px #48f5ff22;
 }
 .home-hero:before{
- content:"";position:absolute;inset:0;pointer-events:none;
- background:repeating-linear-gradient(
-  180deg,transparent 0px,transparent 20px,
-  #ff29d911 21px,#ff29d911 23px
- );
+ content:"";
+ position:absolute;
+ inset:-50%;
+ pointer-events:none;
+ background:
+  conic-gradient(
+   from 0deg,
+   transparent 0deg,
+   #48f5ff22 35deg,
+   transparent 75deg,
+   #ff29d933 150deg,
+   transparent 210deg,
+   #8b35ff33 280deg,
+   transparent 360deg
+  );
+ animation:discoLights 12s linear infinite;
+}
+
+@keyframes discoLights{
+ from{transform:rotate(0deg)}
+ to{transform:rotate(360deg)}
 }
 .retro-cassette{
  position:relative;max-width:850px;margin:12px auto 24px;padding:24px 15px;
@@ -169,11 +185,22 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 .cassette-label{
  padding:18px 8px;
  border-radius:10px;
- background:#09051c;
+ background:linear-gradient(135deg,#080817,#101d46,#080817);
  border:2px solid #48f5ff;
  box-shadow:
-  inset 0 0 12px #48f5ff22,
-  0 0 12px #48f5ff66;
+  inset 0 0 15px #48f5ff55,
+  0 0 12px #48f5ff,
+  0 0 28px #ff29d9;
+ animation:labelGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes labelGlow{
+ from{
+  box-shadow:inset 0 0 10px #48f5ff33,0 0 10px #48f5ff;
+ }
+ to{
+  box-shadow:inset 0 0 20px #48f5ff77,0 0 20px #48f5ff,0 0 35px #ff29d9;
+ }
 }
 .cassette-label h1{
  margin:0;
@@ -200,10 +227,18 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  border:4px solid #8c55ff;border-radius:20px;background:#080513;
 }
 .cassette-reel{
- width:clamp(45px,9vw,85px);aspect-ratio:1;
- border:7px solid #ff29d9;border-radius:50%;
+ width:clamp(45px,9vw,85px);
+ aspect-ratio:1;
+ border:7px solid #ff29d9;
+ border-radius:50%;
  background:repeating-conic-gradient(#48f5ff 0deg 15deg,#241044 15deg 30deg);
- box-shadow:0 0 15px #ff29d9;
+ box-shadow:0 0 15px #ff29d9,0 0 25px #48f5ff;
+ animation:cassetteSpin 3s linear infinite;
+}
+
+@keyframes cassetteSpin{
+ from{transform:rotate(0deg)}
+ to{transform:rotate(360deg)}
 }
 .cassette-window{
  flex:1;height:48px;border:3px solid #48f5ff;border-radius:8px;
@@ -218,30 +253,30 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  width:min(90%,650px);
  margin:20px auto 12px;
  padding:17px 12px;
-
  border:3px solid #48f5ff;
  border-radius:18px;
-
- background:#09051c;
-
+ background:linear-gradient(90deg,#071a45,#241044,#071a45);
  color:#09051c;
  -webkit-text-fill-color:#09051c;
  -webkit-text-stroke:1.5px #48f5ff;
-
  font-size:clamp(23px,5vw,40px);
  font-weight:1000;
-
  text-shadow:
   0 0 2px #fff,
-  0 0 5px #48f5ff,
-  0 0 10px #48f5ff,
-  0 0 20px #00dfff,
-  0 0 35px #00dfff;
-
+  0 0 8px #48f5ff,
+  0 0 18px #00dfff,
+  0 0 30px #ff29d9;
  box-shadow:
-  0 0 10px #48f5ff,
-  0 0 25px #00dfff,
-  inset 0 0 12px #48f5ff33;
+  0 0 12px #48f5ff,
+  0 0 28px #00dfff,
+  0 0 40px #ff29d966,
+  inset 0 0 15px #48f5ff33;
+ animation:startPulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes startPulse{
+ from{filter:brightness(.8)}
+ to{filter:brightness(1.4)}
 }
 .hero-radio{
  display:block;width:min(65%,390px);margin:12px auto 5px;padding:10px 8px;
@@ -811,15 +846,17 @@ footer{
  /* 80s DISCO NEON SPEAKERS */
 
 .disco-speakers{
-  position:absolute;
-  top:42%;
-  left:8px;
-  right:8px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  pointer-events:none;
-  z-index:0;
+ position:absolute;
+ top:42%;
+ left:8px;
+ right:8px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ pointer-events:none;
+ z-index:0;
+ opacity:.9;
+ filter:drop-shadow(0 0 12px #48f5ff);
 }
 
 .disco-speaker{
