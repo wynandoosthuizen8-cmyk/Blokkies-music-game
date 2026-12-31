@@ -1033,19 +1033,30 @@ footer{
  to{transform:rotate(360deg)}
 }
 
-/* NEON SPEAKERS */
+/* NEON SPEAKERS — VISIBLE BESIDE CASSETTE */
 .disco-speakers{
  position:absolute;
- top:42%;
+ top:50%;
  left:8px;
  right:8px;
+ transform:translateY(-50%);
  display:flex;
  justify-content:space-between;
  align-items:center;
  pointer-events:none;
- z-index:1;
- opacity:.95;
- filter:drop-shadow(0 0 12px #48f5ff);
+ z-index:3;
+ opacity:1;
+ filter:drop-shadow(0 0 15px #48f5ff);
+}
+
+.disco-speaker{
+ position:relative;
+ width:clamp(65px,13vw,125px);
+ height:clamp(150px,27vw,220px);
+ border:3px solid #48f5ff;
+ border-radius:12px;
+ background:linear-gradient(145deg,#15102e,#050510);
+ box-shadow:0 0 15px #48f5ff, inset 0 0 15px #ff29d9;
 }
 
 .disco-speaker{
