@@ -1,191 +1,4072 @@
-html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Party Music Quiz</title>
-    <!-- PeerJS for free live multiplayer connections -->
-    <script src="https://unpkg.com"></script>
-    <!-- QRCode.js for instant TV screen QR codes -->
-    <script src="https://cloudflare.com"></script>
-    <style>
-        :root {
-            --bg: #121212;
-            --card: #1e1e1e;
-            --primary: #1db954;
-            --text: #ffffff;
-            --muted: #b3b3b3;
-            --red: #e21b3c;
-            --blue: #1368ce;
-            --yellow: #d89e00;
-            --green: #26890c;
-        }
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; text-align: center; }
-        .container { max-width: 900px; margin: 0 auto; }
-        .card { background: var(--card); border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
-        h1 { margin-top: 0; color: var(--primary); font-size: 2.2rem; }
-        button { background: var(--primary); color: #000; border: none; padding: 14px 28px; font-size: 1.1rem; font-weight: bold; border-radius: 50px; cursor: pointer; transition: 0.2s; }
-        button:hover { transform: scale(1.03); filter: brightness(1.1); }
-        button:disabled { background: #555; color: #888; cursor: not-allowed; transform: none; }
-        input { padding: 14px; font-size: 1.1rem; border-radius: 8px; border: 2px solid #333; background: #2a2a2a; color: white; width: 100%; max-width: 300px; margin-bottom: 16px; text-align: center; }
-        
-        /* QR & Lobby */
-        #qrcode { background: white; padding: 16px; border-radius: 12px; display: inline-block; margin: 16px auto; }
-        .player-list { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 20px 0; }
-        .player-badge { background: #2c2c2c; padding: 10px 20px; border-radius: 50px; font-weight: bold; border: 2px solid var(--primary); }
-        
-        /* Host Question View */
-        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
-        .opt-box { padding: 24px; border-radius: 12px; font-size: 1.3rem; font-weight: bold; display: flex; align-items: center; justify-content: center; min-height: 90px; }
-        .opt-0 { background: var(--red); }
-        .opt-1 { background: var(--blue); }
-        .opt-2 { background: var(--yellow); color: #000; }
-        .opt-3 { background: var(--green); }
-        .correct-highlight { outline: 6px solid #fff; transform: scale(1.03); }
-        .dimmed { opacity: 0.3; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BAKGAT VIBES</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 
-        /* Player Controller Buttons */
-        .player-pad { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; height: 60vh; margin-top: 16px; }
-        .pad-btn { border-radius: 16px; font-size: 2rem; color: white; border: none; cursor: pointer; }
-        .pad-btn:active { transform: scale(0.95); }
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#05051b;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ min-height:100vh;
+ background-image:
+  radial-gradient(ellipse at 50% 0%,#173b91 0%,transparent 45%),
+  radial-gradient(ellipse at 0% 50%,#501080 0%,transparent 50%),
+  radial-gradient(ellipse at 100% 50%,#071c63 0%,transparent 50%),
+  linear-gradient(180deg,#08051d,#03030d);
+}
+header{
+ padding:22px 10px;background:linear-gradient(90deg,#17052d,#30105c,#17052d);
+ border-bottom:3px solid #ff29d9;box-shadow:0 0 25px #ff29d966
+}
+h1{margin:0;color:#ff39dc;font-size:36px;letter-spacing:4px;text-shadow:0 0 12px #ff29d9}
+header p{color:#48f5ff;letter-spacing:3px}
+main{max-width:760px;margin:auto;padding:16px}
+.panel{
+ background:linear-gradient(145deg,#1b1040,#100b29);
+ border:1px solid #a442ff;box-shadow:0 0 15px #8d35ff55;
+ padding:20px;border-radius:16px;margin:15px 0
+}
+h2{color:#48f5ff;text-shadow:0 0 8px #48f5ff}
+input,select{
+ width:100%;padding:13px;margin:7px 0;border:2px solid #a442ff;
+ border-radius:9px;font-size:16px;background:#100b29;color:white
+}
+button{
+ background:linear-gradient(90deg,#ff29d9,#a442ff);color:white;border:0;
+ border-radius:10px;padding:13px 18px;margin:6px;font-size:15px;
+ font-weight:bold;cursor:pointer;box-shadow:0 0 12px #ff29d966
+}
+button:disabled{opacity:.35;cursor:not-allowed}
+.answer{
+ display:block;width:100%;text-align:left;background:#25164d;
+ border:1px solid #48f5ff
+}
+.answer.correct{background:#087b64}
+.hidden{display:none!important}
+.small{font-size:13px;color:#c5b9e8}
+#message{color:#48f5ff;min-height:24px;overflow-wrap:anywhere}
+#timer{font-size:58px;color:#ff39dc;font-weight:bold}
+#question{font-size:24.15px;line-height:1.4}
+#gameCode{font-size:38px;letter-spacing:7px;color:#48f5ff;font-weight:bold}
+.player,.finalPlayer{
+ background:#25164d;padding:12px;border-radius:9px;margin:7px;
+ border:1px solid #8d35ff;display:flex;justify-content:space-between;
+ gap:10px;align-items:center
+}
+#readyScreen{border:2px solid #ff39dc;padding:30px}
+#readyTimer{font-size:90px;color:#48f5ff;font-weight:bold;transition:transform .18s,text-shadow .18s}
+#readyTimer.countdown-final{color:#ffdb55;text-shadow:0 0 12px #ff29d9,0 0 30px #48f5ff;animation:countdownPulse .55s ease-in-out infinite alternate}
+#readyScreen.countdown-stage{border-color:#ffdb55;box-shadow:0 0 28px #ff29d9aa,inset 0 0 24px #48f5ff22;animation:stagePulse .8s ease-in-out infinite alternate}
+@keyframes countdownPulse{from{transform:scale(1)}to{transform:scale(1.16)}}
+@keyframes stagePulse{from{box-shadow:0 0 14px #ff29d966}to{box-shadow:0 0 32px #ff29d9,0 0 48px #48f5ff55}}
+#resultsScreen{border:2px solid #48ffad}
+ 
+ /* ROUND RESULTS — NEON ANSWER FEEDBACK */
 
-        /* Leaderboard */
-        .score-row { display: flex; justify-content: space-between; padding: 12px 20px; background: #2a2a2a; margin: 8px 0; border-radius: 8px; font-size: 1.2rem; font-weight: bold; }
-        .hidden { display: none !important; }
-    </style>
+.round-player.correct-answer{
+ background:rgba(0,255,65,.16);
+ border:2px solid #39ff14;
+ box-shadow:
+  0 0 7px #39ff14,
+  0 0 16px rgba(57,255,20,.65),
+  inset 0 0 10px rgba(57,255,20,.15);
+}
+
+.round-player.wrong-answer{
+ background:rgba(255,35,35,.16);
+ border:2px solid #ff3030;
+ box-shadow:
+  0 0 7px #ff3030,
+  0 0 16px rgba(255,48,48,.65),
+  inset 0 0 10px rgba(255,48,48,.15);
+}
+#nextCounter{float:right;color:#48f5ff;font-weight:bold}
+#winner{color:#ffdb55;font-size:30px}
+#pauseButton{background:linear-gradient(90deg,#ff9d00,#ff29d9)}
+#endButton{background:linear-gradient(90deg,#ff3030,#a00045)}
+.podium{display:flex;align-items:end;justify-content:center;gap:8px;margin:20px 0}
+.podium div{
+ flex:1;padding:15px 5px;border-radius:10px 10px 0 0;
+ background:#34205d;border:1px solid #ffdb55
+}
+.podium .first{min-height:130px;background:#5b4510}
+.podium .second{min-height:95px}
+.podium .third{min-height:75px}
+.teamA{border-color:#48f5ff}
+.teamB{border-color:#ff39d9}
+.avatar{font-size:24px;margin-right:7px}
+body.big main{max-width:1100px}
+body.big #question{font-size:37.8px}
+body.big #timer{font-size:90px}
+body.big .answer{font-size:23px;padding:20px}
+body.big h1{font-size:48px}
+footer{padding:20px;color:#9585b9;font-size:12px}
+
+/* PICTURE QUESTIONS */
+.question-picture{
+ display:block;max-width:100%;width:auto;max-height:340px;
+ object-fit:contain;margin:16px auto;border:3px solid #48f5ff;
+ border-radius:12px;box-shadow:0 0 18px #48f5ff66;background:#100b29;
+}
+.picture-credit{
+ font-size:12px;color:#c5b9e8;margin:5px 0 14px;text-align:center;
+}
+.picture-credit details{display:inline-block;text-align:left}
+.picture-credit summary{
+ color:#48f5ff;cursor:pointer;text-decoration:underline;list-style:none
+}
+.picture-credit summary::-webkit-details-marker{display:none}
+.picture-credit .credit-details{
+ margin-top:7px;padding:9px;max-width:320px;background:#100b29;
+ border:1px solid #8d35ff;border-radius:8px;line-height:1.5
+}
+.picture-credit a{color:#48f5ff}
+.question-video{
+ display:block;width:100%;max-width:640px;max-height:360px;margin:16px auto;
+ background:#000;border:3px solid #48f5ff;border-radius:12px;
+ box-shadow:0 0 18px #48f5ff66;
+}
+
+/* BAKGAT VIBES - RETRO CASSETTE MAIN SCREEN */
+.home-hero{
+ position:relative;
+ overflow:hidden;
+ padding:30px 12px 24px;
+ margin:10px 0 25px;
+ border:2px solid #48f5ff;
+ border-radius:22px;
+ background:
+  radial-gradient(circle at 50% 10%,#48f5ff55,transparent 30%),
+  radial-gradient(ellipse at 0% 100%,#ff29d966,transparent 45%),
+  radial-gradient(ellipse at 100% 100%,#8b35ff77,transparent 45%),
+  linear-gradient(180deg,#071a45,#100326 60%,#03030d);
+ box-shadow:
+  0 0 15px #48f5ff,
+  0 0 35px #ff29d988,
+  inset 0 0 35px #48f5ff22;
+}
+.home-hero:before{
+ content:"";
+ position:absolute;
+ inset:-50%;
+ pointer-events:none;
+ background:
+  conic-gradient(
+   from 0deg,
+   transparent 0deg,
+   #48f5ff22 35deg,
+   transparent 75deg,
+   #ff29d933 150deg,
+   transparent 210deg,
+   #8b35ff33 280deg,
+   transparent 360deg
+  );
+ animation:discoLights 12s linear infinite;
+}
+
+@keyframes discoLights{
+ from{transform:rotate(0deg)}
+ to{transform:rotate(360deg)}
+}
+.retro-cassette{
+ position:relative;max-width:850px;margin:12px auto 24px;padding:24px 15px;
+ border:5px solid #8b55ff;border-radius:24px;
+ background:linear-gradient(145deg,#292044,#080817 65%,#25103e);
+ box-shadow:0 0 18px #a855f7,0 0 35px #ff29d988,inset 0 0 18px #48f5ff44;
+ transform:rotate(-1deg);
+}
+.cassette-label{
+ padding:18px 8px;
+ border-radius:10px;
+ background:linear-gradient(135deg,#080817,#101d46,#080817);
+ border:2px solid #48f5ff;
+ box-shadow:
+  inset 0 0 15px #48f5ff55,
+  0 0 12px #48f5ff,
+  0 0 28px #ff29d9;
+ animation:labelGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes labelGlow{
+ from{
+  box-shadow:inset 0 0 10px #48f5ff33,0 0 10px #48f5ff;
+ }
+ to{
+  box-shadow:inset 0 0 20px #48f5ff77,0 0 20px #48f5ff,0 0 35px #ff29d9;
+ }
+}
+.cassette-label h1{
+ margin:0;
+ font-size:clamp(30px,7vw,68px);
+ font-weight:1000;
+ font-style:italic;
+ letter-spacing:2px;
+
+ color:#09051c;
+ -webkit-text-fill-color:#09051c;
+ -webkit-text-stroke:2px #48f5ff;
+
+ text-shadow:
+  0 0 2px #ffffff,
+  0 0 5px #48f5ff,
+  0 0 10px #48f5ff,
+  0 0 20px #00dfff,
+  0 0 35px #00dfff,
+  0 0 50px #00dfff;
+}
+.cassette-reels{
+ display:flex;align-items:center;justify-content:space-around;gap:12px;
+ margin:18px auto;max-width:560px;padding:12px;
+ border:4px solid #8c55ff;border-radius:20px;background:#080513;
+}
+.cassette-reel{
+ width:clamp(45px,9vw,85px);
+ aspect-ratio:1;
+ border:7px solid #ff29d9;
+ border-radius:50%;
+ background:repeating-conic-gradient(#48f5ff 0deg 15deg,#241044 15deg 30deg);
+ box-shadow:0 0 15px #ff29d9,0 0 25px #48f5ff;
+ animation:cassetteSpin 3s linear infinite;
+}
+
+@keyframes cassetteSpin{
+ from{transform:rotate(0deg)}
+ to{transform:rotate(360deg)}
+}
+.cassette-window{
+ flex:1;height:48px;border:3px solid #48f5ff;border-radius:8px;
+ background:linear-gradient(90deg,#16052c,#7b36ff,#16052c);
+}
+.cassette-tagline{
+ color:#ffdb35;font-size:clamp(18px,4vw,34px);font-weight:1000;
+ font-style:italic;text-shadow:0 0 12px #ff29d9;margin:12px 0 4px;
+}
+.hero-start{
+ display:block;
+ width:min(90%,650px);
+ margin:20px auto 12px;
+ padding:17px 12px;
+ border:3px solid #48f5ff;
+ border-radius:18px;
+ background:linear-gradient(90deg,#071a45,#241044,#071a45);
+ color:#09051c;
+ -webkit-text-fill-color:#09051c;
+ -webkit-text-stroke:1.5px #48f5ff;
+ font-size:clamp(23px,5vw,40px);
+ font-weight:1000;
+ text-shadow:
+  0 0 2px #fff,
+  0 0 8px #48f5ff,
+  0 0 18px #00dfff,
+  0 0 30px #ff29d9;
+ box-shadow:
+  0 0 12px #48f5ff,
+  0 0 28px #00dfff,
+  0 0 40px #ff29d966,
+  inset 0 0 15px #48f5ff33;
+ animation:startPulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes startPulse{
+ from{filter:brightness(.8)}
+ to{filter:brightness(1.4)}
+}
+.hero-radio{
+ display:block;width:min(65%,390px);margin:12px auto 5px;padding:10px 8px;
+ border:2px solid #48f5ff;border-radius:13px;background:#07152d;
+ color:#48f5ff;font-size:clamp(13px,2.5vw,19px);font-weight:bold;
+ box-shadow:0 0 12px #48f5ff88;
+}
+.hero-note{color:#ff70df;font-size:13px;font-weight:bold}
+.home-options{position:relative}
+.hero-start:active,.hero-radio:active{transform:scale(.97)}
+@media(max-width:600px){
+ .home-hero{padding:18px 7px}
+ .retro-cassette{padding:15px 9px}
+ .cassette-tagline{font-size:19px}
+ .hero-radio{width:75%}
+}
+
+/* HOST SCREEN */
+.host-shortcut{
+ background:linear-gradient(90deg,#ff9d00,#ff29d9);
+ border:1px solid #ffdb55;
+}
+.back-button{background:#34205d;border:1px solid #48f5ff}
+.host-heading{color:#ffdb55}
+
+/* COMPACT HOST CONTROLS */
+.host-controls{
+ border:1px solid #ff9d00;
+ background:linear-gradient(145deg,#21102f,#100b29);
+ margin-top:12px;padding:10px;
+ box-shadow:0 0 12px #ff9d0044;
+}
+.host-controls h2{font-size:17px;margin:5px 0;color:#ffdb55}
+.host-controls button{
+ padding:8px 11px;margin:3px;font-size:9px;
+ border-radius:7px;box-shadow:0 0 7px #ff29d944;
+}
+.host-controls .fast-button{background:linear-gradient(90deg,#ff9d00,#e85d04)}
+.host-controls .fast-button.active{
+ background:linear-gradient(90deg,#087b64,#48ffad);color:#fff;
+}
+
+/* RETRO DJ HOST DASHBOARD */
+.host-booth{
+ margin:8px 0 12px;padding:14px;border:1px solid #48f5ff;border-radius:12px;
+ background:linear-gradient(135deg,#100b29,#241044 55%,#111b39);
+ box-shadow:inset 0 0 18px #48f5ff18,0 0 16px #48f5ff22;text-align:left;
+}
+.host-booth-title{
+ display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap
+}
+.host-booth-title strong{color:#ffdb55;letter-spacing:1.5px;font-size:14px}
+.live-pill{color:#48ffad;font-size:11px;font-weight:bold;letter-spacing:1px}
+.host-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.host-metric{
+ padding:10px 6px;border:1px solid #8d35ff;border-radius:9px;
+ background:#09051c;text-align:center;min-width:0
+}
+.host-metric b{display:block;color:#48f5ff;font-size:19px;overflow-wrap:anywhere}
+.host-metric span{font-size:10px;color:#c5b9e8;letter-spacing:1px}
+.host-progress{height:7px;background:#09051c;border-radius:99px;overflow:hidden;margin-top:12px;border:1px solid #59318c}
+.host-progress>div{
+ height:100%;width:0;background:linear-gradient(90deg,#48f5ff,#ff29d9);
+ box-shadow:0 0 10px #48f5ff;transition:width .3s
+}
+.host-booth-note{font-size:11px;color:#c5b9e8;margin:8px 0 0;text-align:center}
+.player.me{border:2px solid #ffdb55;box-shadow:0 0 12px #ffdb5555}
+.player.me:after{content:'YOU';font-size:9px;color:#ffdb55;font-weight:bold;letter-spacing:1px}
+.player.answered{border-color:#48ffad}
+.player.waiting{border-color:#a442ff}
+#answerMessage{font-weight:bold;color:#48f5ff;min-height:22px}
+#answerMessage.feedback-correct{color:#48ffad;text-shadow:0 0 10px #48ffad}
+#answerMessage.feedback-wrong{color:#ff8aab}
+.score-value{display:inline-block;white-space:nowrap}
+.score-value.score-up{color:#ffdb55;text-shadow:0 0 12px #ffdb55;animation:scorePop .75s ease-out}
+@keyframes scorePop{
+ 0%{transform:scale(1)}
+ 35%{transform:scale(1.45) rotate(-3deg)}
+ 65%{transform:scale(1.12) rotate(2deg)}
+ 100%{transform:scale(1)}
+}
+#roundWinner{font-weight:bold;color:#ffdb55}
+#celebrationLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:100}
+.confetti-piece{
+ position:absolute;top:-18px;width:9px;height:15px;opacity:.95;
+ animation:confettiFall var(--fall,3s) linear forwards;
+ transform:rotate(var(--turn,0deg))
+}
+@keyframes confettiFall{
+ to{transform:translate3d(var(--drift,0px),110vh,0) rotate(760deg);opacity:.15}
+}
+.winner-glow{animation:winnerPulse 1.4s ease-in-out infinite alternate}
+@keyframes winnerPulse{
+ from{box-shadow:0 0 12px #ffdb5555}
+ to{box-shadow:0 0 30px #ff29d9,0 0 45px #48f5ff55}
+}
+@media(max-width:520px){
+ .host-metrics{gap:5px}
+ .host-metric{padding:8px 3px}
+ .host-metric b{font-size:16px}
+ .host-metric span{font-size:9px}
+ h1{font-size:28px}
+ main{padding:8px}
+ .panel{padding:13px}
+ #readyTimer{font-size:70px}
+ .podium{gap:4px}
+ .podium div{font-size:12px;padding:10px 3px}
+ .question-picture{max-height:260px}
+ .host-controls button{padding:7px 9px;font-size:9px}
+}
+
+/* COMPACT JOINED PLAYER SCREEN */
+body.in-game header{padding:5px 6px;margin:0}
+body.in-game header h1#gameHeaderTitle{
+  font-size:clamp(14px,3vw,18px);
+  letter-spacing:1px;color:#48f5ff;
+  text-shadow:0 0 6px #48f5ff,0 0 12px #ff29d9;margin:3px 0;
+}
+body.in-game header p{
+  font-size:9px;margin:2px 0;letter-spacing:1px;
+}
+body.in-game main{padding:5px}
+body.in-game .panel{margin:5px 0}
+body.in-game #readyTimer{font-size:45px}
+body.in-game #timer{font-size:32px}
+body.in-game #nextCounter{font-size:11px}
+body.in-game #question{font-size:17px;line-height:1.25;margin:6px 0}
+body.in-game .question-video{
+  max-height:250px;max-width:540px;width:100%;margin:6px auto;
+}
+body.in-game #liveScoreboardPanel{padding:5px 8px;margin:4px 0}
+body.in-game #liveScoreboardPanel h2{font-size:11px;margin:1px 0 3px}
+body.in-game #liveScoreboardPanel .player{
+  padding:3px 5px;margin:2px 0;gap:4px;font-size:10px;
+}
+body.in-game #liveScoreboardPanel .player .small{font-size:8px}
+body.in-game #liveScoreboardPanel .score-value{font-size:10px}
+
+/* BAKGAT VIBES — NEON ARCADE QUESTION */
+#question{
+  font-family:'Orbitron', sans-serif;
+  font-weight:900;
+  font-size:30.2px;
+  line-height:1.35;
+  color:#00f7ff;
+  text-shadow:
+    0 0 5px #00f7ff,
+    0 0 12px #00eaff,
+    0 0 22px #ff00de,
+    0 0 35px #ff00de;
+}
+
+/* BIG SCREEN */
+body.big #question{font-size:47.25px}
+
+/* MOBILE GAME SCREEN */
+body.in-game #question{
+  font-size:21.25px;
+  line-height:1.3;
+  margin:6px 0;
+}
+
+/* =================================
+   NEON HALL OF FAME
+================================= */
+
+.hof-panel{
+  width:100%;
+  max-width:650px;
+  margin:28px auto 20px;
+  padding:20px 12px;
+  background:linear-gradient(145deg,#100b2b,#08051b);
+  border:2px solid #00f7ff;
+  border-radius:18px;
+  box-shadow:0 0 8px #00f7ff,
+    0 0 20px rgba(0,247,255,.45),
+    inset 0 0 18px rgba(0,247,255,.12);
+  overflow:hidden;
+}
+
+.hof-title{
+  color:#ffe66d;
+  font-size:clamp(19px,4vw,27px);
+  font-weight:900;
+  text-align:center;
+  text-shadow:0 0 6px #ffb700,
+    0 0 15px #ff8c00;
+  margin-bottom:7px;
+}
+
+.hof-subtitle{
+  color:#00f7ff;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:3px;
+  text-align:center;
+  margin-bottom:20px;
+  text-shadow:0 0 9px #00f7ff;
+}
+
+.hof-head,
+.hof-row{
+  display:grid;
+  grid-template-columns:38px minmax(0,1fr) 48px 42px 65px;
+  gap:5px;
+  align-items:center;
+  text-align:center;
+}
+
+.hof-head{
+  color:#ff4dff;
+  font-size:10px;
+  font-weight:900;
+  padding:10px 5px;
+  border-bottom:1px solid rgba(255,77,255,.5);
+}
+
+.hof-row{
+  min-height:43px;
+  padding:8px 5px;
+  margin:5px 0;
+  border-radius:8px;
+  background:rgba(255,255,255,.045);
+  color:#fff;
+  font-size:12px;
+  border:1px solid rgba(0,247,255,.13);
+}
+
+.hof-row:nth-child(1){
+  background:rgba(255,215,0,.13);
+  border:1px solid #ffd700;
+}
+
+.hof-row:nth-child(2){
+  border-color:rgba(192,192,192,.6);
+}
+
+.hof-row:nth-child(3){
+  border-color:rgba(205,127,50,.6);
+}
+
+.hof-rank{
+  color:#00f7ff;
+  font-weight:900;
+  font-size:15px;
+}
+
+.hof-name{
+  color:#fff;
+  font-weight:900;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+
+.hof-points{
+  color:#ffe66d;
+  font-weight:900;
+}
+
+.hof-wins{
+  color:#ff4dff;
+  font-weight:900;
+}
+
+.hof-time{
+  color:#00f7ff;
+  font-weight:900;
+  font-size:11px;
+  text-shadow:0 0 6px #00f7ff;
+}
+
+.hof-loading,
+.hof-empty{
+  color:#00f7ff;
+  text-align:center;
+  padding:22px 5px;
+  font-weight:900;
+}
+
+.hof-footer{
+  color:#ff4dff;
+  text-align:center;
+  font-size:10px;
+  letter-spacing:2px;
+  font-weight:900;
+  margin-top:18px;
+  text-shadow:0 0 8px #ff4dff;
+}
+
+.new-game-button{
+  display:block;
+  width:100%;
+  max-width:400px;
+  margin:25px auto 10px;
+  padding:17px 12px;
+  border:2px solid #00f7ff;
+  border-radius:12px;
+  background:linear-gradient(90deg,#15104b,#35105d);
+  color:#fff;
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:1px;
+  box-shadow:0 0 12px #00f7ff;
+  text-shadow:0 0 8px #00f7ff;
+  cursor:pointer;
+}
+
+.new-game-button:active{
+  transform:scale(.97);
+}
+
+ /* INTRO SCREEN SHORTCUT BUTTONS */
+
+.intro-shortcuts{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:12px;
+ max-width:430px;
+ margin:12px auto 5px;
+ position:relative;
+ z-index:2;
+}
+
+.intro-shortcut{
+ flex:1;
+ min-width:0;
+ padding:11px 7px;
+ margin:3px;
+ border-radius:11px;
+ font-size:12px;
+ font-weight:900;
+ letter-spacing:.5px;
+ background:#100b29;
+}
+
+.qr-shortcut{
+ color:#48f5ff;
+ border:2px solid #48f5ff;
+ box-shadow:0 0 12px #48f5ff88;
+}
+
+.hof-shortcut{
+ color:#ffdb55;
+ border:2px solid #ff29d9;
+ box-shadow:0 0 12px #ff29d988;
+}
+
+.intro-shortcut:active{
+ transform:scale(.96);
+}
+
+@media(max-width:400px){
+ .intro-shortcut{
+  font-size:10px;
+  padding:10px 4px;
+ }
+}
+ /* PREVENT ACCIDENTAL MOBILE PULL-TO-REFRESH */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+ /* HIDE SCOREBOARD WHILE PLAYERS ARE ANSWERING */
+body.player-question-view #liveScoreboardPanel{
+ display:none!important;
+}
+ /* FULL-SCREEN PLAYER ANSWER BUTTONS */
+body.player-question-view #answers{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin-top:12px;
+}
+
+body.player-question-view #answers button{
+ min-height:65px;
+ font-size:16px;
+ padding:12px 8px;
+}
+ /* MAXIMISE PLAYER QUESTION SCREEN */
+@media(max-width:520px){
+ body.player-question-view header{
+  display:none;
+ }
+
+ body.player-question-view main{
+  padding:4px;
+  margin:0;
+ }
+
+ body.player-question-view #questionScreen{
+  margin:0;
+  padding:8px;
+  min-height:calc(100dvh - 16px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+ }
+
+ body.player-question-view #question{
+  font-size:clamp(19px,5vw,25px);
+  line-height:1.2;
+  margin:6px 0;
+ }
+
+ body.player-question-view #timer{
+  font-size:42px;
+  margin:4px 0;
+ }
+}
+
+/* KEEP PLAYER ANSWERS INSIDE THE PHONE SCREEN */
+/* KEEP PLAYER ANSWERS INSIDE THE PHONE SCREEN */
+@media(max-width:520px){
+ body.player-question-view #answers button{
+  min-height:58px;
+  height:100%;
+  font-size:clamp(13px,3.8vw,16px);
+  line-height:1.2;
+ }
+
+ body.player-question-view #phaseMessage{
+  font-size:10px;
+  margin:3px 0;
+ }
+
+ body.player-question-view #questionNumber{
+  font-size:11px;
+  margin:2px 0;
+ }
+
+ body.player-question-view .question-video{
+  max-height:25vh;
+  width:auto;
+  max-width:100%;
+  margin:5px auto;
+ }
+
+ body.player-question-view .question-picture{
+  max-height:22vh;
+  margin:5px auto;
+ }
+}
+ /* COMPACT ROUND RESULTS ON PHONES */
+@media(max-width:520px){
+
+ #resultsScreen{
+  padding:8px;
+  margin:4px 0;
+ }
+
+ #resultsScreen h2{
+  font-size:16px;
+  margin:5px 0;
+ }
+
+ #resultsScreen #nextCounter{
+  font-size:10px;
+ }
+
+ #resultsScreen .question-picture{
+  max-height:100px;
+  margin:4px auto;
+ }
+
+ #resultsScreen .question-video{
+  max-height:110px;
+  margin:4px auto;
+ }
+
+ #resultsScreen #correctAnswer{
+  font-size:17px;
+  margin:5px 0;
+ }
+
+ #resultsScreen #roundWinner{
+  font-size:12px;
+  margin:4px 0;
+ }
+
+ #resultsScreen .round-player{
+  padding:5px 7px;
+  margin:3px 0;
+  font-size:11px;
+ }
+
+}
+ /* REMOVE FOOTER FROM ALL SCREENS */
+footer{
+ display:none!important;
+}
+ /* COMPACT NEON DJ CONTROL DECK */
+.host-controls{
+ padding:7px;
+}
+
+.host-booth{
+ margin:5px 0 7px;
+ padding:8px;
+}
+
+.host-metrics{
+ gap:5px;
+ margin-top:7px;
+}
+
+.host-metric{
+ padding:5px 4px;
+}
+
+.host-metric b{
+ font-size:16px;
+}
+
+.host-progress{
+ margin-top:7px;
+}
+
+.host-booth-note{
+ margin:5px 0 0;
+ font-size:10px;
+}
+/* EXTRA COMPACT DJ CONTROL DECK */
+.host-controls{
+ padding:4px!important;
+ margin:4px 0!important;
+ gap:4px!important;
+}
+
+.host-booth{
+ padding:5px!important;
+ margin:3px 0!important;
+}
+
+.host-booth h2,
+.host-booth h3{
+ font-size:14px!important;
+ margin:3px 0!important;
+}
+
+.host-metrics{
+ gap:3px!important;
+ margin-top:4px!important;
+}
+
+.host-metric{
+ padding:3px!important;
+}
+
+.host-metric b{
+ font-size:13px!important;
+}
+
+.host-metric span{
+ font-size:9px!important;
+}
+
+.host-progress{
+ margin-top:4px!important;
+}
+
+.host-booth-note{
+ font-size:9px!important;
+ margin:3px 0 0!important;
+}
+ /* 80s DISCO NEON SPEAKERS */
+
+.disco-speakers{
+ position:absolute;
+ top:42%;
+ left:8px;
+ right:8px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ pointer-events:none;
+ z-index:0;
+ opacity:.9;
+ filter:drop-shadow(0 0 12px #48f5ff);
+}
+
+.disco-speaker{
+  position:relative;
+  width:clamp(55px,12vw,125px);
+  height:clamp(140px,25vw,220px);
+  border:3px solid #48f5ff;
+  border-radius:12px;
+  background:linear-gradient(145deg,#15102e,#050510);
+  box-shadow:0 0 12px #48f5ff, inset 0 0 15px #ff29d9;
+}
+
+.disco-speaker span{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  border-radius:50%;
+  background:#080817;
+}
+
+.speaker-small{
+  top:10%;
+  width:22%;
+  aspect-ratio:1;
+  border:3px solid #48f5ff;
+}
+
+.speaker-large{
+  top:32%;
+  width:65%;
+  aspect-ratio:1;
+  border:5px solid #48f5ff;
+  box-shadow:0 0 12px #48f5ff;
+  animation:speakerBass 1.2s ease-in-out infinite alternate;
+}
+
+.speaker-medium{
+  bottom:8%;
+  width:48%;
+  aspect-ratio:1;
+  border:4px solid #ff29d9;
+  box-shadow:0 0 12px #ff29d9;
+  animation:speakerBass 1.2s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes speakerBass{
+  0%{
+    box-shadow:0 0 5px #48f5ff;
+    filter:brightness(.65);
+  }
+  100%{
+    box-shadow:
+      0 0 12px #48f5ff,
+      0 0 25px #48f5ff,
+      0 0 40px #ff29d9;
+    filter:brightness(1.8);
+  }
+}
+
+.retro-cassette{
+  z-index:1;
+}
+ .disco-ball{
+ position:absolute;
+ top:12px;
+ left:50%;
+ transform:translateX(-50%);
+ width:clamp(48px,8vw,75px);
+ aspect-ratio:1;
+ border-radius:50%;
+ background:
+  repeating-linear-gradient(45deg,transparent 0 7px,#48f5ff99 8px 9px),
+  repeating-linear-gradient(-45deg,#8b35ff 0 7px,#48f5ff 8px 9px);
+ border:2px solid #48f5ff;
+ box-shadow:
+  0 0 12px #48f5ff,
+  0 0 25px #48f5ff,
+  0 0 40px #ff29d9;
+ animation:discoBallSpin 8s linear infinite;
+ z-index:2;
+}
+.disco-ball:after{
+ content:"";
+ position:absolute;
+ top:50%;
+ left:50%;
+ width:220px;
+ height:220px;
+ transform:translate(-50%,-50%);
+ background:conic-gradient(
+  from 0deg,
+  transparent 0deg,
+  #48f5ff55 20deg,
+  transparent 45deg,
+  #ff29d955 90deg,
+  transparent 130deg,
+  #8b35ff55 180deg,
+  transparent 230deg,
+  #48f5ff55 280deg,
+  transparent 360deg
+ );
+ filter:blur(12px);
+ border-radius:50%;
+ animation:discoBeamPulse 3s ease-in-out infinite alternate;
+ pointer-events:none;
+}
+
+@keyframes discoBeamPulse{
+ from{opacity:.25;scale:.8}
+ to{opacity:.9;scale:1.3}
+}
+.disco-ball-shine{
+ position:absolute;
+ top:12%;
+ left:20%;
+ width:25%;
+ height:25%;
+ border-radius:50%;
+ background:#fff;
+ filter:blur(5px);
+ box-shadow:0 0 12px #fff;
+}
+
+@keyframes discoBallSpin{
+ from{rotate:0deg}
+ to{rotate:360deg}
+}
+ 
+/* =========================================
+   BAKGAT VIBES — COMPLETE 80s DISCO THEME
+========================================= */
+
+.home-hero{
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ padding:30px 12px 24px;
+ margin:10px 0 25px;
+ border:2px solid #48f5ff;
+ border-radius:22px;
+ background:
+  radial-gradient(circle at 50% 8%,#48f5ff66,transparent 28%),
+  radial-gradient(ellipse at 0% 100%,#ff29d966,transparent 45%),
+  radial-gradient(ellipse at 100% 100%,#8b35ff88,transparent 45%),
+  linear-gradient(180deg,#071a45,#100326 60%,#03030d);
+ box-shadow:
+  0 0 15px #48f5ff,
+  0 0 35px #ff29d988,
+  inset 0 0 35px #48f5ff22;
+}
+
+/* ROTATING DISCO LIGHTS */
+.home-hero:before{
+ content:"";
+ position:absolute;
+ inset:-50%;
+ z-index:0;
+ pointer-events:none;
+ background:conic-gradient(
+  from 0deg,
+  transparent 0deg,
+  #48f5ff33 35deg,
+  transparent 75deg,
+  #ff29d944 150deg,
+  transparent 210deg,
+  #8b35ff44 280deg,
+  transparent 360deg
+ );
+ animation:discoLights 12s linear infinite;
+}
+
+@keyframes discoLights{
+ from{transform:rotate(0deg)}
+ to{transform:rotate(360deg)}
+}
+
+/* NEON SPEAKERS — VISIBLE BESIDE CASSETTE */
+.disco-speakers{
+ position:absolute;
+ top:50%;
+ left:8px;
+ right:8px;
+ transform:translateY(-50%);
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ pointer-events:none;
+ z-index:3;
+ opacity:1;
+ filter:drop-shadow(0 0 15px #48f5ff);
+}
+
+.disco-speaker{
+ position:relative;
+ width:clamp(65px,13vw,125px);
+ height:clamp(150px,27vw,220px);
+ border:3px solid #48f5ff;
+ border-radius:12px;
+ background:linear-gradient(145deg,#15102e,#050510);
+ box-shadow:0 0 15px #48f5ff, inset 0 0 15px #ff29d9;
+}
+
+.disco-speaker{
+ position:relative;
+ width:clamp(55px,12vw,125px);
+ height:clamp(140px,25vw,220px);
+ border:3px solid #48f5ff;
+ border-radius:12px;
+ background:linear-gradient(145deg,#15102e,#050510);
+ box-shadow:
+  0 0 12px #48f5ff,
+  inset 0 0 15px #ff29d9;
+}
+
+.disco-speaker span{
+ position:absolute;
+ left:50%;
+ transform:translateX(-50%);
+ border-radius:50%;
+ background:#080817;
+}
+
+.speaker-small{
+ top:10%;
+ width:22%;
+ aspect-ratio:1;
+ border:3px solid #48f5ff;
+ box-shadow:0 0 10px #48f5ff;
+}
+
+.speaker-large{
+ top:32%;
+ width:65%;
+ aspect-ratio:1;
+ border:5px solid #48f5ff;
+ box-shadow:0 0 12px #48f5ff;
+ animation:speakerBass 1.2s ease-in-out infinite alternate;
+}
+
+.speaker-medium{
+ bottom:8%;
+ width:48%;
+ aspect-ratio:1;
+ border:4px solid #ff29d9;
+ box-shadow:0 0 12px #ff29d9;
+ animation:speakerBass 1.2s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes speakerBass{
+ 0%{
+  box-shadow:0 0 5px #48f5ff;
+  filter:brightness(.65);
+ }
+ 100%{
+  box-shadow:
+   0 0 12px #48f5ff,
+   0 0 25px #48f5ff,
+   0 0 40px #ff29d9;
+  filter:brightness(1.8);
+ }
+}
+
+/* DISCO BALL */
+.disco-ball{
+ position:absolute;
+ top:12px;
+ left:50%;
+ transform:translateX(-50%);
+ width:clamp(48px,8vw,75px);
+ aspect-ratio:1;
+ border-radius:50%;
+ background:
+  repeating-linear-gradient(45deg,transparent 0 7px,#48f5ff99 8px 9px),
+  repeating-linear-gradient(-45deg,#8b35ff 0 7px,#48f5ff 8px 9px);
+ border:2px solid #48f5ff;
+ box-shadow:
+  0 0 12px #48f5ff,
+  0 0 25px #48f5ff,
+  0 0 40px #ff29d9;
+ animation:discoBallSpin 8s linear infinite;
+ z-index:4;
+}
+
+.disco-ball-shine{
+ position:absolute;
+ top:12%;
+ left:20%;
+ width:25%;
+ height:25%;
+ border-radius:50%;
+ background:#fff;
+ filter:blur(5px);
+ box-shadow:0 0 12px #fff;
+}
+
+@keyframes discoBallSpin{
+ from{rotate:0deg}
+ to{rotate:360deg}
+}
+
+/* DISCO BALL LIGHT BEAMS */
+.disco-ball:after{
+ content:"";
+ position:absolute;
+ top:35%;
+ left:50%;
+ width:min(90vw,800px);
+ height:420px;
+ transform:translateX(-50%);
+ background:conic-gradient(
+  from 180deg at 50% 0%,
+  transparent 0deg,
+  #48f5ff33 12deg,
+  transparent 24deg,
+  #ff29d944 35deg,
+  transparent 50deg,
+  #8b35ff44 65deg,
+  transparent 80deg,
+  #48f5ff33 90deg,
+  transparent 100deg
+ );
+ filter:blur(12px);
+ pointer-events:none;
+ z-index:-1;
+ animation:discoBeamPulse 3s ease-in-out infinite alternate;
+}
+
+@keyframes discoBeamPulse{
+ from{opacity:.25;scale:.8}
+ to{opacity:.9;scale:1.1}
+}
+
+/* MIX TAPE CASSETTE */
+.retro-cassette{
+ position:relative;
+ z-index:2;
+ max-width:850px;
+ margin:12px auto 24px;
+ padding:24px 15px;
+ border:5px solid #48f5ff;
+ border-radius:24px;
+ background:linear-gradient(145deg,#292044,#080817 65%,#25103e);
+ box-shadow:
+  0 0 18px #48f5ff,
+  0 0 35px #ff29d988,
+  inset 0 0 18px #48f5ff44;
+ transform:rotate(-1deg);
+}
+
+.cassette-label{
+ padding:18px 8px;
+ border-radius:10px;
+ background:linear-gradient(135deg,#080817,#101d46,#080817);
+ border:2px solid #48f5ff;
+ box-shadow:
+  inset 0 0 15px #48f5ff55,
+  0 0 12px #48f5ff,
+  0 0 28px #ff29d9;
+ animation:labelGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes labelGlow{
+ from{
+  box-shadow:inset 0 0 10px #48f5ff33,0 0 10px #48f5ff;
+ }
+ to{
+  box-shadow:inset 0 0 20px #48f5ff77,0 0 20px #48f5ff,0 0 35px #ff29d9;
+ }
+}
+
+.cassette-label h1{
+ margin:0;
+ font-size:clamp(30px,7vw,68px);
+ font-weight:1000;
+ font-style:italic;
+ letter-spacing:2px;
+ color:#09051c;
+ -webkit-text-fill-color:#09051c;
+ -webkit-text-stroke:2px #48f5ff;
+ text-shadow:
+  0 0 2px #fff,
+  0 0 5px #48f5ff,
+  0 0 10px #48f5ff,
+  0 0 20px #00dfff,
+  0 0 35px #00dfff,
+  0 0 50px #00dfff;
+}
+
+.cassette-reels{
+ display:flex;
+ align-items:center;
+ justify-content:space-around;
+ gap:12px;
+ margin:18px auto;
+ max-width:560px;
+ padding:12px;
+ border:4px solid #8c55ff;
+ border-radius:20px;
+ background:#080513;
+}
+
+.cassette-reel{
+ width:clamp(45px,9vw,85px);
+ aspect-ratio:1;
+ border:7px solid #ff29d9;
+ border-radius:50%;
+ background:repeating-conic-gradient(
+  #48f5ff 0deg 15deg,
+  #241044 15deg 30deg
+ );
+ box-shadow:0 0 15px #ff29d9,0 0 25px #48f5ff;
+ animation:cassetteSpin 3s linear infinite;
+}
+
+@keyframes cassetteSpin{
+ from{transform:rotate(0deg)}
+ to{transform:rotate(360deg)}
+}
+
+.cassette-window{
+ flex:1;
+ height:48px;
+ border:3px solid #48f5ff;
+ border-radius:8px;
+ background:linear-gradient(90deg,#16052c,#7b36ff,#16052c);
+}
+
+.cassette-tagline{
+ color:#ffdb35;
+ font-size:clamp(18px,4vw,34px);
+ font-weight:1000;
+ font-style:italic;
+ text-shadow:0 0 12px #ff29d9;
+ margin:12px 0 4px;
+}
+
+/* START BUTTON */
+.hero-start{
+ position:relative;
+ z-index:3;
+ display:block;
+ width:min(90%,650px);
+ margin:20px auto 12px;
+ padding:17px 12px;
+ border:3px solid #48f5ff;
+ border-radius:18px;
+ background:linear-gradient(90deg,#071a45,#241044,#071a45);
+ color:#09051c;
+ -webkit-text-fill-color:#09051c;
+ -webkit-text-stroke:1.5px #48f5ff;
+ font-size:clamp(23px,5vw,40px);
+ font-weight:1000;
+ text-shadow:
+  0 0 2px #fff,
+  0 0 8px #48f5ff,
+  0 0 18px #00dfff,
+  0 0 30px #ff29d9;
+ box-shadow:
+  0 0 12px #48f5ff,
+  0 0 28px #00dfff,
+  0 0 40px #ff29d966,
+  inset 0 0 15px #48f5ff33;
+ animation:startPulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes startPulse{
+ from{filter:brightness(.8)}
+ to{filter:brightness(1.4)}
+}
+
+/* INTRO SHORTCUTS */
+.intro-shortcuts{
+ position:relative;
+ z-index:3;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:12px;
+ max-width:430px;
+ margin:12px auto 5px;
+}
+
+.intro-shortcut{
+ flex:1;
+ min-width:0;
+ padding:11px 7px;
+ margin:3px;
+ border-radius:11px;
+ font-size:12px;
+ font-weight:900;
+ letter-spacing:.5px;
+ background:#100b29;
+}
+
+.qr-shortcut{
+ color:#48f5ff;
+ border:2px solid #48f5ff;
+ box-shadow:0 0 12px #48f5ff88;
+}
+
+.hof-shortcut{
+ color:#ffdb55;
+ border:2px solid #ff29d9;
+ box-shadow:0 0 12px #ff29d988;
+}
+
+.intro-shortcut:active,
+.hero-start:active{
+ transform:scale(.96);
+}
+
+/* RADIO BUTTONS */
+.hero-radio{
+ display:block;
+ width:min(65%,390px);
+ margin:12px auto 5px;
+ padding:10px 8px;
+ border:2px solid #48f5ff;
+ border-radius:13px;
+ background:#07152d;
+ color:#48f5ff;
+ font-size:clamp(13px,2.5vw,19px);
+ font-weight:bold;
+ box-shadow:0 0 12px #48f5ff88;
+}
+
+.hero-note{
+ color:#ff70df;
+ font-size:13px;
+ font-weight:bold;
+}
+
+.home-options{
+ position:relative;
+}
+
+/* PHONE LAYOUT */
+@media(max-width:600px){
+ .home-hero{
+  padding:18px 7px;
+ }
+
+ .retro-cassette{
+  padding:15px 9px;
+ }
+
+ .cassette-tagline{
+  font-size:19px;
+ }
+
+ .hero-radio{
+  width:75%;
+ }
+}
+
+@media(max-width:400px){
+ .intro-shortcut{
+  font-size:10px;
+  padding:10px 4px;
+ }
+}
+
+/* REDUCE ANIMATION IF DEVICE REQUESTS IT */
+@media(prefers-reduced-motion:reduce){
+ .home-hero:before,
+ .disco-ball,
+ .disco-ball:after,
+ .speaker-large,
+ .speaker-medium,
+ .cassette-reel,
+ .cassette-label,
+ .hero-start{
+  animation:none!important;
+ }
+}
+
+</style>
 </head>
+
 <body>
+<div id="celebrationLayer" aria-hidden="true"></div>
+<audio id="backgroundMusic" preload="auto"></audio>
+<audio id="quizMusic" preload="auto" loop></audio>
+<header id="gameHeader">
+ <h1 id="gameHeaderTitle">🎵 BAKGAT VIBES 🎵</h1>
+ <p>ULTIMATE MUSIC BATTLE</p>
+</header>
 
-<div class="container">
-    <!-- LANDING / HOST SETUP -->
-    <div id="host-lobby" class="card">
-        <h1>🎵 Party Music Quiz</h1>
-        <p style="color: var(--muted);">Cast this screen to your TV. Have up to 5 players scan the QR code below!</p>
-        <div id="status-msg">Generating room & QR code...</div>
-        <div id="qrcode" class="hidden"></div>
-        <p id="join-url-text" style="font-size: 0.9rem; color: var(--muted); word-break: break-all;"></p>
-        
-        <h3>Connected Players (<span id="player-count">0</span>/5)</h3>
-        <div id="player-list" class="player-list"></div>
-        
-        <button id="start-btn" onclick="startGame()" disabled>Waiting for Players...</button>
-    </div>
+<main>
 
-    <!-- HOST GAME SCREEN (CAST TO TV) -->
-    <div id="host-game" class="card hidden">
-        <div style="display: flex; justify-content: space-between; color: var(--muted); font-weight: bold;">
-            <span id="q-progress">Question 1 / 5</span>
-            <span id="answers-received">Answers: 0 / 0</span>
-        </div>
-        <h2 id="question-text" style="font-size: 2rem; margin: 24px 0;">Question goes here</h2>
-        
-        <div class="options-grid">
-            <div id="host-opt-0" class="opt-box opt-0">A</div>
-            <div id="host-opt-1" class="opt-box opt-1">B</div>
-            <div id="host-opt-2" class="opt-box opt-2">C</div>
-            <div id="host-opt-3" class="opt-box opt-3">D</div>
-        </div>
+<section id="welcomeScreen">
+ <div class="home-hero">
+  <div class="disco-speakers" aria-hidden="true">
+  <div class="disco-speaker">
+    <span class="speaker-small"></span>
+    <span class="speaker-large"></span>
+    <span class="speaker-medium"></span>
+  </div>
 
-        <div style="margin-top: 24px;">
-            <button id="reveal-btn" onclick="revealAnswer()">Reveal Answer</button>
-            <button id="next-btn" class="hidden" onclick="nextQuestion()">Next Question ➔</button>
-        </div>
-    </div>
-
-    <!-- HOST FINAL SCOREBOARD -->
-    <div id="host-end" class="card hidden">
-        <h1>🏆 Final Scoreboard</h1>
-        <div id="final-scores"></div>
-        <button onclick="location.reload()" style="margin-top: 20px;">Play Again</button>
-    </div>
-
-    <!-- PLAYER JOIN SCREEN (ON FRIENDS' PHONES) -->
-    <div id="player-join" class="card hidden">
-        <h1>🎵 Join Music Quiz</h1>
-        <p>Enter your nickname to join the TV game:</p>
-        <input type="text" id="player-name" placeholder="Your Name" maxlength="15">
-        <br>
-        <button id="join-btn" onclick="joinRoom()">Join Game</button>
-        <p id="player-status" style="color: var(--primary); margin-top: 16px;"></p>
-    </div>
-
-    <!-- PLAYER CONTROLLER SCREEN -->
-    <div id="player-controller" class="card hidden">
-        <div style="display: flex; justify-content: space-between; font-weight: bold;">
-            <span id="p-display-name">Player</span>
-            <span>Score: <span id="p-display-score">0</span></span>
-        </div>
-        <h3 id="p-instruction">Look at the TV screen!</h3>
-        
-        <div id="pad-buttons" class="player-pad hidden">
-            <button class="pad-btn opt-0" onclick="submitAnswer(0)">▲</button>
-            <button class="pad-btn opt-1" onclick="submitAnswer(1)">◆</button>
-            <button class="pad-btn opt-2" style="color:#000;" onclick="submitAnswer(2)">●</button>
-            <button class="pad-btn opt-3" onclick="submitAnswer(3)">■</button>
-        </div>
-    </div>
+  <div class="disco-speaker">
+    <span class="speaker-small"></span>
+    <span class="speaker-large"></span>
+    <span class="speaker-medium"></span>
+  </div>
 </div>
+<div class="disco-ball" aria-hidden="true">
+ <div class="disco-ball-shine"></div>
+</div>
+  
+  <div class="retro-cassette">
+   <div class="cassette-label">
+    <h1>Wynand`s 80s mix</h1>
+   </div>
+
+   <div class="cassette-reels">
+    <div class="cassette-reel"></div>
+    <div class="cassette-window"></div>
+    <div class="cassette-reel"></div>
+   </div>
+
+   <div class="cassette-tagline">
+    SIMPLY THE BEST!
+   </div>
+  </div>
+
+  <button class="hero-start"
+   onclick="startWelcomeScreen()">
+   🚀 START
+  </button>
+
+  <div class="intro-shortcuts">
+
+   <button class="intro-shortcut qr-shortcut"
+    onclick="openGameQR()">
+    📱 QR CODE
+   </button>
+
+   <button class="intro-shortcut hof-shortcut"
+    onclick="openHallOfFameScreen()">
+    🏆 HALL OF FAME
+   </button>
+
+  </div>
+
+ </div>
+</section>
+
+ <!-- QR CODE SCREEN -->
+<section id="qrScreen" class="hidden">
+
+ <div class="panel" style="text-align:center;">
+
+  <h2>📱 SCAN TO JOIN BAKGAT VIBES</h2>
+
+  <p class="small">
+   Scan this code with your phone camera to open the game.
+  </p>
+
+  <img
+   id="gameQrImage"
+   alt="BAKGAT VIBES QR Code"
+   style="
+    display:block;
+    width: min(80vw, 350px);
+    height:auto;
+    margin:20px auto;
+    padding:10px;
+    background:white;
+    border-radius:12px;
+   "
+  >
+
+  <p style="font-size:12px;overflow-wrap:anywhere;">
+   https://wynandoosthuizen8-cmyk.github.io/Blokkies-music-game/
+  </p>
+
+  <button onclick="closeIntroPanel()">
+   🏠 BACK TO MAIN SCREEN
+  </button>
+
+ </div>
+
+</section>
+
+ <!-- INTRO HALL OF FAME SCREEN -->
+<section id="hallOfFameScreen" class="hidden">
+
+ <div class="panel">
+
+  <div class="hof-panel">
+
+   <div class="hof-title">🏆 ALL-TIME LEGENDS 🏆</div>
+   <div class="hof-subtitle">BAKGAT VIBES · TOP 10 PLAYERS</div>
+
+   <div class="hof-head">
+    <span>RANK</span>
+    <span>PLAYER</span>
+    <span>PTS</span>
+    <span>WINS</span>
+    <span>AVG</span>
+   </div>
+
+   <div id="hallOfFameHomeList">
+    <div class="hof-loading">LOADING LEGENDS...</div>
+   </div>
+
+   <div class="hof-footer">
+    THE LEGENDS NEVER STOP PLAYING
+   </div>
+
+  </div>
+
+  <button class="new-game-button" onclick="closeIntroPanel()">
+   🏠 BACK TO MAIN SCREEN
+  </button>
+
+ </div>
+
+</section>
+
+<section id="home" class="hidden">
+ <div id="homeOptions" class="home-options">
+  <div class="panel">
+   <h2>🎵 JOIN THE MUSIC BATTLE</h2>
+   <input id="joinCode" placeholder="6-character game code" maxlength="6">
+   <input id="joinName" type="text" placeholder="Enter your player name" maxlength="25">
+   <div id="joinTeamChoice" class="hidden">
+    <label>Choose your team</label>
+    <select id="joinTeam">
+     <option value="A">Team A</option>
+     <option value="B">Team B</option>
+    </select>
+   </div>
+   <button id="joinButton" onclick="joinGame()">🎵 JOIN THE BATTLE!</button>
+  </div>
+  <div class="panel">
+   <h2>🎛️ HOST A GAME</h2>
+   <p class="small">Create your own music battle.</p>
+   <button class="host-shortcut" onclick="openHostScreen()">🔐 HOST CONTROL ROOM</button>
+  </div>
+ </div>
+</section>
+
+<section id="hostScreen" class="hidden">
+ <div class="panel">
+  <h2 class="host-heading">🎛️ HOST CONTROL ROOM</h2>
+  <p class="small">Set up your next legendary music battle!</p>
+  <label>Hosting option</label>
+  <select id="hostRole">
+   <option value="host_only">HOST ONLY</option>
+   <option value="host_play">HOST & PLAY</option>
+  </select>
+  <div id="hostPlayerName" class="hidden">
+   <label>Your player name</label>
+   <input id="hostName" type="text" placeholder="Enter your player name" maxlength="25">
+  </div>
+  <label>Game mode</label>
+  <select id="gameMode">
+   <option value="individual">Individual battle</option>
+   <option value="teams">Team battle</option>
+  </select>
+  <div id="teamSetup" class="hidden">
+   <label>Team A</label><select id="teamA"></select>
+   <label>Team B</label><select id="teamB"></select>
+  </div>
+  <label>Music decade</label>
+  <select id="decade">
+   <option>80s</option><option>70s</option><option>90s</option>
+   <option>2000s</option><option value="MIXED">MIXED DECADES</option>
+  </select>
+  <div id="hostTeamChoice" class="hidden">
+   <label>Your team</label>
+   <select id="hostTeam">
+    <option value="A">Team A</option><option value="B">Team B</option>
+   </select>
+  </div>
+  <button id="hostButton" onclick="hostGame()">🎤 CREATE NEW GAME</button>
+  <button
+ class="new-game-button"
+ onclick="resetHallOfFame()"
+ style="background:#8b1538;color:white;margin-top:12px;"
+>
+ 🗑️ RESET HALL OF FAME
+</button>
+  <button class="back-button" onclick="closeHostScreen()">⬅ BACK TO HOME</button>
+ </div>
+</section>
+
+<section id="lobby" class="hidden">
+ <div class="panel">
+  <h2>YOUR GAME CODE</h2>
+  <div id="gameCode"></div>
+  <p class="small">Share this code with your NEON LEGENDS!</p>
+  <div id="lobbySettings"></div>
+ </div>
+ <div class="panel">
+  <h2>NEON LEGENDS IN THE HOUSE</h2>
+  <div id="lobbyPlayers"></div>
+  <p id="playerCount"></p>
+  <button id="startButton" onclick="startGame()">START BATTLE!</button>
+  <p id="waitingText" class="small"></p>
+ </div>
+</section>
+
+<section id="battle" class="hidden">
+ <div id="readyScreen" class="panel hidden">
+  <h2 id="readyHeading">GET READY!</h2>
+  <div id="readyTimer">8</div>
+  <p>GET YOUR MUSIC KNOWLEDGE READY!</p>
+ </div>
+
+ <div id="questionScreen" class="panel hidden">
+  <p id="questionNumber"></p>
+  <div id="timer">10</div>
+  <p id="phaseMessage">ANSWER BEFORE TIME RUNS OUT!</p>
+  <div id="question"></div>
+  <img id="questionImage" class="question-picture hidden" alt="Mystery 80s artist">
+  <div id="imageCredit" class="picture-credit hidden"></div>
+  <video id="questionVideo" class="question-video hidden" playsinline preload="metadata"></video>
+  <p id="videoMessage" class="small hidden">▶ Video clip — listen carefully!</p>
+  <div id="answers"></div>
+  <p id="answerMessage"></p>
+ </div>
+
+ <div id="resultsScreen" class="panel hidden">
+  <div id="nextCounter">NEXT QUESTION: 8</div>
+  <h2>🏁 ROUND RESULTS</h2>
+  <img id="resultsImage" class="question-picture hidden" alt="80s artist revealed">
+  <div id="resultsImageCredit" class="picture-credit hidden"></div>
+  <video id="answerVideo" class="question-video hidden" playsinline preload="metadata"></video>
+  <p id="answerVideoMessage" class="small hidden"></p>
+  <h2 id="correctAnswer"></h2>
+  <p id="roundWinner"></p>
+  <div id="roundResults"></div>
+ </div>
+
+ <div class="panel" id="liveScoreboardPanel">
+  <h2>🏆 LIVE SCOREBOARD</h2>
+  <div id="teamScores"></div>
+  <div id="scoreboard"></div>
+ </div>
+
+ <div id="hostControls" class="panel host-controls hidden">
+  <div class="host-booth">
+   <div class="host-booth-title">
+    <strong>📻 NEON DJ CONTROL DECK</strong>
+    <span class="live-pill">● LIVE BATTLE</span>
+   </div>
+   <div class="host-metrics">
+    <div class="host-metric"><b id="hostPlayerMetric">0/5</b><span>PLAYERS</span></div>
+    <div class="host-metric"><b id="hostRoundMetric">0/20</b><span>ROUND</span></div>
+    <div class="host-metric"><b id="hostPhaseMetric">READY</b><span>GAME STATUS</span></div>
+   </div>
+   <div class="host-progress"><div id="hostProgressFill"></div></div>
+   <p id="hostBoothNote" class="host-booth-note">Your battle dashboard · all systems ready</p>
+  </div>
+  <h2>🎛️ HOST CONTROLS</h2>
+  <button id="pauseButton" onclick="togglePause()">⏸ PAUSE GAME</button>
+  <button id="endButton" onclick="endGame()">⛔ END GAME</button>
+  <button id="fastForwardButton" class="fast-button" onclick="toggleFastForward()">⚡ FAST-FORWARD: OFF</button>
+  <button onclick="toggleBig()">📺 BIG SCREEN</button>
+  <button id="muteButton" onclick="toggleMute()">🔊 SOUND ON</button>
+  <p class="small">Fast-forward is for testing. Normal timings return when switched off.</p>
+ </div>
+</section>
+
+<section id="finished" class="hidden">
+ <div class="panel">
+  <h2>🏆 BATTLE COMPLETE!</h2>
+  <h1>THE WINNER IS...</h1>
+  <h2 id="winner"></h2>
+  <div id="podium" class="podium"></div>
+  <p class="small">FINAL LEADERBOARD · POINTS AND AVERAGE ANSWER TIME</p>
+<div id="finalScores"></div>
+
+
+  🏠 MAIN SCREEN / NEW GAME
+</button>
+ </div>
+</section>
+<!-- FINAL HALL OF FAME SCREEN -->
+<section id="finalHallOfFame" class="hidden">
+ <div class="panel">
+
+  <h2>🏆 THE LEGENDS LIVE ON! 🏆</h2>
+
+  <div class="hof-panel">
+   <div class="hof-title">🏆 ALL-TIME LEGENDS 🏆</div>
+   <div class="hof-subtitle">BAKGAT VIBES · TOP 10 PLAYERS</div>
+
+   <div class="hof-head">
+    <span>RANK</span>
+    <span>PLAYER</span>
+    <span>PTS</span>
+    <span>WINS</span>
+    <span>AVG</span>
+   </div>
+
+   <div id="finalHallOfFameList">
+    <div class="hof-loading">LOADING LEGENDS...</div>
+   </div>
+
+   <div class="hof-footer">THE LEGENDS NEVER STOP PLAYING</div>
+  </div>
+
+  <button class="new-game-button" onclick="location.reload()">
+   🏠 MAIN SCREEN / NEW GAME
+  </button>
+
+ </div>
+</section>
+ 
+<p id="message"></p>
+</main>
+
+<footer>BAKGAT VIBES · GOOD MUSIC • BIG VIBES • EPIC BATTLES!</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./80s_questions.js?v=3"></script>
+<script>
+window.__BAKGAT_NORMAL = typeof questions80s !== "undefined" ? questions80s : null;
+</script>
+<script src="./80s_picture_questions.js?v=3"></script>
+<script>
+window.__BAKGAT_PICTURES = typeof questions80sPictures !== "undefined" ? questions80sPictures : null;
+</script>
+<script src="./80s_video_questions.js?v=4"></script>
+<script>
+window.__BAKGAT_VIDEOS = typeof questions80sVideos !== "undefined" ? questions80sVideos : null;
+</script>
 
 <script>
-    // ==========================================
-    // 🎵 QUESTIONS DATABASE (WE WILL REPLACE THIS WITH YOUR 100 QUESTIONS LATER)
-    // ==========================================
-    const questions = [
-        { q: "Which artist released the hit song 'Blinding Lights'?", options: ["The Weeknd", "Drake", "Post Malone", "Bruno Mars"], answer: 0 },
-        { q: "Which band sang 'Bohemian Rhapsody'?", options: ["The Beatles", "Led Zeppelin", "Queen", "Pink Floyd"], answer: 2 },
-        { q: "Who is known as the 'Queen of Pop'?", options: ["Beyoncé", "Madonna", "Britney Spears", "Lady Gaga"], answer: 1 },
-        { q: "Which South African DJ won a Grammy for 'Subconscious'?", options: ["DJ Maphorisa", "Kabza De Small", "Black Coffee", "Master KG"], answer: 2 },
-        { q: "Which rapper released the album 'The Marshall Mathers LP'?", options: ["Jay-Z", "50 Cent", "Kanye West", "Eminem"], answer: 3 }
-    ];
+"use strict";
 
-    // ==========================================
-    // ⚙️ MULTIPLAYER ENGINE (DO NOT EDIT)
-    // ==========================================
-    const urlParams = new URLSearchParams(window.location.search);
-    const roomIdFromUrl = urlParams.get('room');
-    let peer;
-    let connections = {}; // Host stores player connections
-    let players = {};     // { peerId: { name, score, currentAnswer, answerTime } }
-    let hostConn;         // Player stores host connection
-    let currentQ = 0;
-    let questionStartTime = 0;
-    let isQuestionActive = false;
+/* SUPABASE */
+const SUPABASE_URL="https://cqosxadbwyrwouuzdmap.supabase.co";
+const SUPABASE_KEY="sb_publishable_6ig8DBv0FrIOezVdKv-BWw_E_L5DcLo";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-    // Detect if user is Host (no ?room= in URL) or Player (?room=XYZ in URL)
-    if (!roomIdFromUrl) {
-        initHost();
-    } else {
-        document.getElementById('host-lobby').classList.add('hidden');
-        document.getElementById('player-join').classList.remove('hidden');
+const HOST_PIN="8706";
+
+const TEAM_NAMES=[
+ "Disco Legends","Boogie Bandits","The Rock Stars","Vinyl Villains",
+ "Jukebox Junkies","Bassline Boere","The Hit Squad","Tune Titans",
+ "Karaoke Kings","Musiek Maniacs"
+];
+
+const QUESTIONS=[
+{q:"Which band sang Dancing Queen?",o:["ABBA","Queen","Boney M","The Bee Gees"],a:0},
+{q:"Who was known as the King of Pop?",o:["Prince","Michael Jackson","George Michael","Lionel Richie"],a:1},
+{q:"Which group released Take On Me?",o:["Duran Duran","a-ha","Tears for Fears","Wham!"],a:1},
+{q:"Who sang Girls Just Want to Have Fun?",o:["Madonna","Tina Turner","Cyndi Lauper","Bonnie Tyler"],a:2},
+{q:"Which band sang Livin' on a Prayer?",o:["Bon Jovi","Europe","Def Leppard","Journey"],a:0},
+{q:"Who released Like a Virgin?",o:["Whitney Houston","Madonna","Cher","Cyndi Lauper"],a:1},
+{q:"Which band sang Sweet Dreams?",o:["Eurythmics","Blondie","The Bangles","ABBA"],a:0},
+{q:"Who sang Africa?",o:["Chicago","Toto","Foreigner","REO Speedwagon"],a:1},
+{q:"Which artist released Purple Rain?",o:["David Bowie","Prince","Elton John","Billy Idol"],a:1},
+{q:"Who sang Wake Me Up Before You Go-Go?",o:["Wham!","Spandau Ballet","Culture Club","Duran Duran"],a:0},
+{q:"Which band released The Final Countdown?",o:["Journey","Europe","Asia","Queen"],a:1},
+{q:"Who sang Total Eclipse of the Heart?",o:["Bonnie Tyler","Pat Benatar","Tina Turner","Kim Wilde"],a:0},
+{q:"Which group sang Walk Like an Egyptian?",o:["The Go-Go's","The Bangles","Bananarama","Blondie"],a:1},
+{q:"Who sang Never Gonna Give You Up?",o:["Rick Astley","Jason Donovan","George Michael","Phil Collins"],a:0},
+{q:"Which band released Another One Bites the Dust?",o:["AC/DC","Queen","Kiss","The Police"],a:1},
+{q:"Who sang What's Love Got to Do with It?",o:["Whitney Houston","Tina Turner","Diana Ross","Anita Baker"],a:1},
+{q:"Which group released Relax?",o:["Pet Shop Boys","Frankie Goes to Hollywood","Duran Duran","A Flock of Seagulls"],a:1},
+{q:"Who sang I Wanna Dance with Somebody?",o:["Janet Jackson","Whitney Houston","Madonna","Gloria Estefan"],a:1},
+{q:"Which band sang Don't You Forget About Me?",o:["The Cure","Simple Minds","The Smiths","U2"],a:1},
+{q:"Who sang Footloose?",o:["Kenny Loggins","Bryan Adams","Huey Lewis","Phil Collins"],a:0},
+{q:"Who sang Billie Jean?",o:["Prince","Michael Jackson","Lionel Richie","Stevie Wonder"],a:1},
+{q:"Which band released Every Breath You Take?",o:["The Police","U2","The Cure","Genesis"],a:0},
+{q:"Who sang Material Girl?",o:["Cyndi Lauper","Madonna","Whitney Houston","Tina Turner"],a:1},
+{q:"Which band had the hit Jump?",o:["Bon Jovi","Van Halen","Def Leppard","Journey"],a:1},
+{q:"Who sang Careless Whisper?",o:["George Michael","Phil Collins","Rick Astley","David Bowie"],a:0},
+{q:"Which band released Radio Ga Ga?",o:["Queen","ELO","The Cars","Asia"],a:0},
+{q:"Who sang Heaven Is a Place on Earth?",o:["Belinda Carlisle","Kim Wilde","Pat Benatar","Laura Branigan"],a:0},
+{q:"Which band released Don't Stop Believin'?",o:["Foreigner","Journey","Toto","Boston"],a:1},
+{q:"Who sang Fast Car?",o:["Tracy Chapman","Sade","Annie Lennox","Suzanne Vega"],a:0},
+{q:"Which artist released Modern Love?",o:["Elton John","David Bowie","Bryan Ferry","Phil Collins"],a:1},
+{q:"Who sang The Power of Love from Back to the Future?",o:["Huey Lewis and the News","Starship","Toto","Journey"],a:0},
+{q:"Which group released Karma Chameleon?",o:["Wham!","Culture Club","Spandau Ballet","Duran Duran"],a:1},
+{q:"Who sang Alone?",o:["Heart","Blondie","Roxette","The Bangles"],a:0},
+{q:"Which band released You Give Love a Bad Name?",o:["Def Leppard","Bon Jovi","Europe","Poison"],a:1},
+{q:"Who sang Bette Davis Eyes?",o:["Kim Carnes","Kim Wilde","Pat Benatar","Laura Branigan"],a:0},
+{q:"Which group sang Venus in 1986?",o:["Bananarama","ABBA","The Bangles","The Go-Go's"],a:0},
+{q:"Who released the album Thriller?",o:["Prince","Michael Jackson","Lionel Richie","George Michael"],a:1},
+{q:"Which band sang With or Without You?",o:["Simple Minds","U2","The Cure","R.E.M."],a:1},
+{q:"Who sang Never Tear Us Apart?",o:["INXS","Midnight Oil","Men at Work","The Church"],a:0},
+{q:"Who sang Manic Monday?",o:["Cyndi Lauper","The Bangles","Madonna","Belinda Carlisle"],a:1},
+{q:"Who sang Simply the Best?",o:["Tina Turner","Cher","Diana Ross","Whitney Houston"],a:0},
+{q:"Which band released Pour Some Sugar on Me?",o:["Poison","Def Leppard","Motley Crue","Bon Jovi"],a:1},
+{q:"Which group released West End Girls?",o:["Pet Shop Boys","Erasure","Depeche Mode","New Order"],a:0},
+{q:"Who sang The Lady in Red?",o:["Chris de Burgh","Bryan Adams","Richard Marx","Phil Collins"],a:0},
+{q:"Which band released We Built This City?",o:["Journey","Starship","Foreigner","REO Speedwagon"],a:1},
+{q:"Who sang 99 Red Balloons?",o:["Nena","Sandra","Cyndi Lauper","Kim Wilde"],a:0},
+{q:"Which group released True?",o:["Duran Duran","Spandau Ballet","Wham!","ABC"],a:1},
+{q:"Who sang Sharp Dressed Man?",o:["ZZ Top","AC/DC","Aerosmith","Dire Straits"],a:0},
+{q:"Which artist released Faith?",o:["George Michael","Prince","Michael Jackson","Billy Idol"],a:0},
+{q:"Who sang I Love Rock 'n Roll?",o:["Joan Jett","Pat Benatar","Debbie Harry","Tina Turner"],a:0},
+{q:"Which band released Sledgehammer?",o:["Genesis","Peter Gabriel","Phil Collins","The Police"],a:1},
+{q:"Who sang Never Ending Story?",o:["Limahl","Rick Astley","Howard Jones","Jason Donovan"],a:0},
+{q:"Who released The Boys of Summer as a solo hit?",o:["Don Henley","Glenn Frey","Bruce Springsteen","Billy Joel"],a:0},
+{q:"Who sang Ebony and Ivory with Paul McCartney?",o:["Stevie Wonder","Lionel Richie","Ray Charles","Michael Jackson"],a:0},
+{q:"Which group released Shout?",o:["Tears for Fears","Simple Minds","Duran Duran","The Cure"],a:0},
+{q:"Who sang All Night Long?",o:["Lionel Richie","Stevie Wonder","Billy Ocean","George Benson"],a:0},
+{q:"Which band released Money for Nothing?",o:["Dire Straits","The Police","Genesis","U2"],a:0}
+];
+
+let game=null,players=[],myPlayer=null,isHost=false,channel=null;
+let timerInterval=null,advancing=false,selectedAnswer=false;
+let questionRendered="",lastPhase="",muted=false;
+let picturePreloadKey="";
+let lastCountdownTick=-1;
+let lastDisplayedScores={};
+const picturePreloadImages=new Map();
+const picturePreloadVideos=new Map();
+let hostAccessToken=null;
+let playerAccessToken=null;
+
+const $=id=>document.getElementById(id);
+const show=id=>$(id).classList.remove("hidden");
+const hide=id=>$(id).classList.add("hidden");
+const say=m=>$("message").textContent=m;
+
+function updateHostRoleUI(){
+ const hostPlays=$("hostRole").value==="host_play";
+ $("hostPlayerName").classList.toggle("hidden",!hostPlays);
+ $("hostTeamChoice").classList.toggle(
+  "hidden",!hostPlays||$("gameMode").value!=="teams"
+ );
+}
+
+$("hostRole").addEventListener("change",updateHostRoleUI);
+$("gameMode").addEventListener("change",updateHostRoleUI);
+updateHostRoleUI();
+
+/* GAME MUSIC */
+const quizMusic=$("quizMusic");
+const QUIZ_MUSIC_TRACK="./media/audio/paoloargento-quiz-countdown-194417.mp3";
+const QUIZ_MUSIC_VOLUME=0.15;
+
+quizMusic.volume=QUIZ_MUSIC_VOLUME;
+quizMusic.loop=true;
+
+function startQuizMusic(){
+ if(!quizMusic.src)quizMusic.src=QUIZ_MUSIC_TRACK;
+ quizMusic.muted=muted;
+
+ if(muted){
+  pauseQuizMusic();
+  return;
+ }
+
+ if(quizMusic.paused){
+  quizMusic.play().catch(error=>{
+   console.log("Quiz music playback error:",error);
+  });
+ }
+}
+
+function pauseQuizMusic(){
+ if(!quizMusic.paused)quizMusic.pause();
+}
+
+function stopBackgroundMusic(){
+ if(quizMusic){
+  quizMusic.pause();
+  quizMusic.currentTime=0;
+ }
+}
+
+function syncQuizMusic(){
+ if(!game||game.status!=="playing"||game.is_paused){
+  pauseQuizMusic();
+  return;
+ }
+
+ const q=currentQuestion();
+ const videoQuestion=game.phase==="question"&&q&&(q.questionVideo||q.video);
+ const videoAnswer=game.phase==="results"&&q&&q.answerVideo;
+
+ if(videoQuestion||videoAnswer)pauseQuizMusic();
+ else startQuizMusic();
+}
+
+function startBackgroundMusic(){startQuizMusic();}
+
+function fill(sel,arr){
+ arr.forEach(v=>$(sel).add(new Option(v,v)));
+}
+
+fill("teamA",TEAM_NAMES);
+fill("teamB",TEAM_NAMES);
+$("teamB").value="Boogie Bandits";
+
+/* WELCOME SCREEN */
+function startWelcomeScreen(){
+ hide("welcomeScreen");
+ show("home");
+ say("");
+}
+
+ /* INTRO SCREEN SHORTCUTS */
+
+function openGameQR(){
+
+ hide("welcomeScreen");
+
+ const qr=$("gameQrImage");
+
+ if(qr&&!qr.src){
+  const gameURL="https://wynandoosthuizen8-cmyk.github.io/Blokkies-music-game/";
+
+  qr.src="https://api.qrserver.com/v1/create-qr-code/?size=500x500&data="+
+   encodeURIComponent(gameURL);
+ }
+
+ show("qrScreen");
+}
+
+function openHallOfFameScreen(){
+
+ hide("welcomeScreen");
+
+ show("hallOfFameScreen");
+
+ loadHallOfFame("hallOfFameHomeList");
+}
+
+function closeIntroPanel(){
+
+ hide("qrScreen");
+ hide("hallOfFameScreen");
+
+ show("welcomeScreen");
+}
+
+/* HOST SCREEN AND PIN */
+function openHostScreen(){
+ const entered=prompt("HOST CONTROL ROOM\nEnter your 4-digit PIN:");
+ if(entered===null)return;
+
+ if(entered!==HOST_PIN){
+  alert("Incorrect PIN. Access denied!");
+  return;
+ }
+
+ hide("home");
+ show("hostScreen");
+ say("Welcome to the Host Control Room!");
+}
+
+function closeHostScreen(){
+ hide("hostScreen");
+ show("home");
+ say("");
+}
+
+$("gameMode").onchange=()=>{
+ const teams=$("gameMode").value==="teams";
+ $("teamSetup").classList.toggle("hidden",!teams);
+ $("joinTeamChoice").classList.toggle("hidden",!teams);
+ updateHostRoleUI();
+};
+
+$("gameMode").onchange();
+
+function randomCode(){
+ return Math.random().toString(36).substring(2,8).toUpperCase();
+}
+
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function shuffle(a){
+ a=[...a];
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+/* QUESTION FILE CHECKING */
+function get80sQuestionFiles(){
+ const normal=window.__BAKGAT_NORMAL;
+ const pictures=window.__BAKGAT_PICTURES;
+ const videos=window.__BAKGAT_VIDEOS;
+
+ const missing=[];
+ if(!Array.isArray(normal))missing.push("80s_questions.js");
+ if(!Array.isArray(pictures))missing.push("80s_picture_questions.js");
+ if(!Array.isArray(videos))missing.push("80s_video_questions.js");
+
+ if(missing.length){
+  console.error("BAKGAT VIBES missing question banks:",missing);
+  say("QUESTION FILE ERROR: Could not load: "+missing.join(", "));
+  return null;
+ }
+
+ console.log("BAKGAT VIBES question banks loaded:",{
+  normal:normal.length,pictures:pictures.length,videos:videos.length
+ });
+
+ return {normal,pictures,videos};
+}
+
+/* SHARED VIDEO QUESTION VARIATION
+   The same game and question always produce the same variant.
+*/
+
+function bakgatHash(value){
+ let hash=2166136261;
+
+ for(let i=0;i<value.length;i++){
+  hash^=value.charCodeAt(i);
+  hash=Math.imul(hash,16777619);
+ }
+
+ return hash>>>0;
+}
+
+function bakgatShuffleOptions(options,seed){
+ const result=[...options];
+ let state=seed>>>0;
+
+ for(let i=result.length-1;i>0;i--){
+  state=(Math.imul(state,1664525)+1013904223)>>>0;
+  const j=state%(i+1);
+  [result[i],result[j]]=[result[j],result[i]];
+ }
+
+ return result;
+}
+
+function resolve80sVideoQuestion(record,gameId,questionPosition,bankIndex){
+ if(!record||!record.questionVideo)return record;
+
+ const seed=bakgatHash(
+  String(gameId)+"|"+String(questionPosition)+"|"+String(bankIndex)
+ );
+
+ const variants=["song","artist"];
+
+ if(Array.isArray(record.movie)&&record.movie.length>=3){
+  variants.push("movie");
+ }
+
+ const style=variants[seed%variants.length];
+
+ let question="";
+ let correct="";
+ let wrong=[];
+
+ if(style==="song"){
+  question="Which song is playing in this video?";
+  correct=record.title;
+  wrong=record.wrongTitles||[];
+
+ }else if(style==="artist"){
+  question="Who sings this song?";
+  correct=record.artist;
+  wrong=record.wrongArtists||[];
+
+ }else{
+  question="Which movie features this song?";
+  correct=record.movie[0];
+  wrong=[
+   record.movie[1],
+   record.movie[2],
+   "The Breakfast Club"
+  ];
+ }
+
+ const options=bakgatShuffleOptions(
+  [correct,...wrong.slice(0,3)],
+  seed^0x9e3779b9
+ );
+
+ return {
+  ...record,
+  q:question,
+  o:options,
+  a:options.indexOf(correct)
+ };
+}
+ 
+ /* 80s PICTURE QUESTION VARIATIONS */
+
+function resolve80sPictureQuestion(
+ record,
+ gameId,
+ questionPosition,
+ bankIndex
+){
+ if(
+  !record ||
+  !Array.isArray(record.variants) ||
+  !record.variants.length
+ ){
+  return record;
+ }
+
+ const seed=bakgatHash(
+  String(gameId)+"|"+
+  String(questionPosition)+"|"+
+  String(bankIndex)+"|PICTURE"
+ );
+
+ const variant=
+  record.variants[seed%record.variants.length];
+
+ if(
+  !variant ||
+  typeof variant.q!=="string" ||
+  !Array.isArray(variant.o) ||
+  variant.o.length!==4 ||
+  !Number.isInteger(variant.a) ||
+  variant.a<0 ||
+  variant.a>=4
+ ){
+  return record;
+ }
+
+ const correct=variant.o[variant.a];
+
+ const options=bakgatShuffleOptions(
+  variant.o,
+  seed^0x85ebca6b
+ );
+
+ return {
+  ...record,
+  q:variant.q,
+  o:options,
+  a:options.indexOf(correct)
+ };
+}
+ 
+/* QUESTION BANK — ALL 80s QUESTION TYPES */
+
+function questionBank(){
+
+ if(game && game.music_decade==="80s"){
+
+  const files=get80sQuestionFiles();
+
+  if(!files)return null;
+
+  return [
+   ...files.normal,
+   ...files.pictures,
+   ...files.videos
+  ];
+ }
+
+ return QUESTIONS;
+}
+ 
+/* QUESTION BANK */
+function currentQuestion(){
+ const bank=questionBank();
+
+ if(!game||!game.question_order||!bank)return null;
+
+ const bankIndex=game.question_order[game.current_question];
+
+ if(!Number.isInteger(bankIndex))return null;
+
+ let question=bank[bankIndex];
+
+ if(game.music_decade==="80s"){
+
+  question=resolve80sVideoQuestion(
+   question,
+   game.id,
+   game.current_question,
+   bankIndex
+  );
+
+  question=resolve80sPictureQuestion(
+   question,
+   game.id,
+   game.current_question,
+   bankIndex
+  );
+ }
+
+ return question;
+}
+
+
+/* VIDEO FILE URL */
+function videoQuestionUrl(filename){
+ return "media/video-questions/"+encodeURIComponent(filename);
+}
+
+function legacyVideoUrl(filename){
+ return "media/80s%20video/"+encodeURIComponent(filename);
+}
+
+/* PRELOAD SELECTED PICTURE AND VIDEO QUESTIONS */
+function preloadPictureQuestions(){
+ if(!game||game.music_decade!=="80s"||!Array.isArray(game.question_order))return;
+
+ const bank=questionBank();
+ if(!Array.isArray(bank))return;
+
+ const key=game.id+":"+game.question_order.join(",");
+ if(picturePreloadKey===key)return;
+ picturePreloadKey=key;
+
+ game.question_order.forEach(index=>{
+  const q=bank[index];
+  if(!q)return;
+
+  if(q.image&&!picturePreloadImages.has(q.image)){
+   const preload=new Image();
+   preload.decoding="async";
+   preload.loading="eager";
+   preload.fetchPriority="high";
+   picturePreloadImages.set(q.image,preload);
+   preload.src=q.image;
+  }
+
+  if(q.video&&!picturePreloadVideos.has("legacy:"+q.video)){
+   const preload=document.createElement("video");
+   preload.preload="metadata";
+   preload.muted=true;
+   preload.src=legacyVideoUrl(q.video);
+   picturePreloadVideos.set("legacy:"+q.video,preload);
+   preload.load();
+  }
+
+  if(q.questionVideo&&!picturePreloadVideos.has("question:"+q.questionVideo)){
+   const preload=document.createElement("video");
+   preload.preload="metadata";
+   preload.muted=true;
+   preload.src=videoQuestionUrl(q.questionVideo);
+   picturePreloadVideos.set("question:"+q.questionVideo,preload);
+   preload.load();
+  }
+
+  if(q.answerVideo&&!picturePreloadVideos.has("answer:"+q.answerVideo)){
+   const preload=document.createElement("video");
+   preload.preload="metadata";
+   preload.muted=true;
+   preload.src=videoQuestionUrl(q.answerVideo);
+   picturePreloadVideos.set("answer:"+q.answerVideo,preload);
+   preload.load();
+  }
+ });
+}
+
+/* PICTURE DISPLAY */
+function displayPicture(imageId,creditId,q){
+ const img=$(imageId);
+ const credit=$(creditId);
+
+ img.onerror=()=>{
+  img.classList.add("hidden");
+  credit.textContent="Picture unavailable.";
+  credit.classList.remove("hidden");
+ };
+
+ if(q&&q.image){
+  img.loading="eager";
+  img.decoding="async";
+  img.fetchPriority="high";
+  img.src=q.image;
+  img.alt="80s music artist";
+  img.classList.remove("hidden");
+
+  credit.replaceChildren();
+
+  const details=document.createElement("details");
+  const summary=document.createElement("summary");
+  const info=document.createElement("div");
+  const link=document.createElement("a");
+
+  summary.textContent="ⓘ Photo credit";
+  info.className="credit-details";
+  info.textContent=q.imageCredit||"Photo credit";
+
+  link.href=q.imageSource||"#";
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent="View photo source and licence";
+
+  info.appendChild(document.createElement("br"));
+  info.appendChild(link);
+  details.appendChild(summary);
+  details.appendChild(info);
+  credit.appendChild(details);
+  credit.classList.remove("hidden");
+ }else{
+  img.removeAttribute("src");
+  img.classList.add("hidden");
+  credit.replaceChildren();
+  credit.classList.add("hidden");
+ }
+}
+
+function teamForChoice(choice){
+ return choice==="A"?game.team_a_name:game.team_b_name;
+}
+
+function busy(v){
+ $("hostButton").disabled=v;
+ $("joinButton").disabled=v;
+}
+
+/* CREATE GAME — SECURE VERSION */
+async function hostGame(){
+ say("Creating your game...");
+ busy(true);
+
+ try{
+  const mode=$("gameMode").value;
+  const role=$("hostRole").value;
+  const hostPlays=role==="host_play";
+
+  const hostName=hostPlays?$("hostName").value.trim():"Game Host";
+  const ta=$("teamA").value;
+  const tb=$("teamB").value;
+  const decade=$("decade").value;
+
+  if(hostPlays&&!hostName)throw Error("Enter your player name.");
+  if(mode==="teams"&&ta===tb)throw Error("Choose two different team names.");
+
+  const hostTeam=hostPlays&&mode==="teams"
+   ?($("hostTeam").value==="A"?ta:tb)
+   :null;
+
+  const {data,error}=await db.rpc("create_secure_game",{
+   p_host_name:hostName,
+   p_game_mode:mode,
+   p_team_a_name:ta,
+   p_team_b_name:tb,
+   p_music_decade:decade,
+   p_host_plays:hostPlays,
+   p_host_player_name:hostPlays?hostName:null,
+   p_host_team_name:hostTeam
+  });
+
+  if(error)throw error;
+  if(!data||!data.game||!data.host_token){
+   throw Error("Secure game creation returned incomplete data.");
+  }
+
+  game=data.game;
+  myPlayer=data.player||null;
+  hostAccessToken=data.host_token;
+  playerAccessToken=data.player_token||null;
+  isHost=true;
+
+  saveSession();
+  await enterGame();
+
+ }catch(e){
+  say("ERROR: "+(e.message||e));
+ }finally{
+  busy(false);
+ }
+}
+
+function saveSession(){
+ localStorage.setItem("blokkies_game_id",game?.id||"");
+ localStorage.setItem("blokkies_player_id",myPlayer?.id||"");
+ localStorage.setItem("blokkies_host",isHost?"yes":"no");
+ sessionStorage.setItem("blokkies_host_token",hostAccessToken||"");
+ sessionStorage.setItem("blokkies_player_token",playerAccessToken||"");
+}
+
+/* JOIN GAME — SECURE VERSION */
+async function joinGame(){
+ say("Looking for your game...");
+ busy(true);
+
+ try{
+  const code=$("joinCode").value.trim().toUpperCase();
+  const name=$("joinName").value.trim();
+
+  if(code.length!==6)throw Error("Enter the 6-character game code.");
+  if(!name)throw Error("Enter your player name.");
+
+  const f=await db.from("games")
+   .select("id,game_code,status,game_mode,team_a_name,team_b_name,music_decade")
+   .eq("game_code",code)
+   .single();
+
+  if(f.error)throw f.error;
+
+  game=f.data;
+
+  $("joinTeamChoice").classList.toggle("hidden",game.game_mode!=="teams");
+
+  if(game.status!=="lobby")throw Error("This game has already started.");
+
+  const team=game.game_mode==="teams"
+   ?teamForChoice($("joinTeam").value)
+   :null;
+
+  const {data,error}=await db.rpc("join_secure_game",{
+   p_game_code:code,
+   p_player_name:name,
+   p_team_name:team,
+   p_avatar:"🎵"
+  });
+
+  if(error)throw error;
+  if(!data||!data.game||!data.player||!data.player_token){
+   throw Error("Secure joining returned incomplete data.");
+  }
+
+  game=data.game;
+  myPlayer=data.player;
+  hostAccessToken=null;
+  playerAccessToken=data.player_token;
+  isHost=false;
+
+  saveSession();
+  await enterGame();
+
+ }catch(e){
+  say("ERROR: "+(e.message||e));
+ }finally{
+  busy(false);
+ }
+}
+
+/* REFRESH GAME AND PLAYERS — SAFE VERSION */
+async function refreshGame(){
+ if(!game||!game.id)return false;
+
+ try{
+  const [gameResult,playersResult]=await Promise.all([
+   db.from("games")
+    .select(`
+
+ id,game_code,host_name,status,current_question,
+ question_started_at,question_order,phase,phase_started_at,
+ finished_at,is_paused,paused_remaining_seconds,
+ fast_forward,game_mode,team_a_name,team_b_name,music_decade
+`)
+    .eq("id",game.id)
+    .single(),
+
+   db.from("players")
+    .select(`
+     id,game_id,player_name,score,joined_at,answer_index,
+     answer_question,answer_submitted_at,total_answer_time_ms,
+     total_answer_count,avatar,team_name
+    `)
+    .eq("game_id",game.id)
+    .order("joined_at",{ascending:true})
+  ]);
+
+  if(gameResult.error)throw gameResult.error;
+  if(playersResult.error)throw playersResult.error;
+
+  game=gameResult.data;
+  players=playersResult.data||[];
+
+  if(myPlayer)myPlayer=players.find(p=>p.id===myPlayer.id)||null;
+
+  return true;
+
+ }catch(e){
+  say("REFRESH ERROR: "+(e.message||e));
+  return false;
+ }
+}
+
+/* LIVE SUPABASE UPDATES */
+function subscribe(){
+ if(!game||!game.id)return;
+
+ if(channel){
+  db.removeChannel(channel);
+  channel=null;
+ }
+
+ channel=db.channel("bakgat-game-"+game.id)
+  .on("postgres_changes",{
+   event:"*",schema:"public",table:"games",filter:"id=eq."+game.id
+  },async()=>{
+   if(await refreshGame())render();
+  })
+  .on("postgres_changes",{
+   event:"*",schema:"public",table:"players",filter:"game_id=eq."+game.id
+  },async()=>{
+   if(await refreshGame())render();
+  })
+  .subscribe();
+}
+
+/* ENTER GAME */
+async function enterGame(){
+ hide("home");
+ hide("hostScreen");
+ say("");
+ await refreshGame();
+ subscribe();
+ render();
+}
+
+/* HOST DASHBOARD STATUS */
+function updateHostDashboard(){
+ if(!isHost||!game)return;
+
+ const phaseNames={
+  ready:"GET READY",question:"PLAYING",
+  reveal_wait:"CHECKING",results:"RESULTS"
+ };
+
+ const phase=phaseNames[game.phase]||String(game.phase||"LIVE").toUpperCase();
+
+ $("hostPlayerMetric").textContent=players.length+"/5";
+ $("hostRoundMetric").textContent=(Number(game.current_question||0)+1)+"/20";
+ $("hostPhaseMetric").textContent=game.is_paused?"PAUSED":phase;
+ $("hostProgressFill").style.width=
+  Math.min(100,(Number(game.current_question||0)/20)*100)+"%";
+
+ $("hostBoothNote").textContent=game.game_mode==="teams"
+  ?game.team_a_name+" vs "+game.team_b_name+" · "+game.music_decade
+  :game.music_decade+" MUSIC BATTLE · KEEP THE VIBES ALIVE";
+}
+
+  /* VIDEO PLAYBACK HELPERS */
+function playVideoSafely(video,message,fallbackText){
+ if(!video||!game)return;
+
+ video.muted=muted;
+
+ if(game.is_paused){
+  video.pause();
+  return;
+ }
+
+ const attempt=video.play();
+
+ if(attempt&&attempt.catch){
+  attempt.catch(()=>{
+   video.controls=true;
+
+   if(message){
+    message.textContent=fallbackText;
+    message.classList.remove("hidden");
+   }
+  });
+ }
+}
+
+function stopGameVideos(clearSources=false){
+ const questionVideo=$("questionVideo");
+ const answerVideo=$("answerVideo");
+
+ [questionVideo,answerVideo].forEach(video=>{
+  if(!video)return;
+
+  video.pause();
+
+  if(clearSources){
+   video.removeAttribute("src");
+   video.load();
+   delete video.dataset.videoFile;
+  }
+
+  video.classList.add("hidden");
+ });
+
+ $("videoMessage").classList.add("hidden");
+ $("answerVideoMessage").classList.add("hidden");
+}
+
+/* FAST-FORWARD BUTTON DISPLAY — SHARED SUPABASE VERSION */
+function updateFastForwardButton(){
+ const button=$("fastForwardButton");
+ if(!button)return;
+
+ const enabled=!!game?.fast_forward;
+
+ button.textContent=enabled
+  ?"⚡ FAST-FORWARD: ON"
+  :"⚡ FAST-FORWARD: OFF";
+
+ button.classList.toggle("active",enabled);
+ button.disabled=
+  !isHost||!game||game.status!=="playing"||game.is_paused;
+}
+
+/* ANSWER TIME — SERVER TIMESTAMP CALCULATION */
+function answerTime(p){
+ if(!p||!game)return null;
+
+ if(p.answer_question!==game.current_question)return null;
+ if(p.answer_index===null||p.answer_index===undefined)return null;
+ if(!p.answer_submitted_at||!game.question_started_at)return null;
+
+ const submitted=Date.parse(p.answer_submitted_at);
+ const started=Date.parse(game.question_started_at);
+
+ if(!Number.isFinite(submitted)||!Number.isFinite(started))return null;
+
+ const elapsed=submitted-started;
+
+ return elapsed>=0?elapsed:null;
+}
+
+/* FASTEST CORRECT ANSWER */
+function roundWinner(){
+ const q=currentQuestion();
+
+ if(!q||!Array.isArray(players))return null;
+
+ const correctPlayers=players
+  .filter(p=>
+   p.answer_question===game.current_question&&
+   Number(p.answer_index)===Number(q.a)
+  )
+  .map(p=>({
+   ...p,
+   answerMilliseconds:answerTime(p)
+  }))
+  .filter(p=>p.answerMilliseconds!==null)
+  .sort((a,b)=>
+   a.answerMilliseconds-b.answerMilliseconds||
+   String(a.joined_at||"").localeCompare(String(b.joined_at||""))
+  );
+
+ return correctPlayers.length?correctPlayers[0]:null;
+}
+/* FINAL WINNER SCREEN — SHARED 10 SECOND TIMER */
+let finalScreenStartedForGame=null;
+let finalScreenTimer=null;
+
+function updateFinalScreen(){
+
+ if(!game||game.status!=="finished")return;
+
+ const finishedAt=Date.parse(
+  game.finished_at||game.phase_started_at
+ );
+
+ if(!Number.isFinite(finishedAt))return;
+
+ const currentGameId=game.id;
+
+ const elapsed=(Date.now()-finishedAt)/1000;
+ const remainingSeconds=Math.max(0,10-elapsed);
+
+ if(remainingSeconds>0){
+
+  show("finished");
+  hide("finalHallOfFame");
+
+  if(!finalScreenTimer){
+   finalScreenTimer=setInterval(updateFinalScreen,250);
+  }
+
+  return;
+ }
+
+ if(finalScreenTimer){
+  clearInterval(finalScreenTimer);
+  finalScreenTimer=null;
+ }
+
+ hide("finished");
+ show("finalHallOfFame");
+
+ if(finalScreenStartedForGame!==currentGameId){
+  finalScreenStartedForGame=currentGameId;
+  loadHallOfFame("finalHallOfFameList");
+ }
+}
+
+/* MAIN GAME DISPLAY */
+function render(){
+ if(!game)return;
+ document.body.classList.toggle(
+  "player-question-view",
+  !isHost &&
+  game.status==="playing" &&
+  game.phase==="question"
+ );
+ 
+ document.body.classList.add("in-game");
+
+ $("gameHeaderTitle").textContent=
+  myPlayer?myPlayer.player_name:"🎵 BAKGAT VIBES 🎵";
+
+ if(game.status==="ended"){
+  returnHome("The host ended this game.");
+  return;
+ }
+
+ $("gameCode").textContent=game.game_code;
+
+ $("lobbySettings").textContent=
+  (game.game_mode==="teams"
+   ?"TEAM BATTLE · "+game.team_a_name+" vs "+game.team_b_name
+   :"INDIVIDUAL BATTLE")+" · "+game.music_decade;
+
+ $("lobbyPlayers").innerHTML=players.map(p=>
+  `<div class="player">
+   <span>${esc(p.player_name)}</span>
+   <b>${esc(p.team_name||"")}</b>
+  </div>`
+ ).join("");
+
+ $("playerCount").textContent=players.length+" / 5 NEON LEGENDS";
+
+ if(game.status==="lobby"){
+  stopTimer();
+  stopGameVideos();
+  show("lobby");
+  hide("battle");
+  hide("finished");
+
+  $("startButton").classList.toggle("hidden",!isHost);
+  $("waitingText").textContent=isHost
+   ?"You're the host. Start when everyone is ready."
+   :"Waiting for the host...";
+ }
+
+ if(game.status==="playing"){
+  syncQuizMusic();
+
+  if(game.phase==="ready"&&game.current_question===0){
+   startBackgroundMusic();
+  }
+
+  hide("lobby");
+  show("battle");
+  hide("finished");
+
+  preloadPictureQuestions();
+
+  $("hostControls").classList.toggle("hidden",!isHost);
+  updateFastForwardButton();
+  updateHostDashboard();
+
+  ["readyScreen","questionScreen","resultsScreen"].forEach(hide);
+
+  if(game.phase==="results"){
+   show("resultsScreen");
+
+   const resultsKey=game.current_question+"-results-"+game.is_paused;
+
+   if(lastPhase!=="results"||questionRendered!==resultsKey){
+    renderResults();
+   }
+
+  }else if(game.phase==="ready"){
+   show("readyScreen");
+
+   const readyKey=game.current_question+"-ready-"+game.is_paused;
+
+   if(questionRendered!==readyKey){
+    renderReady();
+   }
+
+  }else{
+   show("questionScreen");
+
+   const questionKey=
+    game.current_question+"-"+game.phase+"-"+game.is_paused;
+
+   if(questionRendered!==questionKey){
+    renderQuestion();
+   }
+  }
+
+  renderScoreboard();
+  updateTimer();
+
+  if(isHost){
+   $("pauseButton").textContent=
+    game.is_paused?"▶ CONTINUE GAME":"⏸ PAUSE GAME";
+  }
+
+  lastPhase=game.phase;
+ }
+
+if(game.status==="finished"){
+  stopTimer();
+  stopBackgroundMusic();
+  stopGameVideos();
+
+  hide("lobby");
+  hide("battle");
+
+  show("finished");
+  renderFinal();
+  updateFinalScreen();
+}
+}
+
+
+/* START GAME — SECURE VERSION
+   80s: 12 video + 6 picture + 2 normal
+   Other decades: existing 20-question selection
+*/
+async function startGame(){
+ if(!isHost||!players.length)return;
+
+ try{
+  let order=[];
+
+  if(game.music_decade==="80s"){
+   const files=get80sQuestionFiles();
+
+   if(!files){
+    say("QUESTION FILE ERROR: One or more 80s question files did not load.");
+    return;
+   }
+
+   const normal=files.normal;
+   const pictures=files.pictures;
+   const videos=files.videos;
+
+   if(normal.length<2||pictures.length<6||videos.length<12){
+    say(
+     "NOT ENOUGH 80s QUESTIONS: Normal "+normal.length+
+     ", pictures "+pictures.length+
+     ", videos "+videos.length+
+     ". You need at least 2, 6 and 12."
+    );
+    return;
+   }
+
+   const normalOrder=shuffle(
+    Array.from({length:normal.length},(_,i)=>i)
+   ).slice(0,2);
+
+   const pictureStart=normal.length;
+
+   const pictureOrder=shuffle(
+    Array.from({length:pictures.length},(_,i)=>pictureStart+i)
+   ).slice(0,6);
+
+   const videoStart=normal.length+pictures.length;
+
+   const videoOrder=shuffle(
+    Array.from({length:videos.length},(_,i)=>videoStart+i)
+   ).slice(0,12);
+
+   order=shuffle([
+    ...normalOrder,
+    ...pictureOrder,
+    ...videoOrder
+   ]);
+
+  }else{
+   if(QUESTIONS.length<20){
+    say("Not enough questions available.");
+    return;
+   }
+
+   order=shuffle(
+    Array.from({length:QUESTIONS.length},(_,i)=>i)
+   ).slice(0,20);
+  }
+
+  const bank=questionBank();
+
+  if(!bank){
+   say("Could not load the question bank.");
+   return;
+  }
+
+
+const correctIndices=order.map((index,position)=>{
+ let q=bank[index];
+
+ if(game.music_decade==="80s"){
+  q=resolve80sVideoQuestion(
+   q,
+   game.id,
+   position,
+   index
+  );
+ }
+
+ return Number(q?.a);
+});
+
+
+  if(
+   order.length!==20||
+   correctIndices.length!==20||
+   correctIndices.some(a=>!Number.isInteger(a)||a<0||a>3)
+  ){
+   say("QUESTION ERROR: Invalid question order or correct answer index.");
+   return;
+  }
+
+  const {data,error}=await db.rpc("start_secure_game",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken,
+   p_question_order:order,
+   p_correct_indices:correctIndices
+  });
+
+  if(error)throw error;
+
+  questionRendered="";
+  lastPhase="";
+  picturePreloadKey="";
+
+  updateFastForwardButton();
+
+  await refreshGame();
+  render();
+
+ }catch(e){
+  say("START GAME ERROR: "+(e.message||e));
+ }
+}
+
+
+/* READY SCREEN */
+function renderReady(){
+ stopGameVideos();
+
+ questionRendered=
+  game.current_question+"-ready-"+game.is_paused;
+
+ lastCountdownTick=-1;
+
+ $("readyScreen").classList.remove("countdown-stage");
+ $("readyTimer").classList.remove("countdown-final");
+
+ $("readyHeading").textContent=game.current_question===0
+  ?"🎵 GET READY FOR QUESTION 1! 🎵"
+  :"🎵 GET READY FOR NEXT QUESTION! 🎵";
+
+ $("readyTimer").textContent=game.is_paused
+  ?"PAUSED":Math.ceil(remaining());
+
+ if(timerInterval)clearInterval(timerInterval);
+ timerInterval=setInterval(updateTimer,100);
+
+ updateTimer();
+}
+
+/* QUESTION SCREEN */
+function renderQuestion(){
+ const q=currentQuestion();
+
+ if(!q){
+  say("Question could not be loaded. Check the selected question bank.");
+  return;
+ }
+
+ questionRendered=
+  game.current_question+"-"+game.phase+"-"+game.is_paused;
+
+ $("questionNumber").textContent=
+ game.current_question===19
+  ?"🏁 FINAL QUESTION · "+game.music_decade
+  :"QUESTION "+(game.current_question+1)+" OF 20 · "+game.music_decade;
+
+ $("question").textContent=q.q;
+
+ displayPicture("questionImage","imageCredit",q);
+
+ const video=$("questionVideo");
+ const answerVideo=$("answerVideo");
+ const videoMessage=$("videoMessage");
+
+ answerVideo.pause();
+ answerVideo.classList.add("hidden");
+ $("answerVideoMessage").classList.add("hidden");
+
+ const newVideoFile=q.questionVideo||null;
+ const legacyVideoFile=!newVideoFile&&q.video?q.video:null;
+ const videoFile=newVideoFile||legacyVideoFile;
+ const videoSource=newVideoFile
+  ?videoQuestionUrl(newVideoFile)
+  :legacyVideoFile
+   ?legacyVideoUrl(legacyVideoFile)
+   :null;
+
+ videoMessage.textContent="▶ Video clip — listen carefully!";
+ videoMessage.classList.toggle("hidden",!videoFile);
+
+ if(videoFile&&game.phase==="question"){
+  $("questionImage").classList.add("hidden");
+  $("imageCredit").classList.add("hidden");
+
+  video.classList.remove("hidden");
+  video.controls=false;
+
+  video.onloadedmetadata=null;
+  video.ontimeupdate=null;
+  video.onerror=null;
+
+  const sourceKey=(newVideoFile?"paired:":"legacy:")+videoFile;
+  const sourceChanged=video.dataset.videoFile!==sourceKey;
+
+  if(sourceChanged){
+   video.pause();
+   video.src=videoSource;
+   video.dataset.videoFile=sourceKey;
+   video.load();
+
+   video.onloadedmetadata=()=>{
+    if(!newVideoFile){
+     try{
+      video.currentTime=Number(q.clipStart||0);
+     }catch(e){}
     }
 
-    // --- HOST LOGIC ---
-    function initHost() {
-        peer = new Peer();
-        peer.on('open', (id) => {
-            const joinUrl = `${window.location.origin}${window.location.pathname}?room=${id}`;
-            document.getElementById('status-msg').classList.add('hidden');
-            const qrDiv = document.getElementById('qrcode');
-            qrDiv.classList.remove('hidden');
-            new QRCode(qrDiv, { text: joinUrl, width: 220, height: 220 });
-            document.getElementById('join-url-text').innerText = joinUrl;
-        });
+    if(game&&game.phase==="question"&&!game.is_paused){
+     playVideoSafely(
+      video,
+      videoMessage,
+      "Tap the video to play the clip with sound."
+     );
+    }
+   };
 
-        peer.on('connection', (conn) => {
-            conn.on('data', (data) => {
-                if (data.type === 'JOIN') {
-                    if (Object.keys(players).length >= 5) {
-                        conn.send({ type: 'FULL' });
-                        return;
-                    }
-                    connections[conn.peer] = conn;
-                    players[conn.peer] = { name: data.name, score: 0, currentAnswer: null, answerTime: 0 };
-                    updateLobbyUI();
-                    conn.send({ type: 'JOINED', name: data.name });
-                } else if (data.type === 'ANSWER' && isQuestionActive) {
-                    if (players[conn.peer] && players[conn.peer].currentAnswer === null) {
-                        players[conn.peer].currentAnswer = data.choice;
-                        players[conn.peer].answerTime = Date.now() - questionStartTime;
-                        updateAnswerCount
+   video.onerror=()=>{
+    videoMessage.textContent=
+     "Video unavailable — check the video filename and media folder.";
+    videoMessage.classList.remove("hidden");
+   };
+
+  }else if(!game.is_paused){
+   playVideoSafely(
+    video,
+    videoMessage,
+    "Tap the video to play the clip with sound."
+   );
+  }
+
+  if(legacyVideoFile){
+   video.ontimeupdate=()=>{
+    if(q.clipEnd&&video.currentTime>=q.clipEnd){
+     video.pause();
+     video.currentTime=Number(q.clipStart||0);
+    }
+   };
+  }
+
+  if(game.is_paused)video.pause();
+
+ }else{
+  video.pause();
+  video.classList.add("hidden");
+  videoMessage.classList.add("hidden");
+  video.onloadedmetadata=null;
+  video.ontimeupdate=null;
+  video.onerror=null;
+ }
+
+ $("answers").innerHTML="";
+
+ $("timer").classList.toggle("hidden",game.phase==="reveal_wait");
+
+ selectedAnswer=!!myPlayer&&
+  myPlayer.answer_question===game.current_question;
+
+ q.o.forEach((o,i)=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=String.fromCharCode(65+i)+". "+o;
+  b.disabled=
+   game.phase!=="question"||selectedAnswer||game.is_paused;
+  b.onclick=()=>submitAnswer(i);
+  $("answers").appendChild(b);
+ });
+
+ $("phaseMessage").textContent=game.phase==="reveal_wait"
+  ?"TIME'S UP!":"ANSWER BEFORE TIME RUNS OUT!";
+
+ $("answerMessage").classList.remove("feedback-correct","feedback-wrong");
+
+ $("answerMessage").textContent=game.is_paused
+  ?"GAME PAUSED"
+  :game.phase==="reveal_wait"
+   ?"Answers are being checked..."
+   :selectedAnswer
+    ?"✓ Answer locked in!"
+    :"Choose your answer — fastest correct answer wins 10 points!";
+
+ if(game.is_paused){
+  $("phaseMessage").textContent="GAME PAUSED";
+ }
+
+ if(timerInterval)clearInterval(timerInterval);
+ timerInterval=setInterval(updateTimer,100);
+
+ updateTimer();
+}
+
+/* SUBMIT ANSWER — SECURE VERSION */
+async function submitAnswer(i){
+ if(selectedAnswer||!myPlayer||!game||
+    game.phase!=="question"||game.is_paused||remaining()<=0)return;
+
+ const q=currentQuestion();
+
+ if(!q||!Number.isInteger(i)||i<0||i>=q.o.length)return;
+
+ selectedAnswer=true;
+
+ $("answers").querySelectorAll("button").forEach(b=>b.disabled=true);
+ $("answerMessage").textContent="Submitting answer...";
+
+ try{
+  const {data,error}=await db.rpc("submit_secure_answer",{
+   p_game_id:game.id,
+   p_player_id:myPlayer.id,
+   p_player_token:playerAccessToken,
+   p_answer_index:i
+  });
+
+  if(error)throw error;
+
+  const isCorrect=i===q.a;
+
+  $("answerMessage").textContent=isCorrect
+   ?"✓ CORRECT! GREAT JOB, NEON LEGEND!"
+   :"✓ ANSWER LOCKED IN! WAIT FOR THE REVEAL!";
+
+  $("answerMessage").classList.remove("feedback-wrong","feedback-correct");
+  $("answerMessage").classList.add(isCorrect?"feedback-correct":"feedback-wrong");
+
+  beep(isCorrect?"correct":"wrong");
+  await refreshGame();
+
+ }catch(e){
+  selectedAnswer=false;
+
+  $("answerMessage").textContent=
+   "Could not submit answer: "+(e.message||"Please try again.");
+
+  $("answerMessage").classList.remove("feedback-correct");
+  $("answerMessage").classList.add("feedback-wrong");
+
+  if(game&&game.phase==="question"&&!game.is_paused&&remaining()>0){
+   $("answers").querySelectorAll("button").forEach(b=>b.disabled=false);
+  }
+ }
+}
+
+/* FAST-FORWARD TEST MODE — SHARED SUPABASE VERSION */
+async function toggleFastForward(){
+ if(!isHost||!game||game.status!=="playing"||game.is_paused)return;
+
+ const button=$("fastForwardButton");
+ button.disabled=true;
+ say("Updating game speed...");
+
+ try{
+  const {data,error}=await db.rpc("fast_forward_secure_game",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  });
+
+  if(error)throw error;
+  if(!data)throw Error("Supabase did not update the game.");
+
+  const refreshed=await refreshGame();
+
+  if(!refreshed)throw Error("Could not refresh the game after changing speed.");
+
+  updateFastForwardButton();
+  updateTimer();
+
+  say(game.fast_forward
+   ?"FAST-FORWARD TEST MODE ON"
+   :"NORMAL GAME SPEED RESTORED");
+
+ }catch(e){
+  say("Could not change test mode: "+(e.message||e));
+  await refreshGame();
+  updateFastForwardButton();
+ }
+}
+
+/* BEGIN REVEAL — SECURE VERSION */
+async function beginRevealWait(){
+ if(!isHost||game.phase!=="question"||game.is_paused)return;
+
+ try{
+  const {data,error}=await db.rpc("begin_secure_reveal",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  });
+
+  if(error)throw error;
+
+  questionRendered="";
+  await refreshGame();
+
+ }catch(e){
+  say("REVEAL ERROR: "+(e.message||e));
+ }
+}
+
+/* SCORE ROUND — SECURE VERSION */
+async function showRoundResults(){
+ if(!isHost||game.phase!=="reveal_wait"||game.is_paused)return;
+
+ try{
+  const {data,error}=await db.rpc("score_secure_round",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  });
+
+  if(error)throw error;
+
+  questionRendered="";
+  await refreshGame();
+
+  const winner=roundWinner();
+  beep(winner?"correct":"wrong");
+
+ }catch(e){
+  say("SCORING ERROR: "+(e.message||e));
+ }
+}
+
+/* TIMER DURATIONS — SHARED FAST-FORWARD */
+function duration(){
+ if(game.fast_forward){
+  return game.phase==="ready"
+   ?(game.current_question===0?2:1)
+   :game.phase==="question"?5
+   :game.phase==="reveal_wait"?1:2;
+ }
+
+ if(game.phase==="results"){
+  const q=currentQuestion();
+  return q&&q.answerVideo?30:8;
+ }
+
+ if(game.phase==="ready"){
+  if(game.current_question===0)return 8;
+
+  const bank=questionBank();
+  const previousIndex=game.question_order
+   ?game.question_order[game.current_question-1]
+   :null;
+
+  const previousQuestion=
+   Array.isArray(bank)&&Number.isInteger(previousIndex)
+    ?bank[previousIndex]
+    :null;
+
+  const previousWasVideo=!!(
+   previousQuestion&&
+   (previousQuestion.questionVideo||previousQuestion.video)
+  );
+
+  return previousWasVideo?8:3;
+ }
+
+ return game.phase==="question"?10
+  :game.phase==="reveal_wait"?2:8;
+}
+
+function remaining(){
+ if(game.is_paused){
+  return Math.max(0,Number(game.paused_remaining_seconds||0));
+ }
+
+ const s=game.phase_started_at||game.question_started_at;
+
+ if(!s)return duration();
+
+ return Math.max(
+  0,
+  duration()-(Date.now()-new Date(s).getTime())/1000
+ );
+}
+
+function updateTimer(){
+ if(!game||game.status!=="playing")return;
+
+ const left=remaining();
+
+ if(game.is_paused){
+  $("phaseMessage").textContent="GAME PAUSED";
+
+  if(game.phase==="results")$("nextCounter").textContent="PAUSED";
+  else if(game.phase==="ready")$("readyTimer").textContent="PAUSED";
+  else $("timer").textContent="PAUSED";
+
+  return;
+ }
+
+ if(game.phase==="ready"){
+  const count=Math.ceil(left);
+  $("readyTimer").textContent=count;
+
+  const dramatic=count<=3;
+
+  $("readyTimer").classList.toggle("countdown-final",dramatic);
+  $("readyScreen").classList.toggle("countdown-stage",dramatic);
+
+  if(dramatic&&count>0&&count!==lastCountdownTick){
+   lastCountdownTick=count;
+   beep("tick");
+  }
+ }
+
+ if(game.phase==="results"){
+  $("nextCounter").textContent="NEXT QUESTION: "+Math.ceil(left);
+ }
+
+ if(game.phase==="question"){
+  $("timer").textContent=Math.ceil(left);
+ }
+
+ if(left<=0&&isHost&&!advancing){
+  advancing=true;
+
+  const fn=game.phase==="ready"?beginQuestion:
+   game.phase==="question"?beginRevealWait:
+   game.phase==="reveal_wait"?showRoundResults:nextQuestion;
+
+  fn().finally(()=>advancing=false);
+ }
+}
+
+/* BEGIN QUESTION — SECURE VERSION */
+async function beginQuestion(){
+ if(!isHost||game.phase!=="ready"||game.is_paused)return;
+
+ try{
+  const {data,error}=await db.rpc("begin_secure_question",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  });
+
+  if(error)throw error;
+
+  if(data){
+   questionRendered="";
+   beep("start");
+   await refreshGame();
+  }
+
+ }catch(e){
+  say("QUESTION START ERROR: "+(e.message||e));
+ }
+}
+
+/* RESULTS SCREEN WITH FULL ANSWER VIDEO */
+function renderResults(){
+ const q=currentQuestion();
+ if(!q)return;
+
+ if(timerInterval)clearInterval(timerInterval);
+ timerInterval=setInterval(updateTimer,100);
+
+ questionRendered=
+  game.current_question+"-results-"+game.is_paused;
+
+ const questionVideo=$("questionVideo");
+ const answerVideo=$("answerVideo");
+ const answerMessage=$("answerVideoMessage");
+
+ questionVideo.pause();
+ questionVideo.classList.add("hidden");
+ $("videoMessage").classList.add("hidden");
+
+ questionVideo.onloadedmetadata=null;
+ questionVideo.ontimeupdate=null;
+ questionVideo.onerror=null;
+
+ displayPicture("resultsImage","resultsImageCredit",q);
+
+ if(q.answerVideo){
+  const sourceKey="answer:"+q.answerVideo;
+  const sourceChanged=answerVideo.dataset.videoFile!==sourceKey;
+
+  answerVideo.classList.remove("hidden");
+  answerMessage.classList.remove("hidden");
+  answerMessage.textContent="▶ Full answer video — enjoy the music!";
+
+  answerVideo.controls=false;
+  answerVideo.onloadedmetadata=null;
+  answerVideo.onerror=null;
+
+  if(sourceChanged){
+   answerVideo.pause();
+   answerVideo.src=videoQuestionUrl(q.answerVideo);
+   answerVideo.dataset.videoFile=sourceKey;
+   answerVideo.load();
+
+   answerVideo.onloadedmetadata=()=>{
+    if(game&&game.phase==="results"&&!game.is_paused){
+     playVideoSafely(
+      answerVideo,
+      answerMessage,
+      "Tap to play the full answer clip."
+     );
+    }
+   };
+
+   answerVideo.onerror=()=>{
+    answerMessage.textContent=
+     "Answer video unavailable — check the filename and media/video-questions folder.";
+    answerMessage.classList.remove("hidden");
+   };
+
+  }else if(!game.is_paused){
+   playVideoSafely(
+    answerVideo,
+    answerMessage,
+    "Tap to play the full answer clip."
+   );
+  }
+
+  if(game.is_paused)answerVideo.pause();
+
+ }else{
+  answerVideo.pause();
+  answerVideo.classList.add("hidden");
+  answerMessage.classList.add("hidden");
+  answerVideo.onloadedmetadata=null;
+  answerVideo.onerror=null;
+ }
+
+ $("correctAnswer").textContent="CORRECT ANSWER: "+q.o[q.a];
+
+ const w=roundWinner();
+
+ $("roundWinner").textContent=w
+  ?"⚡ FASTEST CORRECT: "+w.player_name+" — 10 POINTS!"
+  :"No correct answers this round.";
+
+ const sorted=[...players].sort(
+  (a,b)=>(answerTime(a)??Infinity)-(answerTime(b)??Infinity)
+ );
+
+ $("roundResults").innerHTML=sorted.map(p=>{
+  const answered=
+   p.answer_question===game.current_question&&
+   p.answer_index!==null&&p.answer_index!==undefined;
+
+  const ms=answered?answerTime(p):null;
+  const correct=answered&&Number(p.answer_index)===Number(q.a);
+
+  return `<div class="player round-player ${
+   !answered?"":correct?"correct-answer":"wrong-answer"
+  }">
+   <span>${esc(p.player_name)}
+   <br><span class="small">${
+    answered?esc(q.o[p.answer_index])+(correct?" ✓":" ✗"):"No answer"
+   }</span></span>
+   <b>${ms===null?"—":(ms/1000).toFixed(3)+" sec"}</b>
+  </div>`;
+ }).join("");
+
+ $("nextCounter").textContent=game.is_paused
+  ?"PAUSED":"NEXT QUESTION: "+Math.ceil(remaining());
+}
+
+/* NEXT QUESTION — DIAGNOSTIC VERSION */
+async function nextQuestion(){
+ if(!isHost||!game||game.status!=="playing"||
+    game.phase!=="results"||game.is_paused)return;
+
+ try{
+  console.log("NEXT QUESTION: Starting RPC",{
+   gameId:game.id,
+   phase:game.phase,
+   question:game.current_question
+  });
+
+  const {data,error}=await db.rpc("advance_secure_game",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  });
+
+  if(error){
+   console.error("ADVANCE RPC FAILED:",error);
+   throw error;
+  }
+
+  console.log("ADVANCE RPC SUCCESS:",data);
+
+  if(!data||data.success!==true){
+   throw Error("Unexpected response from advance_secure_game.");
+  }
+
+  questionRendered="";
+  lastPhase="";
+  lastCountdownTick=-1;
+
+  console.log("NEXT QUESTION: Refreshing game");
+
+  const refreshed=await refreshGame();
+
+  if(!refreshed){
+   console.error("RPC succeeded, but refresh failed.");
+   return;
+  }
+
+  console.log("NEXT QUESTION: Complete",game.status,game.phase);
+
+ }catch(e){
+  console.error("NEXT QUESTION FAILED:",e);
+  say("NEXT QUESTION ERROR: "+(e.message||e));
+ }
+}
+/* PAUSE / RESUME — SECURE VERSION */
+async function togglePause(){
+ if(!isHost||!game||game.status!=="playing")return;
+
+ try{
+  let result;
+
+  if(!game.is_paused){
+   result=await db.rpc("pause_secure_game",{
+    p_game_id:game.id,
+    p_host_token:hostAccessToken,
+    p_remaining_seconds:remaining(),
+    p_phase_duration_seconds:duration()
+   });
+  }else{
+   result=await db.rpc("resume_secure_game",{
+    p_game_id:game.id,
+    p_host_token:hostAccessToken
+   });
+  }
+
+  if(result.error)throw result.error;
+
+  await refreshGame();
+
+ }catch(e){
+  say("PAUSE / RESUME ERROR: "+(e.message||e));
+ }
+}
+
+/* END GAME — SECURE VERSION */
+async function endGame(){
+ if(!isHost||!game||!confirm("End this game for everyone?"))return;
+
+ try{
+  const {data,error}=await db.rpc("end_secure_game",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  });
+
+  if(error)throw error;
+
+  await refreshGame();
+
+ }catch(e){
+  say("END GAME ERROR: "+(e.message||e));
+ }
+}
+
+/* RETURN HOME */
+function returnHome(m){
+ stopTimer();
+ stopBackgroundMusic();
+ stopGameVideos(true);
+
+ document.body.classList.remove("in-game");
+ document.body.classList.remove("big");
+ $("gameHeaderTitle").textContent="🎵 BAKGAT VIBES 🎵";
+
+ if(channel){
+  db.removeChannel(channel);
+  channel=null;
+ }
+
+ localStorage.removeItem("blokkies_game_id");
+ localStorage.removeItem("blokkies_player_id");
+ localStorage.removeItem("blokkies_host");
+
+ sessionStorage.removeItem("blokkies_host_token");
+ sessionStorage.removeItem("blokkies_player_token");
+
+ hostAccessToken=null;
+ playerAccessToken=null;
+
+ game=null;
+ players=[];
+ myPlayer=null;
+ isHost=false;
+ lastDisplayedScores={};
+ questionRendered="";
+ lastPhase="";
+
+ hide("lobby");
+ hide("battle");
+ hide("finished");
+ hide("hostScreen");
+ hide("home");
+ show("welcomeScreen");
+
+ say(m);
+}
+
+function stopTimer(){
+ if(timerInterval)clearInterval(timerInterval);
+ timerInterval=null;
+}
+
+/* TEAM SCORES */
+function teamTotals(){
+ const a=players.filter(p=>p.team_name===game.team_a_name)
+  .reduce((s,p)=>s+Number(p.score||0),0);
+
+ const b=players.filter(p=>p.team_name===game.team_b_name)
+  .reduce((s,p)=>s+Number(p.score||0),0);
+
+ return {a,b};
+}
+
+/* LIVE SCOREBOARD */
+function renderScoreboard(){
+ if(game.game_mode==="teams"){
+  const t=teamTotals();
+
+  $("teamScores").innerHTML=`
+   <div class="player teamA">
+    <b>🔵 ${esc(game.team_a_name)} · ${players.filter(p=>p.team_name===game.team_a_name).length} players</b>
+    <strong>${t.a} pts</strong>
+   </div>
+   <div class="player teamB">
+    <b>💗 ${esc(game.team_b_name)} · ${players.filter(p=>p.team_name===game.team_b_name).length} players</b>
+    <strong>${t.b} pts</strong>
+   </div>`;
+
+ }else{
+  $("teamScores").innerHTML="";
+ }
+
+ $("scoreboard").innerHTML=[...players]
+  .sort((a,b)=>Number(b.score||0)-Number(a.score||0))
+  .map((p,i)=>{
+   const mine=!!myPlayer&&p.id===myPlayer.id;
+   const answered=
+    p.answer_question===game.current_question&&
+    p.answer_index!==null&&p.answer_index!==undefined;
+
+   const score=Number(p.score||0);
+   const previous=lastDisplayedScores[p.id];
+   const scoreIncreased=previous!==undefined&&score>previous;
+
+   lastDisplayedScores[p.id]=score;
+
+   return `<div class="player ${mine?"me":""} ${answered?"answered":"waiting"}">
+    <span>${i+1}. ${esc(p.player_name)}
+    <span class="small">${esc(p.team_name||"")} · ${answered?"ANSWERED":"THINKING"}</span></span>
+    <b class="score-value ${scoreIncreased?"score-up":""}">${score} pts${scoreIncreased?" ⚡":""}</b>
+   </div>`;
+  })
+  .join("");
+}
+
+/* WINNER CELEBRATION */
+function launchConfetti(){
+ const layer=$("celebrationLayer");
+ if(!layer)return;
+
+ layer.replaceChildren();
+
+ const pieces=90;
+ const shades=["#ff29d9","#48f5ff","#ffdb55","#48ffad","#a442ff","#ffffff"];
+
+ for(let i=0;i<pieces;i++){
+  const bit=document.createElement("i");
+
+  bit.className="confetti-piece";
+  bit.style.left=(Math.random()*100)+"%";
+  bit.style.background=shades[i%shades.length];
+  bit.style.setProperty("--fall",(2.4+Math.random()*2.2)+"s");
+  bit.style.setProperty("--drift",((Math.random()-.5)*220)+"px");
+  bit.style.setProperty("--turn",(Math.random()*180)+"deg");
+  bit.style.animationDelay=(Math.random()*.7)+"s";
+
+  layer.appendChild(bit);
+ }
+
+ setTimeout(()=>layer.replaceChildren(),5500);
+}
+/* ALL-TIME HALL OF FAME */
+
+async function loadHallOfFame(targetId="hallOfFameList"){
+
+ const target=$(targetId);
+ if(!target)return;
+
+ target.innerHTML=
+  '<div class="hof-loading">LOADING LEGENDS...</div>';
+
+ try{
+
+  const {data,error}=await db
+   .from("hall_of_fame_player_results")
+   .select("player_name,score,total_answer_time_ms,total_answer_count,is_winner")
+   .limit(5000);
+
+  if(error)throw error;
+
+  const totals={};
+
+  (data||[]).forEach(p=>{
+
+   const name=String(p.player_name||"").trim();
+   if(!name)return;
+
+   const key=name.toLowerCase();
+
+   if(!totals[key]){
+    totals[key]={
+     name:name,
+     points:0,
+     wins:0,
+     answerTime:0,
+     answers:0
+    };
+   }
+
+   totals[key].points+=Number(p.score||0);
+
+   if(p.is_winner){
+    totals[key].wins++;
+   }
+
+   totals[key].answerTime+=
+    Number(p.total_answer_time_ms||0);
+
+   totals[key].answers+=
+    Number(p.total_answer_count||0);
+
+  });
+
+  const sorted=Object.values(totals).sort((a,b)=>{
+
+   if(b.points!==a.points)return b.points-a.points;
+   if(b.wins!==a.wins)return b.wins-a.wins;
+
+   const avgA=a.answers
+    ?a.answerTime/a.answers:Infinity;
+
+   const avgB=b.answers
+    ?b.answerTime/b.answers:Infinity;
+
+   return avgA-avgB;
+
+  }).slice(0,10);
+
+  if(!sorted.length){
+   target.innerHTML=
+    '<div class="hof-empty">NO LEGENDS YET — PLAY A GAME!</div>';
+   return;
+  }
+
+  target.innerHTML=sorted.map((p,i)=>{
+
+   const rank=["🥇","🥈","🥉"][i]||(i+1);
+
+   const avg=p.answers
+    ?(p.answerTime/p.answers/1000).toFixed(3)+" s"
+    :"No answers";
+
+   return `
+    <div class="hof-row">
+     <div class="hof-rank">${rank}</div>
+     <div class="hof-name">${esc(p.name)}</div>
+     <div class="hof-points">${p.points}</div>
+     <div class="hof-wins">${p.wins}</div>
+     <div class="hof-time">${avg}</div>
+    </div>
+   `;
+
+  }).join("");
+
+ }catch(e){
+
+  console.error("HALL OF FAME ERROR:",e);
+
+  target.innerHTML=
+   '<div class="hof-empty">COULD NOT LOAD LEGENDS</div>';
+
+ }
+
+}
+ /* SECURE HALL OF FAME RESET */
+async function resetHallOfFame(){
+
+ if(!confirm(
+  "WARNING!\n\nThis will permanently erase ALL Hall of Fame records.\n\nYour active games and player scores will NOT be deleted.\n\nDo you want to continue?"
+ ))return;
+
+ const pin=prompt("Enter your separate OWNER ADMIN PASSPHRASE:");
+
+ if(pin===null || !pin)return;
+
+ try{
+  const {data,error}=await db.functions.invoke(
+   "bakgat-reset-hall-of-fame",
+   {
+    body:{pin:pin}
+   }
+  );
+
+  if(error)throw error;
+
+  if(!data || !data.success){
+   alert(data?.message || "Hall of Fame reset failed.");
+   return;
+  }
+
+  alert(
+   "HALL OF FAME RESET SUCCESSFUL!\n\n"+
+   "Player records deleted: "+data.deleted_player_results+"\n"+
+   "Hall of Fame records deleted: "+data.deleted_hall_of_fame
+  );
+
+  await loadHallOfFame();
+  await loadHallOfFame("hallOfFameHomeList");
+
+ }catch(error){
+  console.error("HALL OF FAME RESET ERROR:",error);
+  alert("Could not reset Hall of Fame. Please try again.");
+ }
+}
+ 
+/* FINAL RESULTS */
+function average(p){
+ const c=Number(p.total_answer_count||0);
+ return c?Number(p.total_answer_time_ms||0)/c:null;
+}
+
+function renderFinal(){
+ const sorted=[...players].sort(
+  (a,b)=>Number(b.score||0)-Number(a.score||0)||
+   (average(a)??Infinity)-(average(b)??Infinity)
+ );
+
+ $("winner").textContent=sorted.length?sorted[0].player_name:"No winner";
+ $("winner").classList.add("winner-glow");
+
+ const celebrationKey="bakgat-celebrated-"+game.id;
+
+ if(!sessionStorage.getItem(celebrationKey)){
+  sessionStorage.setItem(celebrationKey,"yes");
+  launchConfetti();
+ }
+
+ $("podium").innerHTML=[1,0,2].map((rank,pos)=>{
+  const p=sorted[rank];
+
+  return p
+   ?`<div class="${pos===1?"first":pos===0?"second":"third"}">
+     <div>${["🥈","🥇","🥉"][pos]}</div>
+     <b>${esc(p.player_name)}</b>
+     <br>${Number(p.score||0)} pts
+    </div>`:"";
+ }).join("");
+
+ $("finalScores").innerHTML=sorted.map((p,i)=>`
+  <div class="finalPlayer">
+   <b>${["🥇","🥈","🥉"][i]||((i+1)+".")}
+   ${esc(p.player_name)}</b>
+   <span>${Number(p.score||0)} points<br>
+   <small>${average(p)===null
+    ?"No answers":(average(p)/1000).toFixed(3)+" sec average"}
+   </small></span>
+  </div>`
+ ).join("");
+
+if(isHost&&sorted.length&&hostAccessToken){
+
+ const saveKey="bakgat-hof-saved-"+game.id;
+
+ if(!sessionStorage.getItem(saveKey)){
+
+  sessionStorage.setItem(saveKey,"pending");
+
+  db.rpc("save_secure_hall_of_fame",{
+   p_game_id:game.id,
+   p_host_token:hostAccessToken
+  }).then(({data,error})=>{
+
+   if(error){
+    sessionStorage.removeItem(saveKey);
+    say("Hall of Fame save: "+error.message);
+    return;
+   }
+
+   sessionStorage.setItem(saveKey,"yes");
+   console.log("Hall of Fame saved:",data);
+
+  });
+
+ }
+
+}
+ 
+ if(game.game_mode==="teams"){
+  const t=teamTotals();
+
+  const label=t.a===t.b
+   ?"Teams tied!"
+   :t.a>t.b?game.team_a_name:game.team_b_name;
+
+  $("winner").textContent=
+   label+" · "+sorted[0].player_name+" is top player";
+ }
+
+ const winnerSoundKey="bakgat-winner-sound-"+game.id;
+
+ if(!sessionStorage.getItem(winnerSoundKey)){
+  sessionStorage.setItem(winnerSoundKey,"yes");
+  beep("winner");
+ }
+}
+
+/* SOUND EFFECTS */
+function beep(type){
+ if(muted)return;
+
+ const AudioContextClass=
+  window.AudioContext||window.webkitAudioContext;
+
+ if(!AudioContextClass)return;
+
+ const audioContext=new AudioContextClass();
+
+ const sounds={
+  tick:[800,0.07],
+  start:[600,0.18],
+  correct:[1000,0.2],
+  wrong:[250,0.25],
+  winner:[1200,0.5]
+ };
+
+ const sound=sounds[type]||sounds.tick;
+
+ const oscillator=audioContext.createOscillator();
+ const gain=audioContext.createGain();
+
+ oscillator.connect(gain);
+ gain.connect(audioContext.destination);
+
+ oscillator.frequency.value=sound[0];
+ oscillator.type="sine";
+
+ gain.gain.setValueAtTime(0.15,audioContext.currentTime);
+ gain.gain.exponentialRampToValueAtTime(
+  0.001,
+  audioContext.currentTime+sound[1]
+ );
+
+ oscillator.start();
+ oscillator.stop(audioContext.currentTime+sound[1]);
+
+ oscillator.onended=()=>audioContext.close();
+}
+
+/* DISPLAY AND SOUND */
+function toggleBig(){
+ document.body.classList.toggle("big");
+}
+
+function toggleMute(){
+ muted=!muted;
+
+ $("muteButton").textContent=
+  muted?"🔇 SOUND OFF":"🔊 SOUND ON";
+
+ document.querySelectorAll("audio, video").forEach(media=>{
+  media.muted=muted;
+ });
+
+ if(muted){
+  pauseQuizMusic();
+ }else{
+  syncQuizMusic();
+ }
+}
+
+/* CLEAN UP */
+window.addEventListener("beforeunload",()=>{
+ if(channel)db.removeChannel(channel);
+ stopTimer();
+ stopBackgroundMusic();
+ stopGameVideos(true);
+});
+
+/* QUESTION FILE DIAGNOSTICS */
+window.addEventListener("error",event=>{
+ if(event.filename&&event.filename.includes("80s_")){
+  console.error(
+   "BAKGAT VIBES question-file error:",
+   event.message,
+   event.filename
+  );
+ }
+});
+
+</script>
+</body>
+</html>
