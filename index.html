@@ -125,10 +125,129 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  background:#000;border:3px solid #48f5ff;border-radius:12px;
  box-shadow:0 0 18px #48f5ff66;
 }
+/* 80s NEON DISCO BACKGROUND */
 
+.disco-lights{
+ position:absolute;
+ inset:0;
+ z-index:0;
+ pointer-events:none;
+ background:
+  linear-gradient(115deg,transparent 35%,#00eaff33 48%,transparent 60%),
+  linear-gradient(245deg,transparent 35%,#ff19d633 48%,transparent 60%);
+ animation:discoLights 4s ease-in-out infinite alternate;
+}
+
+@keyframes discoLights{
+ from{opacity:.35}
+ to{opacity:1}
+}
+
+.disco-ball{
+ position:absolute;
+ top:18px;
+ left:50%;
+ transform:translateX(-50%);
+ width:95px;
+ height:95px;
+ border-radius:50%;
+ z-index:1;
+ background:
+  repeating-linear-gradient(0deg,transparent 0 10px,#ffffff55 11px 12px),
+  repeating-linear-gradient(90deg,#777 0 9px,#ddd 10px 12px);
+ box-shadow:0 0 25px #48f5ff,0 0 55px #ff29d9;
+ animation:ballGlow 3s ease-in-out infinite alternate;
+}
+
+.disco-ball-shine{
+ position:absolute;
+ top:15px;
+ left:20px;
+ width:22px;
+ height:22px;
+ border-radius:50%;
+ background:white;
+ filter:blur(5px);
+}
+
+@keyframes ballGlow{
+ from{filter:brightness(.8)}
+ to{filter:brightness(1.5)}
+}
+
+.disco-speakers{
+ position:absolute;
+ top:190px;
+ left:0;
+ right:0;
+ display:flex;
+ justify-content:space-between;
+ padding:0 15px;
+ z-index:1;
+ pointer-events:none;
+}
+
+.disco-speaker{
+ width:105px;
+ height:230px;
+ border:3px solid #48f5ff;
+ border-radius:15px;
+ background:linear-gradient(145deg,#251044,#08051c);
+ box-shadow:0 0 15px #48f5ff,0 0 30px #ff29d9;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-around;
+ align-items:center;
+}
+
+.speaker-small,
+.speaker-medium,
+.speaker-large{
+ display:block;
+ border-radius:50%;
+ border:4px solid #ff29d9;
+ background:radial-gradient(circle,#48f5ff 0 15%,#16052c 18% 55%,#08051c 60%);
+ box-shadow:0 0 12px #ff29d9, inset 0 0 10px #48f5ff;
+ animation:speakerPulse 1.5s ease-in-out infinite alternate;
+}
+
+.speaker-small{width:35px;height:35px}
+.speaker-medium{width:58px;height:58px}
+.speaker-large{width:78px;height:78px}
+
+@keyframes speakerPulse{
+ from{box-shadow:0 0 7px #ff29d9}
+ to{box-shadow:0 0 22px #48f5ff,0 0 35px #ff29d9}
+}
+
+.disco-floor{
+ position:absolute;
+ bottom:0;
+ left:0;
+ right:0;
+ height:130px;
+ z-index:0;
+ pointer-events:none;
+ background:
+  repeating-linear-gradient(90deg,#48f5ff22 0 2px,transparent 2px 45px),
+  repeating-linear-gradient(0deg,#ff29d922 0 2px,transparent 2px 35px);
+ transform:perspective(150px) rotateX(25deg);
+ transform-origin:bottom;
+}
 /* BAKGAT VIBES - RETRO CASSETTE MAIN SCREEN */
+ /* KEEP MAIN WELCOME CONTENT ABOVE DISCO EFFECTS */
+
+.retro-cassette,
+.hero-start,
+.intro-shortcuts{
+  position:relative;
+  z-index:3;
+}
 .home-hero{
- position:relative;overflow:hidden;padding:30px 12px 24px;
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ padding:30px 12px 24px;
  margin:10px 0 25px;border:2px solid #ff29d9;border-radius:22px;
  background:
   radial-gradient(ellipse at 50% 0%,#ff29d955,transparent 55%),
@@ -808,7 +927,28 @@ footer{
 
 <section id="welcomeScreen">
  <div class="home-hero">
+  <!-- 80s DISCO BACKGROUND -->
+  <div class="disco-lights" aria-hidden="true"></div>
 
+  <div class="disco-ball" aria-hidden="true">
+    <div class="disco-ball-shine"></div>
+  </div>
+
+  <div class="disco-speakers" aria-hidden="true">
+    <div class="disco-speaker">
+      <span class="speaker-small"></span>
+      <span class="speaker-large"></span>
+      <span class="speaker-medium"></span>
+    </div>
+
+    <div class="disco-speaker">
+      <span class="speaker-small"></span>
+      <span class="speaker-large"></span>
+      <span class="speaker-medium"></span>
+    </div>
+  </div>
+
+  <div class="disco-floor" aria-hidden="true"></div>
   <div class="retro-cassette">
    <div class="cassette-label">
     <h1>Wynand`s 80s mix</h1>
