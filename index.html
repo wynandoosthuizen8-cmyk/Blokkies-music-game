@@ -9,17 +9,9 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- background:#05051b;
- color:#fff;
- font-family:Arial,sans-serif;
- text-align:center;
- min-height:100vh;
- background-image:
-  radial-gradient(ellipse at 50% 0%,#173b91 0%,transparent 45%),
-  radial-gradient(ellipse at 0% 50%,#501080 0%,transparent 50%),
-  radial-gradient(ellipse at 100% 50%,#071c63 0%,transparent 50%),
-  linear-gradient(180deg,#08051d,#03030d);
+ margin:0;background:#09051c;color:#fff;font-family:Arial,sans-serif;
+ text-align:center;min-height:100vh;
+ background-image:radial-gradient(ellipse at top,#25105b 0%,#09051c 65%);
 }
 header{
  padding:22px 10px;background:linear-gradient(90deg,#17052d,#30105c,#17052d);
@@ -136,44 +128,19 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 
 /* BAKGAT VIBES - RETRO CASSETTE MAIN SCREEN */
 .home-hero{
- position:relative;
- overflow:hidden;
- padding:30px 12px 24px;
- margin:10px 0 25px;
- border:2px solid #48f5ff;
- border-radius:22px;
+ position:relative;overflow:hidden;padding:30px 12px 24px;
+ margin:10px 0 25px;border:2px solid #ff29d9;border-radius:22px;
  background:
-  radial-gradient(circle at 50% 10%,#48f5ff55,transparent 30%),
-  radial-gradient(ellipse at 0% 100%,#ff29d966,transparent 45%),
-  radial-gradient(ellipse at 100% 100%,#8b35ff77,transparent 45%),
-  linear-gradient(180deg,#071a45,#100326 60%,#03030d);
- box-shadow:
-  0 0 15px #48f5ff,
-  0 0 35px #ff29d988,
-  inset 0 0 35px #48f5ff22;
+  radial-gradient(ellipse at 50% 0%,#ff29d955,transparent 55%),
+  linear-gradient(180deg,#100326,#210747 65%,#09051c);
+ box-shadow:0 0 25px #ff29d988;
 }
 .home-hero:before{
- content:"";
- position:absolute;
- inset:-50%;
- pointer-events:none;
- background:
-  conic-gradient(
-   from 0deg,
-   transparent 0deg,
-   #48f5ff22 35deg,
-   transparent 75deg,
-   #ff29d933 150deg,
-   transparent 210deg,
-   #8b35ff33 280deg,
-   transparent 360deg
-  );
- animation:discoLights 12s linear infinite;
-}
-
-@keyframes discoLights{
- from{transform:rotate(0deg)}
- to{transform:rotate(360deg)}
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(
+  180deg,transparent 0px,transparent 20px,
+  #ff29d911 21px,#ff29d911 23px
+ );
 }
 .retro-cassette{
  position:relative;max-width:850px;margin:12px auto 24px;padding:24px 15px;
@@ -185,22 +152,11 @@ footer{padding:20px;color:#9585b9;font-size:12px}
 .cassette-label{
  padding:18px 8px;
  border-radius:10px;
- background:linear-gradient(135deg,#080817,#101d46,#080817);
+ background:#09051c;
  border:2px solid #48f5ff;
  box-shadow:
-  inset 0 0 15px #48f5ff55,
-  0 0 12px #48f5ff,
-  0 0 28px #ff29d9;
- animation:labelGlow 2s ease-in-out infinite alternate;
-}
-
-@keyframes labelGlow{
- from{
-  box-shadow:inset 0 0 10px #48f5ff33,0 0 10px #48f5ff;
- }
- to{
-  box-shadow:inset 0 0 20px #48f5ff77,0 0 20px #48f5ff,0 0 35px #ff29d9;
- }
+  inset 0 0 12px #48f5ff22,
+  0 0 12px #48f5ff66;
 }
 .cassette-label h1{
  margin:0;
@@ -227,18 +183,10 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  border:4px solid #8c55ff;border-radius:20px;background:#080513;
 }
 .cassette-reel{
- width:clamp(45px,9vw,85px);
- aspect-ratio:1;
- border:7px solid #ff29d9;
- border-radius:50%;
+ width:clamp(45px,9vw,85px);aspect-ratio:1;
+ border:7px solid #ff29d9;border-radius:50%;
  background:repeating-conic-gradient(#48f5ff 0deg 15deg,#241044 15deg 30deg);
- box-shadow:0 0 15px #ff29d9,0 0 25px #48f5ff;
- animation:cassetteSpin 3s linear infinite;
-}
-
-@keyframes cassetteSpin{
- from{transform:rotate(0deg)}
- to{transform:rotate(360deg)}
+ box-shadow:0 0 15px #ff29d9;
 }
 .cassette-window{
  flex:1;height:48px;border:3px solid #48f5ff;border-radius:8px;
@@ -253,30 +201,30 @@ footer{padding:20px;color:#9585b9;font-size:12px}
  width:min(90%,650px);
  margin:20px auto 12px;
  padding:17px 12px;
+
  border:3px solid #48f5ff;
  border-radius:18px;
- background:linear-gradient(90deg,#071a45,#241044,#071a45);
+
+ background:#09051c;
+
  color:#09051c;
  -webkit-text-fill-color:#09051c;
  -webkit-text-stroke:1.5px #48f5ff;
+
  font-size:clamp(23px,5vw,40px);
  font-weight:1000;
+
  text-shadow:
   0 0 2px #fff,
-  0 0 8px #48f5ff,
-  0 0 18px #00dfff,
-  0 0 30px #ff29d9;
- box-shadow:
-  0 0 12px #48f5ff,
-  0 0 28px #00dfff,
-  0 0 40px #ff29d966,
-  inset 0 0 15px #48f5ff33;
- animation:startPulse 1.8s ease-in-out infinite alternate;
-}
+  0 0 5px #48f5ff,
+  0 0 10px #48f5ff,
+  0 0 20px #00dfff,
+  0 0 35px #00dfff;
 
-@keyframes startPulse{
- from{filter:brightness(.8)}
- to{filter:brightness(1.4)}
+ box-shadow:
+  0 0 10px #48f5ff,
+  0 0 25px #00dfff,
+  inset 0 0 12px #48f5ff33;
 }
 .hero-radio{
  display:block;width:min(65%,390px);margin:12px auto 5px;padding:10px 8px;
@@ -843,596 +791,7 @@ footer{
  font-size:9px!important;
  margin:3px 0 0!important;
 }
- /* 80s DISCO NEON SPEAKERS */
-
-.disco-speakers{
- position:absolute;
- top:42%;
- left:8px;
- right:8px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- pointer-events:none;
- z-index:0;
- opacity:.9;
- filter:drop-shadow(0 0 12px #48f5ff);
-}
-
-.disco-speaker{
-  position:relative;
-  width:clamp(55px,12vw,125px);
-  height:clamp(140px,25vw,220px);
-  border:3px solid #48f5ff;
-  border-radius:12px;
-  background:linear-gradient(145deg,#15102e,#050510);
-  box-shadow:0 0 12px #48f5ff, inset 0 0 15px #ff29d9;
-}
-
-.disco-speaker span{
-  position:absolute;
-  left:50%;
-  transform:translateX(-50%);
-  border-radius:50%;
-  background:#080817;
-}
-
-.speaker-small{
-  top:10%;
-  width:22%;
-  aspect-ratio:1;
-  border:3px solid #48f5ff;
-}
-
-.speaker-large{
-  top:32%;
-  width:65%;
-  aspect-ratio:1;
-  border:5px solid #48f5ff;
-  box-shadow:0 0 12px #48f5ff;
-  animation:speakerBass 1.2s ease-in-out infinite alternate;
-}
-
-.speaker-medium{
-  bottom:8%;
-  width:48%;
-  aspect-ratio:1;
-  border:4px solid #ff29d9;
-  box-shadow:0 0 12px #ff29d9;
-  animation:speakerBass 1.2s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes speakerBass{
-  0%{
-    box-shadow:0 0 5px #48f5ff;
-    filter:brightness(.65);
-  }
-  100%{
-    box-shadow:
-      0 0 12px #48f5ff,
-      0 0 25px #48f5ff,
-      0 0 40px #ff29d9;
-    filter:brightness(1.8);
-  }
-}
-
-.retro-cassette{
-  z-index:1;
-}
- .disco-ball{
- position:absolute;
- top:12px;
- left:50%;
- transform:translateX(-50%);
- width:clamp(48px,8vw,75px);
- aspect-ratio:1;
- border-radius:50%;
- background:
-  repeating-linear-gradient(45deg,transparent 0 7px,#48f5ff99 8px 9px),
-  repeating-linear-gradient(-45deg,#8b35ff 0 7px,#48f5ff 8px 9px);
- border:2px solid #48f5ff;
- box-shadow:
-  0 0 12px #48f5ff,
-  0 0 25px #48f5ff,
-  0 0 40px #ff29d9;
- animation:discoBallSpin 8s linear infinite;
- z-index:2;
-}
-.disco-ball:after{
- content:"";
- position:absolute;
- top:50%;
- left:50%;
- width:220px;
- height:220px;
- transform:translate(-50%,-50%);
- background:conic-gradient(
-  from 0deg,
-  transparent 0deg,
-  #48f5ff55 20deg,
-  transparent 45deg,
-  #ff29d955 90deg,
-  transparent 130deg,
-  #8b35ff55 180deg,
-  transparent 230deg,
-  #48f5ff55 280deg,
-  transparent 360deg
- );
- filter:blur(12px);
- border-radius:50%;
- animation:discoBeamPulse 3s ease-in-out infinite alternate;
- pointer-events:none;
-}
-
-@keyframes discoBeamPulse{
- from{opacity:.25;scale:.8}
- to{opacity:.9;scale:1.3}
-}
-.disco-ball-shine{
- position:absolute;
- top:12%;
- left:20%;
- width:25%;
- height:25%;
- border-radius:50%;
- background:#fff;
- filter:blur(5px);
- box-shadow:0 0 12px #fff;
-}
-
-@keyframes discoBallSpin{
- from{rotate:0deg}
- to{rotate:360deg}
-}
  
-/* =========================================
-   BAKGAT VIBES — COMPLETE 80s DISCO THEME
-========================================= */
-
-.home-hero{
- position:relative;
- isolation:isolate;
- overflow:hidden;
- padding:30px 12px 24px;
- margin:10px 0 25px;
- border:2px solid #48f5ff;
- border-radius:22px;
- background:
-  radial-gradient(circle at 50% 8%,#48f5ff66,transparent 28%),
-  radial-gradient(ellipse at 0% 100%,#ff29d966,transparent 45%),
-  radial-gradient(ellipse at 100% 100%,#8b35ff88,transparent 45%),
-  linear-gradient(180deg,#071a45,#100326 60%,#03030d);
- box-shadow:
-  0 0 15px #48f5ff,
-  0 0 35px #ff29d988,
-  inset 0 0 35px #48f5ff22;
-}
-
-/* ROTATING DISCO LIGHTS */
-.home-hero:before{
- content:"";
- position:absolute;
- inset:-50%;
- z-index:0;
- pointer-events:none;
- background:conic-gradient(
-  from 0deg,
-  transparent 0deg,
-  #48f5ff33 35deg,
-  transparent 75deg,
-  #ff29d944 150deg,
-  transparent 210deg,
-  #8b35ff44 280deg,
-  transparent 360deg
- );
- animation:discoLights 12s linear infinite;
-}
-
-@keyframes discoLights{
- from{transform:rotate(0deg)}
- to{transform:rotate(360deg)}
-}
-
-/* NEON SPEAKERS — VISIBLE BESIDE CASSETTE */
-.disco-speakers{
- position:absolute;
- top:50%;
- left:8px;
- right:8px;
- transform:translateY(-50%);
- display:flex;
- justify-content:space-between;
- align-items:center;
- pointer-events:none;
- z-index:3;
- opacity:1;
- filter:drop-shadow(0 0 15px #48f5ff);
-}
-
-.disco-speaker{
- position:relative;
- width:clamp(65px,13vw,125px);
- height:clamp(150px,27vw,220px);
- border:3px solid #48f5ff;
- border-radius:12px;
- background:linear-gradient(145deg,#15102e,#050510);
- box-shadow:0 0 15px #48f5ff, inset 0 0 15px #ff29d9;
-}
-
-.disco-speaker{
- position:relative;
- width:clamp(55px,12vw,125px);
- height:clamp(140px,25vw,220px);
- border:3px solid #48f5ff;
- border-radius:12px;
- background:linear-gradient(145deg,#15102e,#050510);
- box-shadow:
-  0 0 12px #48f5ff,
-  inset 0 0 15px #ff29d9;
-}
-
-.disco-speaker span{
- position:absolute;
- left:50%;
- transform:translateX(-50%);
- border-radius:50%;
- background:#080817;
-}
-
-.speaker-small{
- top:10%;
- width:22%;
- aspect-ratio:1;
- border:3px solid #48f5ff;
- box-shadow:0 0 10px #48f5ff;
-}
-
-.speaker-large{
- top:32%;
- width:65%;
- aspect-ratio:1;
- border:5px solid #48f5ff;
- box-shadow:0 0 12px #48f5ff;
- animation:speakerBass 1.2s ease-in-out infinite alternate;
-}
-
-.speaker-medium{
- bottom:8%;
- width:48%;
- aspect-ratio:1;
- border:4px solid #ff29d9;
- box-shadow:0 0 12px #ff29d9;
- animation:speakerBass 1.2s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes speakerBass{
- 0%{
-  box-shadow:0 0 5px #48f5ff;
-  filter:brightness(.65);
- }
- 100%{
-  box-shadow:
-   0 0 12px #48f5ff,
-   0 0 25px #48f5ff,
-   0 0 40px #ff29d9;
-  filter:brightness(1.8);
- }
-}
-
-/* DISCO BALL */
-.disco-ball{
- position:absolute;
- top:12px;
- left:50%;
- transform:translateX(-50%);
- width:clamp(48px,8vw,75px);
- aspect-ratio:1;
- border-radius:50%;
- background:
-  repeating-linear-gradient(45deg,transparent 0 7px,#48f5ff99 8px 9px),
-  repeating-linear-gradient(-45deg,#8b35ff 0 7px,#48f5ff 8px 9px);
- border:2px solid #48f5ff;
- box-shadow:
-  0 0 12px #48f5ff,
-  0 0 25px #48f5ff,
-  0 0 40px #ff29d9;
- animation:discoBallSpin 8s linear infinite;
- z-index:4;
-}
-
-.disco-ball-shine{
- position:absolute;
- top:12%;
- left:20%;
- width:25%;
- height:25%;
- border-radius:50%;
- background:#fff;
- filter:blur(5px);
- box-shadow:0 0 12px #fff;
-}
-
-@keyframes discoBallSpin{
- from{rotate:0deg}
- to{rotate:360deg}
-}
-
-/* DISCO BALL LIGHT BEAMS */
-.disco-ball:after{
- content:"";
- position:absolute;
- top:35%;
- left:50%;
- width:min(90vw,800px);
- height:420px;
- transform:translateX(-50%);
- background:conic-gradient(
-  from 180deg at 50% 0%,
-  transparent 0deg,
-  #48f5ff33 12deg,
-  transparent 24deg,
-  #ff29d944 35deg,
-  transparent 50deg,
-  #8b35ff44 65deg,
-  transparent 80deg,
-  #48f5ff33 90deg,
-  transparent 100deg
- );
- filter:blur(12px);
- pointer-events:none;
- z-index:-1;
- animation:discoBeamPulse 3s ease-in-out infinite alternate;
-}
-
-@keyframes discoBeamPulse{
- from{opacity:.25;scale:.8}
- to{opacity:.9;scale:1.1}
-}
-
-/* MIX TAPE CASSETTE */
-.retro-cassette{
- position:relative;
- z-index:2;
- max-width:850px;
- margin:12px auto 24px;
- padding:24px 15px;
- border:5px solid #48f5ff;
- border-radius:24px;
- background:linear-gradient(145deg,#292044,#080817 65%,#25103e);
- box-shadow:
-  0 0 18px #48f5ff,
-  0 0 35px #ff29d988,
-  inset 0 0 18px #48f5ff44;
- transform:rotate(-1deg);
-}
-
-.cassette-label{
- padding:18px 8px;
- border-radius:10px;
- background:linear-gradient(135deg,#080817,#101d46,#080817);
- border:2px solid #48f5ff;
- box-shadow:
-  inset 0 0 15px #48f5ff55,
-  0 0 12px #48f5ff,
-  0 0 28px #ff29d9;
- animation:labelGlow 2s ease-in-out infinite alternate;
-}
-
-@keyframes labelGlow{
- from{
-  box-shadow:inset 0 0 10px #48f5ff33,0 0 10px #48f5ff;
- }
- to{
-  box-shadow:inset 0 0 20px #48f5ff77,0 0 20px #48f5ff,0 0 35px #ff29d9;
- }
-}
-
-.cassette-label h1{
- margin:0;
- font-size:clamp(30px,7vw,68px);
- font-weight:1000;
- font-style:italic;
- letter-spacing:2px;
- color:#09051c;
- -webkit-text-fill-color:#09051c;
- -webkit-text-stroke:2px #48f5ff;
- text-shadow:
-  0 0 2px #fff,
-  0 0 5px #48f5ff,
-  0 0 10px #48f5ff,
-  0 0 20px #00dfff,
-  0 0 35px #00dfff,
-  0 0 50px #00dfff;
-}
-
-.cassette-reels{
- display:flex;
- align-items:center;
- justify-content:space-around;
- gap:12px;
- margin:18px auto;
- max-width:560px;
- padding:12px;
- border:4px solid #8c55ff;
- border-radius:20px;
- background:#080513;
-}
-
-.cassette-reel{
- width:clamp(45px,9vw,85px);
- aspect-ratio:1;
- border:7px solid #ff29d9;
- border-radius:50%;
- background:repeating-conic-gradient(
-  #48f5ff 0deg 15deg,
-  #241044 15deg 30deg
- );
- box-shadow:0 0 15px #ff29d9,0 0 25px #48f5ff;
- animation:cassetteSpin 3s linear infinite;
-}
-
-@keyframes cassetteSpin{
- from{transform:rotate(0deg)}
- to{transform:rotate(360deg)}
-}
-
-.cassette-window{
- flex:1;
- height:48px;
- border:3px solid #48f5ff;
- border-radius:8px;
- background:linear-gradient(90deg,#16052c,#7b36ff,#16052c);
-}
-
-.cassette-tagline{
- color:#ffdb35;
- font-size:clamp(18px,4vw,34px);
- font-weight:1000;
- font-style:italic;
- text-shadow:0 0 12px #ff29d9;
- margin:12px 0 4px;
-}
-
-/* START BUTTON */
-.hero-start{
- position:relative;
- z-index:3;
- display:block;
- width:min(90%,650px);
- margin:20px auto 12px;
- padding:17px 12px;
- border:3px solid #48f5ff;
- border-radius:18px;
- background:linear-gradient(90deg,#071a45,#241044,#071a45);
- color:#09051c;
- -webkit-text-fill-color:#09051c;
- -webkit-text-stroke:1.5px #48f5ff;
- font-size:clamp(23px,5vw,40px);
- font-weight:1000;
- text-shadow:
-  0 0 2px #fff,
-  0 0 8px #48f5ff,
-  0 0 18px #00dfff,
-  0 0 30px #ff29d9;
- box-shadow:
-  0 0 12px #48f5ff,
-  0 0 28px #00dfff,
-  0 0 40px #ff29d966,
-  inset 0 0 15px #48f5ff33;
- animation:startPulse 1.8s ease-in-out infinite alternate;
-}
-
-@keyframes startPulse{
- from{filter:brightness(.8)}
- to{filter:brightness(1.4)}
-}
-
-/* INTRO SHORTCUTS */
-.intro-shortcuts{
- position:relative;
- z-index:3;
- display:flex;
- justify-content:center;
- align-items:center;
- gap:12px;
- max-width:430px;
- margin:12px auto 5px;
-}
-
-.intro-shortcut{
- flex:1;
- min-width:0;
- padding:11px 7px;
- margin:3px;
- border-radius:11px;
- font-size:12px;
- font-weight:900;
- letter-spacing:.5px;
- background:#100b29;
-}
-
-.qr-shortcut{
- color:#48f5ff;
- border:2px solid #48f5ff;
- box-shadow:0 0 12px #48f5ff88;
-}
-
-.hof-shortcut{
- color:#ffdb55;
- border:2px solid #ff29d9;
- box-shadow:0 0 12px #ff29d988;
-}
-
-.intro-shortcut:active,
-.hero-start:active{
- transform:scale(.96);
-}
-
-/* RADIO BUTTONS */
-.hero-radio{
- display:block;
- width:min(65%,390px);
- margin:12px auto 5px;
- padding:10px 8px;
- border:2px solid #48f5ff;
- border-radius:13px;
- background:#07152d;
- color:#48f5ff;
- font-size:clamp(13px,2.5vw,19px);
- font-weight:bold;
- box-shadow:0 0 12px #48f5ff88;
-}
-
-.hero-note{
- color:#ff70df;
- font-size:13px;
- font-weight:bold;
-}
-
-.home-options{
- position:relative;
-}
-
-/* PHONE LAYOUT */
-@media(max-width:600px){
- .home-hero{
-  padding:18px 7px;
- }
-
- .retro-cassette{
-  padding:15px 9px;
- }
-
- .cassette-tagline{
-  font-size:19px;
- }
-
- .hero-radio{
-  width:75%;
- }
-}
-
-@media(max-width:400px){
- .intro-shortcut{
-  font-size:10px;
-  padding:10px 4px;
- }
-}
-
-/* REDUCE ANIMATION IF DEVICE REQUESTS IT */
-@media(prefers-reduced-motion:reduce){
- .home-hero:before,
- .disco-ball,
- .disco-ball:after,
- .speaker-large,
- .speaker-medium,
- .cassette-reel,
- .cassette-label,
- .hero-start{
-  animation:none!important;
- }
-}
-
 </style>
 </head>
 
@@ -1449,23 +808,7 @@ footer{
 
 <section id="welcomeScreen">
  <div class="home-hero">
-  <div class="disco-speakers" aria-hidden="true">
-  <div class="disco-speaker">
-    <span class="speaker-small"></span>
-    <span class="speaker-large"></span>
-    <span class="speaker-medium"></span>
-  </div>
 
-  <div class="disco-speaker">
-    <span class="speaker-small"></span>
-    <span class="speaker-large"></span>
-    <span class="speaker-medium"></span>
-  </div>
-</div>
-<div class="disco-ball" aria-hidden="true">
- <div class="disco-ball-shine"></div>
-</div>
-  
   <div class="retro-cassette">
    <div class="cassette-label">
     <h1>Wynand`s 80s mix</h1>
