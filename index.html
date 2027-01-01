@@ -95,45 +95,91 @@ h1 {
   width: 100%;
 }
 
+
 /* =========================================================
-   MAIN WELCOME SCREEN
+   BAKGAT VIBES — COMPLETE 80s DISCO MAIN SCREEN
+   Uses existing HTML — no game logic changed
 ========================================================= */
 
 #welcomeScreen {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
   min-height: 100vh;
-  padding: 20px 12px 45px;
+  padding: 115px 15px 35px;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 25%, rgba(115,0,255,.48), transparent 55%),
-    linear-gradient(180deg, #08001c, #16003d 65%, #030014);
+    radial-gradient(ellipse at 50% 20%, rgba(125, 0, 255, .45), transparent 48%),
+    radial-gradient(ellipse at 10% 65%, rgba(0, 100, 255, .25), transparent 40%),
+    radial-gradient(ellipse at 90% 65%, rgba(255, 0, 200, .22), transparent 40%),
+    linear-gradient(180deg, #08001c, #16002e 55%, #030010);
 }
+
+/* MAIN LOGO HEADER */
+
+body:has(#welcomeScreen:not(.hidden)) #gameHeader {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 13px 10px 5px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+
+body:has(#welcomeScreen:not(.hidden)) #gameHeader h1 {
+  margin: 0;
+  color: #fff;
+  font-family: 'Orbitron', Arial, sans-serif;
+  font-size: clamp(27px, 5vw, 58px);
+  font-weight: 900;
+  letter-spacing: clamp(2px, .7vw, 8px);
+  text-shadow:
+    0 0 5px #fff,
+    0 0 12px #00eaff,
+    0 0 25px #00aaff,
+    0 0 45px #ff00d9;
+}
+
+body:has(#welcomeScreen:not(.hidden)) #gameHeader p {
+  margin: 3px 0 0;
+  color: #ffe44d;
+  font-family: 'Orbitron', Arial, sans-serif;
+  font-size: clamp(9px, 1.5vw, 15px);
+  font-weight: 900;
+  letter-spacing: 4px;
+  text-shadow: 0 0 12px #ff00d9;
+}
+
+/* MAIN DISCO STAGE */
 
 .home-hero {
   position: relative;
   isolation: isolate;
   width: min(1500px, 100%);
-  min-height: 760px;
+  min-height: max(700px, calc(100svh - 20px));
   margin: 0 auto;
-  padding: 35px 30px 45px;
+  padding: 65px 20px 35px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   overflow: hidden;
-  border: 2px solid rgba(0,234,255,.6);
+  border: 2px solid rgba(0, 234, 255, .75);
   border-radius: 25px;
   background:
-    radial-gradient(ellipse at 50% 35%, rgba(93,0,255,.38), transparent 55%),
-    linear-gradient(180deg, rgba(18,0,58,.85), rgba(5,0,24,.96));
+    radial-gradient(ellipse at 50% 42%, rgba(100, 0, 255, .25), transparent 55%),
+    linear-gradient(180deg, rgba(15, 0, 42, .65), rgba(3, 0, 18, .9));
   box-shadow:
-    0 0 20px var(--cyan),
-    0 0 60px rgba(255,0,217,.45),
-    inset 0 0 55px rgba(112,0,255,.3);
+    0 0 15px #00eaff,
+    0 0 35px rgba(255, 0, 217, .45),
+    inset 0 0 45px rgba(0, 100, 255, .15);
 }
 
-/* =========================================================
-   DISCO LIGHTS AND BACKGROUND
-========================================================= */
+/* NEON LASER LIGHTS */
 
 .home-hero::before {
   content: "";
@@ -142,284 +188,244 @@ h1 {
   inset: 0;
   pointer-events: none;
   background:
-    repeating-linear-gradient(
-      115deg,
-      transparent 0 75px,
-      rgba(0,234,255,.08) 77px,
-      transparent 80px
-    ),
-    radial-gradient(ellipse at 50% 100%, #a000ff55, transparent 55%);
+    linear-gradient(112deg, transparent 34%, rgba(0, 234, 255, .18) 35%, transparent 36%),
+    linear-gradient(68deg, transparent 64%, rgba(255, 0, 217, .2) 65%, transparent 66%),
+    linear-gradient(125deg, transparent 47%, rgba(140, 0, 255, .2) 48%, transparent 49%),
+    radial-gradient(ellipse at 50% 100%, rgba(150, 0, 255, .55), transparent 55%);
 }
 
-/* Retro dance floor */
+/* NEON DANCE FLOOR */
 
 .home-hero::after {
   content: "";
   position: absolute;
   z-index: -1;
-  left: -30%;
-  right: -30%;
+  left: -25%;
+  right: -25%;
   bottom: -100px;
-  height: 320px;
+  height: 300px;
   pointer-events: none;
-  transform: perspective(220px) rotateX(45deg);
+  transform: perspective(240px) rotateX(48deg);
   transform-origin: top;
   background:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 49px,
-      rgba(0,234,255,.65) 50px,
-      transparent 52px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 35px,
-      rgba(255,0,217,.65) 36px,
-      transparent 38px
-    );
-  box-shadow: 0 -10px 35px rgba(0,234,255,.35);
+    repeating-linear-gradient(90deg, transparent 0 48px, rgba(0, 234, 255, .65) 49px 50px, transparent 52px),
+    repeating-linear-gradient(0deg, transparent 0 32px, rgba(255, 0, 217, .55) 33px 34px, transparent 36px);
+  box-shadow: 0 -8px 30px rgba(0, 234, 255, .25);
 }
 
-/* =========================================================
-   DISCO BALL
-========================================================= */
+/* DISCO BALL */
 
 .disco-ball {
   position: absolute;
   z-index: 4;
-  top: 25px;
+  top: 22px;
   left: 50%;
-  width: 115px;
-  height: 115px;
+  width: 100px;
+  height: 100px;
   transform: translateX(-50%);
+  border: 3px solid #bafaff;
   border-radius: 50%;
-  border: 3px solid var(--cyan);
   background:
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 12px,
-      #00eaff 13px 15px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 12px,
-      #ff00d9 13px 15px
-    ),
-    radial-gradient(circle at 35% 30%, #fff, #00aaff 25%, #7000ff 65%, #16002d);
+    repeating-linear-gradient(0deg, transparent 0 10px, rgba(255,255,255,.7) 11px 12px),
+    repeating-linear-gradient(90deg, transparent 0 10px, rgba(0,234,255,.8) 11px 12px),
+    radial-gradient(circle at 30% 25%, #fff, #9beeff 15%, #5364bd 40%, #16002e 75%);
   box-shadow:
-    0 0 15px var(--cyan),
-    0 0 35px var(--pink),
-    0 0 65px var(--purple);
-  animation: discoBallGlow 2.5s infinite alternate;
+    0 0 15px #fff,
+    0 0 30px #00eaff,
+    0 0 55px #ff00d9;
+  animation: discoBallGlow 2s ease-in-out infinite alternate;
+}
+
+.disco-ball::before {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 35px;
+  left: 50%;
+  bottom: 100%;
+  background: linear-gradient(#aaa, #fff);
 }
 
 .disco-ball-shine {
   position: absolute;
-  top: 12%;
-  left: 22%;
-  width: 25%;
-  height: 20%;
+  top: 13%;
+  left: 20%;
+  width: 28%;
+  height: 18%;
   border-radius: 50%;
   background: white;
-  filter: blur(7px);
+  filter: blur(6px);
 }
 
 @keyframes discoBallGlow {
-  from {
-    filter: brightness(.8);
-    box-shadow: 0 0 15px var(--cyan), 0 0 25px var(--pink);
-  }
-  to {
-    filter: brightness(1.5);
-    box-shadow: 0 0 25px var(--cyan), 0 0 55px var(--pink);
-  }
+  from { filter: brightness(.85); }
+  to { filter: brightness(1.4); }
 }
 
-/* =========================================================
-   DISCO SPEAKERS
-========================================================= */
+/* SPEAKERS */
 
 .disco-speakers {
   position: absolute;
   z-index: 1;
-  top: 160px;
+  top: 205px;
   left: 0;
   right: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 20px;
+  padding: 0 22px;
   pointer-events: none;
 }
 
 .disco-speaker {
   position: relative;
-  width: 210px;
-  height: 380px;
-  padding: 20px;
+  width: 175px;
+  height: 340px;
+  padding: 17px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-around;
-  border: 3px solid var(--cyan);
-  border-radius: 18px;
-  background: linear-gradient(145deg, #080c29, #160027);
+  border: 3px solid #00eaff;
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, #20203c, #080719 45%, #18002b);
   box-shadow:
-    0 0 12px var(--cyan),
-    0 0 30px var(--pink),
+    0 0 12px #00eaff,
+    0 0 28px #ff00d9,
     inset 0 0 25px rgba(0,234,255,.2);
 }
 
 .disco-speaker::before {
   content: "";
-  width: 18px;
-  height: 18px;
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  border: 3px solid var(--cyan);
-  box-shadow: 0 0 12px var(--cyan);
+  background: #00eaff;
+  box-shadow: 0 0 10px #00eaff;
 }
 
 .disco-speaker::after {
   content: "";
-  width: 55px;
-  height: 55px;
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  border: 5px solid var(--pink);
-  background: radial-gradient(circle, #08001c 45%, #6c00aa 60%, #09001c);
-  box-shadow: 0 0 15px var(--pink);
+  background: #ff00d9;
+  box-shadow: 0 0 10px #ff00d9;
 }
 
 .speaker-small,
 .speaker-medium,
 .speaker-large {
+  flex-shrink: 0;
   border-radius: 50%;
   background:
-    radial-gradient(circle, #08001c 0 28%, #20204a 30% 42%, #00eaff 44% 48%, #10002c 51% 65%, #ff00d9 68% 72%, #100020 76%);
+    radial-gradient(circle,
+      #050013 0 24%,
+      #34334e 26% 37%,
+      #00eaff 40% 45%,
+      #17102d 48% 61%,
+      #ff00d9 64% 69%,
+      #090018 73%);
   box-shadow:
-    0 0 12px var(--cyan),
-    0 0 25px var(--pink),
-    inset 0 0 15px var(--cyan);
-  animation: speakerPulse 1.8s infinite alternate ease-in-out;
+    0 0 10px #00eaff,
+    0 0 22px #ff00d9,
+    inset 0 0 12px #00eaff;
+  animation: speakerPulse 1.8s ease-in-out infinite alternate;
 }
 
-.speaker-small {
-  width: 50px;
-  height: 50px;
-}
-
-.speaker-medium {
-  width: 100px;
-  height: 100px;
-}
-
-.speaker-large {
-  width: 135px;
-  height: 135px;
-}
+.speaker-small { width: 42px; height: 42px; }
+.speaker-medium { width: 85px; height: 85px; }
+.speaker-large { width: 120px; height: 120px; }
 
 .disco-speaker:nth-child(2) .speaker-large {
-  animation-delay: .5s;
+  animation-delay: .6s;
 }
 
 @keyframes speakerPulse {
-  from {
-    filter: brightness(.8);
-    transform: scale(.97);
-  }
-  to {
-    filter: brightness(1.5);
-    transform: scale(1.04);
-  }
+  from { transform: scale(.96); filter: brightness(.8); }
+  to { transform: scale(1.04); filter: brightness(1.5); }
 }
 
-
-/* =========================================================
-   REALISTIC 80s WYNAND'S MIX TAPE CASSETTE
-========================================================= */
+/* WYNAND'S MIX TAPE */
 
 .retro-cassette {
   position: relative;
   z-index: 3;
-  width: min(620px, 68%);
-  margin: 125px auto 35px;
-  padding: 22px 25px 15px;
-  border: 5px solid #25213c;
-  border-radius: 28px;
-  transform: rotate(-4deg);
+  flex-shrink: 0;
+  width: min(560px, 53%);
+  margin: 105px auto 25px;
+  padding: 20px 23px 14px;
+  border: 5px solid #373044;
+  border-radius: 25px;
+  transform: rotate(-3deg);
   background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255,255,255,.025) 0 2px,
-      transparent 2px 4px
-    ),
-    linear-gradient(145deg,#343044,#090817 45%,#21182f);
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 4px),
+    linear-gradient(145deg, #454052, #11101c 48%, #292039);
   box-shadow:
-    0 0 0 3px #05000f,
-    0 0 12px #ff00d9,
+    0 0 0 3px #05000e,
+    0 0 14px #ff00d9,
     0 0 30px #00eaff,
     0 18px 35px rgba(0,0,0,.8),
     inset 0 0 25px #000;
 }
 
-/* CASSETTE CORNER SCREWS */
+/* CASSETTE SCREWS */
 
 .cassette-screw {
   position: absolute;
   z-index: 5;
-  width: 17px;
-  height: 17px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #090611;
   border-radius: 50%;
-  background: radial-gradient(circle,#fff,#777 45%,#171322 75%);
-  border: 2px solid #080611;
-  box-shadow: 0 0 5px #fff;
+  background: radial-gradient(circle, #fff, #888 50%, #171322 75%);
+  box-shadow: 0 0 5px white;
 }
 
 .cassette-screw::after {
   content: "";
   position: absolute;
-  left: 3px;
-  top: 6px;
-  width: 8px;
+  left: 2px;
+  top: 5px;
+  width: 7px;
   height: 2px;
   background: #171322;
   transform: rotate(-35deg);
 }
 
-.screw-tl { top: 9px; left: 10px; }
-.screw-tr { top: 9px; right: 10px; }
-.screw-bl { bottom: 9px; left: 10px; }
-.screw-br { bottom: 9px; right: 10px; }
+.screw-tl { top: 8px; left: 9px; }
+.screw-tr { top: 8px; right: 9px; }
+.screw-bl { bottom: 8px; left: 9px; }
+.screw-br { bottom: 8px; right: 9px; }
 
-/* WHITE CASSETTE LABEL */
+/* LABEL */
 
 .cassette-label {
   position: relative;
   overflow: hidden;
-  padding: 12px 12px 15px;
+  padding: 10px 12px 13px;
   border: 2px solid #aaa;
-  border-radius: 12px;
+  border-radius: 10px;
   background:
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 29px,
-      rgba(0,0,0,.08) 30px,
-      transparent 31px
-    ),
-    linear-gradient(180deg,#fff,#e9e3e9);
-  box-shadow:
-    inset 0 0 15px rgba(0,0,0,.25),
-    0 0 8px rgba(255,255,255,.3);
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(0,0,0,.08) 28px, transparent 29px),
+    linear-gradient(180deg, #fff, #e7e1e9);
+  box-shadow: inset 0 0 15px rgba(0,0,0,.2);
 }
-
-/* HANDWRITTEN MIX TAPE TITLE */
 
 .cassette-handwriting {
   position: relative;
   z-index: 2;
-  padding: 5px;
-  color: #080611;
+  padding: 4px;
+  color: #100b18;
   font-family: "Brush Script MT", "Segoe Script", cursive;
-  font-size: clamp(27px,4vw,48px);
+  font-size: clamp(28px, 3.6vw, 43px);
   font-weight: bold;
   font-style: italic;
   text-align: center;
@@ -429,32 +435,18 @@ h1 {
 /* RAINBOW STRIPES */
 
 .cassette-rainbow {
-  height: 75px;
+  height: 58px;
   margin: 4px -12px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.cassette-rainbow span {
-  flex: 1;
-}
-
-.cassette-rainbow span:nth-child(1) {
-  background: #00bfff;
-}
-
-.cassette-rainbow span:nth-child(2) {
-  background: #ec00a9;
-}
-
-.cassette-rainbow span:nth-child(3) {
-  background: #ff8c00;
-}
-
-.cassette-rainbow span:nth-child(4) {
-  background: #ffe600;
-}
+.cassette-rainbow span { flex: 1; }
+.cassette-rainbow span:nth-child(1) { background: #00bfff; }
+.cassette-rainbow span:nth-child(2) { background: #ec00a9; }
+.cassette-rainbow span:nth-child(3) { background: #ff8c00; }
+.cassette-rainbow span:nth-child(4) { background: #ffe600; }
 
 /* TAPE WINDOW */
 
@@ -462,206 +454,141 @@ h1 {
   position: relative;
   z-index: 2;
   width: 75%;
-  height: 90px;
-  margin: -65px auto 8px;
+  height: 82px;
+  margin: -48px auto 8px;
+  padding: 7px;
   display: flex;
   align-items: center;
   justify-content: space-around;
-  gap: 5px;
-  padding: 8px;
+  gap: 8px;
   border: 5px solid #151020;
-  border-radius: 18px;
-  background: linear-gradient(90deg,#07030f,#292039,#07030f);
-  box-shadow:
-    0 0 0 3px #ff00d9,
-    inset 0 0 15px #000;
+  border-radius: 15px;
+  background: linear-gradient(90deg, #07030f, #292039, #07030f);
+  box-shadow: 0 0 0 3px #ff00d9, inset 0 0 15px #000;
 }
-
-/* REEL SPOOLS */
 
 .cassette-reel {
   position: relative;
   flex-shrink: 0;
-  width: 65px;
-  height: 65px;
-  border: 7px solid #fff;
+  width: 58px;
+  height: 58px;
+  border: 6px solid #eee;
   border-radius: 50%;
-  background:
-    repeating-conic-gradient(
-      #111 0deg 25deg,
-      #ddd 26deg 40deg
-    );
-  box-shadow:
-    0 0 0 4px #111,
-    0 0 10px #ff00d9;
+  background: repeating-conic-gradient(#111 0deg 25deg, #ddd 26deg 40deg);
+  box-shadow: 0 0 0 3px #111, 0 0 9px #ff00d9;
   animation: cassetteSpin 7s linear infinite;
 }
 
 .reel-hole {
   position: absolute;
-  inset: 18px;
+  inset: 15px;
+  border: 3px solid #aaa;
   border-radius: 50%;
   background: #05000d;
-  border: 3px solid #aaa;
 }
 
 @keyframes cassetteSpin {
   to { transform: rotate(360deg); }
 }
 
-/* MAGNETIC TAPE */
-
 .cassette-tape {
   flex: 1;
-  height: 48px;
-  min-width: 30px;
-  border-radius: 8px;
-  background:
-    linear-gradient(90deg,#09030e,#542019 30%,#0c0715 65%,#ddd 100%);
+  min-width: 20px;
+  height: 42px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #09030e, #542019 30%, #0c0715 65%, #ddd);
   box-shadow: inset 0 0 12px #000;
 }
 
-/* CASSETTE LABEL SLOGAN */
+/* CASSETTE SLOGAN */
 
 .cassette-tagline {
   position: relative;
   z-index: 3;
-  padding: 7px 0 0;
-  color: #080611;
-  font-family: "Arial Black",Arial,sans-serif;
-  font-size: clamp(19px,2.7vw,31px);
+  padding-top: 6px;
+  color: #100b18;
+  font-family: "Arial Black", Arial, sans-serif;
+  font-size: clamp(17px, 2.3vw, 27px);
   font-weight: 1000;
   text-align: center;
   letter-spacing: 1px;
 }
 
-/* BOTTOM CASSETTE DETAILS */
-
 .cassette-bottom {
   display: flex;
   justify-content: space-evenly;
-  padding: 12px 20px 0;
+  padding: 10px 20px 0;
 }
 
 .cassette-bottom span {
-  width: 35px;
-  height: 20px;
-  border-radius: 8px;
+  width: 30px;
+  height: 16px;
   border: 3px solid #080611;
+  border-radius: 7px;
   background: #090611;
   box-shadow: inset 0 0 5px #aaa;
 }
 
-/* MOBILE CASSETTE */
-
-@media(max-width:600px) {
-
-  .retro-cassette {
-    width: 88%;
-    padding: 13px 12px 10px;
-    margin-top: 110px;
-    transform: rotate(-2deg);
-  }
-
-  .cassette-handwriting {
-    font-size: 27px;
-  }
-
-  .cassette-rainbow {
-    height: 55px;
-  }
-
-  .cassette-window {
-    height: 65px;
-    margin-top: -48px;
-    width: 83%;
-    padding: 4px;
-  }
-
-  .cassette-reel {
-    width: 43px;
-    height: 43px;
-    border-width: 5px;
-  }
-
-  .reel-hole {
-    inset: 12px;
-  }
-
-  .cassette-tape {
-    height: 34px;
-  }
-
-  .cassette-tagline {
-    font-size: 17px;
-  }
-}
-
-
-/* =========================================================
-   MAIN START BUTTON
-========================================================= */
+/* START BUTTON */
 
 .hero-start {
   position: relative;
   z-index: 5;
-  width: min(650px, 90%);
-  min-height: 100px;
-  margin: 20px auto;
+  width: min(520px, 75%);
+  min-height: 76px;
+  margin: 12px auto 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 3px solid var(--cyan);
-  border-radius: 20px;
-  background: linear-gradient(135deg, #080b30, #08001e);
-  color: var(--cyan);
+  border: 3px solid #00eaff;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #080b30, #18002e);
+  color: #fff;
   font-family: 'Orbitron', Arial, sans-serif;
-  font-size: clamp(23px, 3vw, 38px);
+  font-size: clamp(22px, 2.5vw, 32px);
   font-weight: 900;
   letter-spacing: 3px;
-  text-shadow: 0 0 15px var(--cyan);
-  box-shadow: 0 0 15px var(--cyan), 0 0 30px var(--blue);
+  text-shadow: 0 0 12px #00eaff;
+  box-shadow: 0 0 15px #00eaff, 0 0 30px #087cff;
   cursor: pointer;
   transition: .25s ease;
 }
 
 .hero-start:hover {
-  color: white;
   background: linear-gradient(135deg, #16005a, #35005d);
-  box-shadow: 0 0 25px var(--cyan), 0 0 55px var(--pink);
-  transform: scale(1.025);
+  box-shadow: 0 0 25px #00eaff, 0 0 50px #ff00d9;
+  transform: translateY(-3px);
 }
 
-/* =========================================================
-   HOME SHORTCUT BUTTONS
-========================================================= */
+/* BOTTOM MENU BUTTONS */
 
 .intro-shortcuts {
   position: relative;
   z-index: 5;
-  width: min(900px, 95%);
+  width: min(850px, 90%);
+  margin: 0 auto;
   display: flex;
   justify-content: center;
   align-items: stretch;
   flex-wrap: wrap;
   gap: 18px;
-  margin: 0 auto;
 }
 
 .intro-shortcut {
-  min-width: 190px;
-  min-height: 65px;
-  padding: 14px 22px;
-  border: 3px solid var(--cyan);
+  flex: 1 1 220px;
+  max-width: 300px;
+  min-height: 62px;
+  padding: 12px 18px;
+  border: 3px solid #00eaff;
   border-radius: 15px;
-  background: #08001d;
-  color: white;
+  background: rgba(5, 0, 28, .92);
+  color: #fff;
   font-family: 'Orbitron', Arial, sans-serif;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 900;
   text-align: center;
-  text-shadow: 0 0 10px var(--cyan);
-  box-shadow: 0 0 12px var(--cyan), 0 0 25px #005cff;
+  text-shadow: 0 0 10px #00eaff;
+  box-shadow: 0 0 12px #00eaff, 0 0 22px #005cff;
   cursor: pointer;
   transition: .25s ease;
 }
@@ -669,219 +596,166 @@ h1 {
 .intro-shortcut:hover {
   background: #160044;
   transform: translateY(-4px);
-  box-shadow: 0 0 20px var(--cyan), 0 0 40px var(--pink);
+  box-shadow: 0 0 20px #00eaff, 0 0 35px #ff00d9;
 }
 
-.qr-shortcut {
-  border-color: var(--cyan);
-}
+.qr-shortcut { border-color: #00eaff; }
 
 .hof-shortcut {
-  border-color: var(--pink);
-  color: var(--gold);
-  text-shadow: 0 0 12px var(--gold);
-  box-shadow: 0 0 15px var(--pink);
+  border-color: #ff00d9;
+  color: #ffe44d;
+  text-shadow: 0 0 12px #ffe44d;
+  box-shadow: 0 0 15px #ff00d9;
 }
 
-.host-shortcut {
-  border-color: var(--pink);
+.host-shortcut { border-color: #ff00d9; }
+.settings-shortcut { border-color: #00eaff; }
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+  .home-hero {
+    min-height: 760px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .disco-speaker {
+    width: 135px;
+    height: 285px;
+  }
+
+  .speaker-large { width: 95px; height: 95px; }
+  .speaker-medium { width: 70px; height: 70px; }
+
+  .retro-cassette { width: 62%; }
 }
 
-.settings-shortcut {
-  border-color: var(--cyan);
+/* MOBILE */
+
+@media (max-width: 600px) {
+  #welcomeScreen {
+    min-height: 100vh;
+    padding: 95px 6px 20px;
+  }
+
+  body:has(#welcomeScreen:not(.hidden)) #gameHeader {
+    padding-top: 9px;
+  }
+
+  body:has(#welcomeScreen:not(.hidden)) #gameHeader h1 {
+    font-size: clamp(23px, 7vw, 34px);
+    letter-spacing: 2px;
+  }
+
+  body:has(#welcomeScreen:not(.hidden)) #gameHeader p {
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+
+  .home-hero {
+    min-height: 690px;
+    padding: 35px 7px 25px;
+    border-radius: 15px;
+  }
+
+  .disco-ball {
+    top: 8px;
+    width: 65px;
+    height: 65px;
+  }
+
+  .disco-speakers {
+    top: 180px;
+    padding: 0 5px;
+  }
+
+  .disco-speaker {
+    width: 72px;
+    height: 205px;
+    padding: 8px 4px;
+    border-width: 2px;
+  }
+
+  .speaker-small { width: 22px; height: 22px; }
+  .speaker-medium { width: 39px; height: 39px; }
+  .speaker-large { width: 53px; height: 53px; }
+
+  .retro-cassette {
+    width: 82%;
+    margin: 105px auto 18px;
+    padding: 13px 12px 10px;
+    border-radius: 19px;
+    transform: rotate(-2deg);
+  }
+
+  .cassette-handwriting { font-size: 26px; }
+  .cassette-rainbow { height: 45px; }
+
+  .cassette-window {
+    width: 84%;
+    height: 62px;
+    margin-top: -39px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .cassette-reel {
+    width: 40px;
+    height: 40px;
+    border-width: 4px;
+  }
+
+  .reel-hole { inset: 10px; }
+  .cassette-tape { height: 30px; }
+  .cassette-tagline { font-size: 15px; }
+
+  .hero-start {
+    width: 88%;
+    min-height: 65px;
+    margin: 12px auto 15px;
+    font-size: 21px;
+    letter-spacing: 1px;
+  }
+
+  .intro-shortcuts {
+    width: 94%;
+    gap: 9px;
+  }
+
+  .intro-shortcut {
+    flex: 1 1 42%;
+    min-width: 0;
+    min-height: 53px;
+    padding: 9px 5px;
+    font-size: 10px;
+  }
 }
 
-/* =========================================================
-   GENERAL GAME PANELS
-========================================================= */
+/* SMALL PHONES */
 
-main {
-  width: 100%;
-}
+@media (max-width: 380px) {
+  .home-hero { min-height: 650px; }
 
-.panel {
-  width: min(1050px, 95%);
-  margin: 20px auto;
-  padding: 22px;
-  border: 2px solid var(--cyan);
-  border-radius: 18px;
-  background: var(--panel);
-  box-shadow:
-    0 0 12px var(--cyan),
-    0 0 30px rgba(112,0,255,.4);
-}
+  .disco-speaker {
+    width: 62px;
+    height: 180px;
+  }
 
-button {
-  font-family: 'Orbitron', Arial, sans-serif;
-  font-weight: 800;
-  cursor: pointer;
-  transition: .2s ease;
-}
+  .retro-cassette {
+    width: 85%;
+    margin-top: 100px;
+  }
 
-button:active {
-  transform: scale(.97);
-}
+  .cassette-handwriting { font-size: 23px; }
+  .cassette-tagline { font-size: 13px; }
 
-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
+  .hero-start {
+    min-height: 58px;
+    font-size: 18px;
+  }
 
-/* =========================================================
-   GAME SCREENS
-========================================================= */
-
-#home,
-#hostScreen,
-#lobby,
-#battle,
-#finished {
-  padding: 15px;
-}
-
-#gameHeader {
-  text-align: center;
-  padding: 12px;
-  border-bottom: 2px solid var(--pink);
-  box-shadow: 0 5px 15px rgba(255,0,217,.3);
-}
-
-#gameHeaderTitle {
-  color: var(--cyan);
-  text-shadow: var(--neon-shadow);
-  font-family: 'Orbitron', Arial, sans-serif;
-}
-
-/* =========================================================
-   QUESTIONS
-========================================================= */
-
-#question {
-  margin: 20px auto;
-  color: white;
-  font-family: 'Orbitron', Arial, sans-serif;
-  font-size: 30.2px;
-  font-weight: 900;
-  line-height: 1.35;
-  text-align: center;
-  text-shadow:
-    0 0 5px var(--cyan),
-    0 0 15px var(--cyan),
-    0 0 25px var(--pink);
-}
-
-body.big #question {
-  font-size: 47.25px;
-}
-
-body.in-game #question {
-  font-size: 30.2px;
-}
-
-#timer {
-  color: var(--gold);
-  font-family: 'Orbitron', Arial, sans-serif;
-  font-size: 48px;
-  font-weight: 900;
-  text-align: center;
-  text-shadow: 0 0 15px orange, 0 0 30px var(--pink);
-}
-
-#gameCode {
-  color: var(--cyan);
-  font-family: 'Orbitron', Arial, sans-serif;
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: 5px;
-  text-shadow: var(--neon-shadow);
-}
-
-/* =========================================================
-   PLAYERS AND SCOREBOARDS
-========================================================= */
-
-.player,
-.finalPlayer {
-  margin: 9px 0;
-  padding: 12px;
-  border: 1px solid var(--cyan);
-  border-radius: 12px;
-  background: rgba(0,20,55,.85);
-  box-shadow: 0 0 8px rgba(0,234,255,.4);
-}
-
-.player {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.finalPlayer {
-  border-color: var(--pink);
-  box-shadow: 0 0 10px rgba(255,0,217,.4);
-}
-
-.avatar {
-  font-size: 25px;
-}
-
-#liveScoreboardPanel {
-  border-color: var(--cyan);
-}
-
-.score-value {
-  color: var(--gold);
-  font-family: 'Orbitron', Arial, sans-serif;
-  font-weight: 900;
-}
-
-body.in-game #liveScoreboardPanel .score-value {
-  font-size: 10px;
-}
-
-/* =========================================================
-   READY AND RESULTS
-========================================================= */
-
-#readyScreen,
-#resultsScreen {
-  text-align: center;
-  padding: 20px;
-}
-
-#readyTimer,
-#nextCounter {
-  color: var(--gold);
-  font-family: 'Orbitron', Arial, sans-serif;
-  font-size: 45px;
-  font-weight: 900;
-  text-shadow: 0 0 15px orange, 0 0 30px var(--pink);
-}
-
-#winner {
-  color: var(--gold);
-  font-family: 'Orbitron', Arial, sans-serif;
-  font-size: clamp(28px, 5vw, 55px);
-  font-weight: 900;
-  text-align: center;
-  text-shadow: 0 0 15px orange, 0 0 35px var(--pink);
-}
-
-.podium {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.teamA {
-  border-color: var(--cyan);
-}
-
-.teamB {
-  border-color: var(--pink);
+  .intro-shortcut { font-size: 9px; }
 }
 
 /* =========================================================
