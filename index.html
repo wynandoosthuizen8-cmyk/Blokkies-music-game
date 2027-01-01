@@ -332,103 +332,271 @@ h1 {
   }
 }
 
+
 /* =========================================================
-   WYNAND'S MIX TAPE CASSETTE
+   REALISTIC 80s WYNAND'S MIX TAPE CASSETTE
 ========================================================= */
 
 .retro-cassette {
   position: relative;
   z-index: 3;
-  width: min(850px, 78%);
-  margin: 125px auto 25px;
-  padding: 22px;
-  border: 5px solid var(--cyan);
+  width: min(780px, 76%);
+  margin: 125px auto 35px;
+  padding: 22px 25px 15px;
+  border: 5px solid #25213c;
   border-radius: 28px;
+  transform: rotate(-4deg);
   background:
-    linear-gradient(145deg, #11102d, #080018 65%, #25004b);
+    repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,.025) 0 2px,
+      transparent 2px 4px
+    ),
+    linear-gradient(145deg,#343044,#090817 45%,#21182f);
   box-shadow:
-    0 0 15px var(--cyan),
-    0 0 35px var(--cyan),
-    0 0 65px var(--pink),
-    inset 0 0 25px rgba(0,234,255,.2);
-  transform: rotate(-1deg);
+    0 0 0 3px #05000f,
+    0 0 12px #ff00d9,
+    0 0 30px #00eaff,
+    0 18px 35px rgba(0,0,0,.8),
+    inset 0 0 25px #000;
 }
+
+/* CASSETTE CORNER SCREWS */
+
+.cassette-screw {
+  position: absolute;
+  z-index: 5;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: radial-gradient(circle,#fff,#777 45%,#171322 75%);
+  border: 2px solid #080611;
+  box-shadow: 0 0 5px #fff;
+}
+
+.cassette-screw::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 6px;
+  width: 8px;
+  height: 2px;
+  background: #171322;
+  transform: rotate(-35deg);
+}
+
+.screw-tl { top: 9px; left: 10px; }
+.screw-tr { top: 9px; right: 10px; }
+.screw-bl { bottom: 9px; left: 10px; }
+.screw-br { bottom: 9px; right: 10px; }
+
+/* WHITE CASSETTE LABEL */
 
 .cassette-label {
-  padding: 18px 12px;
-  border: 3px solid var(--cyan);
-  border-radius: 13px;
-  background: linear-gradient(100deg, #07001e, #101a48, #08001e);
-  box-shadow: 0 0 15px var(--cyan);
-  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding: 12px 12px 15px;
+  border: 2px solid #aaa;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 29px,
+      rgba(0,0,0,.08) 30px,
+      transparent 31px
+    ),
+    linear-gradient(180deg,#fff,#e9e3e9);
+  box-shadow:
+    inset 0 0 15px rgba(0,0,0,.25),
+    0 0 8px rgba(255,255,255,.3);
 }
 
-.cassette-label h1 {
-  margin: 0;
-  font-size: clamp(30px, 5vw, 65px);
+/* HANDWRITTEN MIX TAPE TITLE */
+
+.cassette-handwriting {
+  position: relative;
+  z-index: 2;
+  padding: 5px;
+  color: #080611;
+  font-family: "Brush Script MT", "Segoe Script", cursive;
+  font-size: clamp(27px,4vw,48px);
+  font-weight: bold;
   font-style: italic;
-  letter-spacing: 2px;
-  color: var(--cyan);
-  -webkit-text-stroke: 1px #001c65;
-  text-shadow:
-    3px 3px 0 #ff00d9,
-    0 0 10px var(--cyan),
-    0 0 25px var(--cyan);
+  text-align: center;
+  transform: rotate(-2deg);
 }
 
-.cassette-reels {
-  min-height: 120px;
-  margin: 15px auto;
+/* RAINBOW STRIPES */
+
+.cassette-rainbow {
+  height: 75px;
+  margin: 4px -12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cassette-rainbow span {
+  flex: 1;
+}
+
+.cassette-rainbow span:nth-child(1) {
+  background: #00bfff;
+}
+
+.cassette-rainbow span:nth-child(2) {
+  background: #ec00a9;
+}
+
+.cassette-rainbow span:nth-child(3) {
+  background: #ff8c00;
+}
+
+.cassette-rainbow span:nth-child(4) {
+  background: #ffe600;
+}
+
+/* TAPE WINDOW */
+
+.cassette-window {
+  position: relative;
+  z-index: 2;
+  width: 75%;
+  height: 90px;
+  margin: -65px auto 8px;
   display: flex;
   align-items: center;
   justify-content: space-around;
-  gap: 12px;
-  padding: 12px;
-  border: 4px solid var(--purple);
+  gap: 5px;
+  padding: 8px;
+  border: 5px solid #151020;
   border-radius: 18px;
-  background: linear-gradient(90deg, #16002e, #35005d, #16002e);
-  box-shadow: 0 0 15px var(--pink);
+  background: linear-gradient(90deg,#07030f,#292039,#07030f);
+  box-shadow:
+    0 0 0 3px #ff00d9,
+    inset 0 0 15px #000;
 }
 
+/* REEL SPOOLS */
+
 .cassette-reel {
+  position: relative;
   flex-shrink: 0;
-  width: 75px;
-  height: 75px;
-  border: 7px solid var(--pink);
+  width: 65px;
+  height: 65px;
+  border: 7px solid #fff;
   border-radius: 50%;
   background:
     repeating-conic-gradient(
-      #00eaff 0deg 15deg,
-      #07001d 16deg 30deg
+      #111 0deg 25deg,
+      #ddd 26deg 40deg
     );
-  box-shadow: 0 0 15px var(--pink);
-  animation: reelSpin 5s linear infinite;
+  box-shadow:
+    0 0 0 4px #111,
+    0 0 10px #ff00d9;
+  animation: cassetteSpin 7s linear infinite;
 }
 
-@keyframes reelSpin {
+.reel-hole {
+  position: absolute;
+  inset: 18px;
+  border-radius: 50%;
+  background: #05000d;
+  border: 3px solid #aaa;
+}
+
+@keyframes cassetteSpin {
   to { transform: rotate(360deg); }
 }
 
-.cassette-window {
+/* MAGNETIC TAPE */
+
+.cassette-tape {
   flex: 1;
-  height: 55px;
-  min-width: 60px;
-  border: 3px solid var(--cyan);
-  border-radius: 9px;
-  background: linear-gradient(90deg, #09001d, #8b00d8, #09001d);
-  box-shadow: inset 0 0 15px var(--pink);
+  height: 48px;
+  min-width: 30px;
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg,#09030e,#542019 30%,#0c0715 65%,#ddd 100%);
+  box-shadow: inset 0 0 12px #000;
 }
 
+/* CASSETTE LABEL SLOGAN */
+
 .cassette-tagline {
-  margin: 12px 0 0;
-  color: var(--gold);
-  font-family: 'Orbitron', Arial, sans-serif;
-  font-size: clamp(17px, 2.5vw, 28px);
-  font-weight: 900;
-  font-style: italic;
+  position: relative;
+  z-index: 3;
+  padding: 7px 0 0;
+  color: #080611;
+  font-family: "Arial Black",Arial,sans-serif;
+  font-size: clamp(19px,2.7vw,31px);
+  font-weight: 1000;
   text-align: center;
-  text-shadow: 0 0 12px #ff8c00, 0 0 25px var(--pink);
+  letter-spacing: 1px;
 }
+
+/* BOTTOM CASSETTE DETAILS */
+
+.cassette-bottom {
+  display: flex;
+  justify-content: space-evenly;
+  padding: 12px 20px 0;
+}
+
+.cassette-bottom span {
+  width: 35px;
+  height: 20px;
+  border-radius: 8px;
+  border: 3px solid #080611;
+  background: #090611;
+  box-shadow: inset 0 0 5px #aaa;
+}
+
+/* MOBILE CASSETTE */
+
+@media(max-width:600px) {
+
+  .retro-cassette {
+    width: 88%;
+    padding: 13px 12px 10px;
+    margin-top: 110px;
+    transform: rotate(-2deg);
+  }
+
+  .cassette-handwriting {
+    font-size: 27px;
+  }
+
+  .cassette-rainbow {
+    height: 55px;
+  }
+
+  .cassette-window {
+    height: 65px;
+    margin-top: -48px;
+    width: 83%;
+    padding: 4px;
+  }
+
+  .cassette-reel {
+    width: 43px;
+    height: 43px;
+    border-width: 5px;
+  }
+
+  .reel-hole {
+    inset: 12px;
+  }
+
+  .cassette-tape {
+    height: 34px;
+  }
+
+  .cassette-tagline {
+    font-size: 17px;
+  }
+}
+
 
 /* =========================================================
    MAIN START BUTTON
@@ -1073,21 +1241,55 @@ footer {
  <div class="disco-ball-shine"></div>
 </div>
   
-  <div class="retro-cassette">
-   <div class="cassette-label">
-    <h1>Wynand`s 80s mix</h1>
-   </div>
 
-   <div class="cassette-reels">
-    <div class="cassette-reel"></div>
-    <div class="cassette-window"></div>
-    <div class="cassette-reel"></div>
-   </div>
+<div class="retro-cassette">
 
-   <div class="cassette-tagline">
-    SIMPLY THE BEST!
-   </div>
+  <div class="cassette-screw screw-tl"></div>
+  <div class="cassette-screw screw-tr"></div>
+  <div class="cassette-screw screw-bl"></div>
+  <div class="cassette-screw screw-br"></div>
+
+  <div class="cassette-label">
+
+    <div class="cassette-handwriting">
+      Wynand's Mix Tape
+    </div>
+
+    <div class="cassette-rainbow">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <div class="cassette-window">
+
+      <div class="cassette-reel reel-left">
+        <div class="reel-hole"></div>
+      </div>
+
+      <div class="cassette-tape"></div>
+
+      <div class="cassette-reel reel-right">
+        <div class="reel-hole"></div>
+      </div>
+
+    </div>
+
+    <div class="cassette-tagline">
+      BRANDEWYN · BOUDE!
+    </div>
+
   </div>
+
+  <div class="cassette-bottom">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+</div>
 
   <button class="hero-start"
    onclick="startWelcomeScreen()">
